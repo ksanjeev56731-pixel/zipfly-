@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZIPFLY — Social Lounge</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #12101a;
+      color: #f4f2fa;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: #1d192b;
+      border: 1px solid #322b4d;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .official-badge {
+      background: #d97706;
+      color: #12101a;
+    }
+    h1 {
+      margin: 10px 0 4px;
+      font-size: 22px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .sub {
+      color: #b8b0d1;
+      font-size: 13px;
+      margin: 0;
+    }
+    .ann-item {
+      background: #14111f;
+      border: 1px solid #2d2645;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .ann-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .seat {
+      background: #14111f;
+      border: 1px solid #2d2645;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .seat-num {
+      font-weight: 700;
+      color: #c4b5fd;
+      margin-bottom: 4px;
+    }
+    .seat-role {
+      font-size: 10px;
+      color: #9f96bd;
+      text-transform: uppercase;
+    }
+    .seat-user {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #f4f2fa;
+      word-break: break-word;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    input {
+      flex: 1;
+      background: #14111f;
+      color: #f4f2fa;
+      border: 1px solid #322b4d;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    button {
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">ZF • ZIPFLY</span>
+      <h1>ZIPFLY Lounge</h1>
+      <p class="sub" id="conn-status">Supabase connect ho raha hai...</p>
+    </div>
+
+    <div class="card">
+      <span class="badge official-badge">OFFICIAL</span>
+      <h2 style="margin-top: 8px;">Official Announcements</h2>
+      <p class="sub">Sirf Admin ke official updates yahan dikhenge.</p>
+      <div id="announcements-list">
+        <p class="sub" style="margin-top: 8px;">Loading announcements...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>8-Seat Room Preview</h2>
+      <div class="row">
+        <input id="room-code-input" type="text" placeholder="Room code daal (jaise ZF101)" value="ZF101" />
+        <button onclick="loadRoomSeats()">Load Seats</button>
+      </div>
+      <div class="seats-grid" id="seats-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function renderEmptySeats() {
+      const grid = document.getElementById("seats-grid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        const role = i === 1 ? "host" : i === 2 ? "co_host" : "guest";
+        grid.innerHTML += `
+          <div class="seat">
+            <div class="seat-num">Seat ${i}</div>
+            <div class="seat-role">${role}</div>
+            <div class="seat-user">Empty</div>
+          </div>
+        `;
+      }
+    }
+
+    async function loadAnnouncements() {
+      const box = document.getElementById("announcements-list");
+      const { data, error } = await sb
+        .from("official_announcements")
+        .select("id, title, body, badge_label, is_pinned, created_at")
+        .order("is_pinned", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (error) {
+        box.innerHTML = `<p class="sub" style="margin-top:8px;">Announcements load nahi ho sake: ${error.message}</p>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.innerHTML = `<p class="sub" style="margin-top:8px;">Abhi koi official announcement nahi hai.</p>`;
+        return;
+      }
+
+      box.innerHTML = data.map(a => `
+        <div class="ann-item">
+          <div class="ann-title">[${a.badge_label}] ${a.title}</div>
+          <p class="sub">${a.body}</p>
+        </div>
+      `).join("");
+    }
+
+    async function loadRoomSeats() {
+      const code = document.getElementById("room-code-input").value.trim().toUpperCase();
+      const grid = document.getElementById("seats-grid");
+
+      if (!code) {
+        renderEmptySeats();
+        return;
+      }
+
+      const { data: room, error: roomErr } = await sb
+        .from("rooms")
+        .select("id, name, room_code")
+        .eq("room_code", code)
+        .maybeSingle();
+
+      if (roomErr || !room) {
+        renderEmptySeats();
+        document.getElementById("conn-status").textContent = `Room "${code}" nahi mila — empty 8 seats dikh rahi hain.`;
+        return;
+      }
+
+      const { data: seats } = await sb
+        .from("room_seats")
+        .select("seat_number, seat_role, occupant_uid, is_locked")
+        .eq("room_id", room.id)
+        .order("seat_number", { ascending: true });
+
+      document.getElementById("conn-status").textContent = `Connected • Room: ${room.name} (${room.room_code})`;
+
+      grid.innerHTML = (seats || []).map(s => `
+        <div class="seat">
+          <div class="seat-num">Seat ${s.seat_number}</div>
+          <div class="seat-role">${s.is_locked ? "LOCKED" : s.seat_role}</div>
+          <div class="seat-user">${s.occupant_uid ? s.occupant_uid : "Empty"}</div>
+        </div>
+      `).join("");
+    }
+
+    async function init() {
+      renderEmptySeats();
+      if (SUPABASE_URL.startsWith("http")) {
+        document.getElementById("conn-status").textContent = "Supabase connected!";
+        await loadAnnouncements();
+        await loadRoomSeats();
+      } else {
+        document.getElementById("conn-status").textContent = "URL aur Key daalte hi live data aayega.";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
