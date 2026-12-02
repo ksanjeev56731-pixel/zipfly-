@@ -232,16 +232,26 @@ const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhY
       `).join("");
     }
 
-    async function init() {
+        async function init() {
       renderEmptySeats();
-      if (SUPABASE_URL.startsWith("http")) {
-        document.getElementById("conn-status").textContent = "Supabase connected!";
+      const statusEl = document.getElementById("conn-status");
+      const annBox = document.getElementById("announcements-list");
+
+      if (!SUPABASE_URL.startsWith("http") || !SUPABASE_ANON_KEY) {
+        statusEl.textContent = "URL ya Key missing hai.";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "Supabase se data aa raha hai...";
         await loadAnnouncements();
         await loadRoomSeats();
-      } else {
-        document.getElementById("conn-status").textContent = "URL aur Key daalte hi live data aayega.";
+      } catch (err) {
+        statusEl.textContent = "Init error: " + (err && err.message ? err.message : String(err));
+        annBox.innerHTML = `<p class="sub" style="margin-top:8px;">Error: ${err && err.message ? err.message : String(err)}</p>`;
       }
-    }
+        }
+    
 
     init();
   </script>
