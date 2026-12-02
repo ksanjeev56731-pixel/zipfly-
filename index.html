@@ -75,6 +75,13 @@
       margin: 0 0 8px;
       font-size: 16px;
     }
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 13px;
+      color: #c4b5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
     .sub {
       color: #b8b0d1;
       font-size: 13px;
@@ -209,7 +216,7 @@
       <div class="wallet-box">
         <div>
           <span class="badge gold-badge">GOLD WALLET</span>
-          <div class="sub" style="margin-top: 6px;">Demo Player • Account Age: 35 days</div>
+          <div class="sub" style="margin-top: 6px;" id="player-stats">Friends: 0 • Level: 1 • Age: 30d</div>
         </div>
         <div class="gold-amt" id="gold-balance">0 Gold</div>
       </div>
@@ -217,16 +224,18 @@
 
     <div class="card">
       <h2>Home Task Box</h2>
-      <p class="sub">Tap karke tasks dekho aur reward claim karo (24h tasks har 24 ghante mein open honge).</p>
+      <p class="sub">Tap karke tasks dekho. Task complete hone par hi reward claim hoga.</p>
       <div class="row">
         <button onclick="toggleTaskBox()">Open Task Box</button>
       </div>
 
       <div id="task-box-panel" style="display: none; margin-top: 10px;">
+        <h3>24-Hour Tasks (Har 24 Ghante Mein Reset)</h3>
+
         <div class="task-item">
           <div>
             <div class="task-title">Buy Gold</div>
-            <div class="sub">Gold purchase task • Reset: Har 24 hours</div>
+            <div class="sub">Gold purchase complete hone par unlock • 24h reset</div>
             <div class="task-reward">+120 Gold</div>
           </div>
           <button id="btn-buy_gold" onclick="claimTask('buy_gold')">Claim</button>
@@ -235,7 +244,7 @@
         <div class="task-item">
           <div>
             <div class="task-title">30 Min Music Room Stay</div>
-            <div class="sub">Music room mein 30 min ruko • Reset: Har 24 hours</div>
+            <div class="sub">Music room mein 30 min stay complete • 24h reset</div>
             <div class="task-reward">+30 Gold</div>
           </div>
           <button id="btn-music_30m" onclick="claimTask('music_30m')">Claim</button>
@@ -244,19 +253,48 @@
         <div class="task-item">
           <div>
             <div class="task-title">Send Any Gift</div>
-            <div class="sub">Kisi ko bhi koi gift bhejo • Reset: Har 24 hours</div>
+            <div class="sub">Kisi ko bhi gift bhejne par unlock • 24h reset</div>
             <div class="task-reward">+30 Gold</div>
           </div>
           <button id="btn-send_gift" onclick="claimTask('send_gift')">Claim</button>
         </div>
 
+        <h3>One-Time Tasks (Sirf 1 Baar)</h3>
+
         <div class="task-item">
           <div>
             <div class="task-title">30 Days Purana Account</div>
-            <div class="sub">Old account bonus • Sirf 1 baar (One-time)</div>
+            <div class="sub">Account age 30+ din hone par • 1 time</div>
             <div class="task-reward">+200 Gold</div>
           </div>
           <button id="btn-old_acct_30d" onclick="claimTask('old_acct_30d')">Claim</button>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-title">200 Friends Milestone</div>
+            <div class="sub">200 friends poore hone par • Lifetime 1 time</div>
+            <div class="task-reward">+600 Gold</div>
+          </div>
+          <button id="btn-friends_200" onclick="claimTask('friends_200')">Claim</button>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-title">300 Friends Milestone</div>
+            <div class="sub">300 friends poore hone par • Lifetime 1 time</div>
+            <div class="task-reward">+800 Gold</div>
+          </div>
+          <button id="btn-friends_300" onclick="claimTask('friends_300')">Claim</button>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-title">Level 30 Milestone</div>
+            <div class="sub">Level 30 reach karne par • 1 time</div>
+            <div class="task-reward">+100 Gold</div>
+          </div>
+          <button id="btn-level_30" onclick="claimTask('level_30')">Claim</button>
         </div>
       </div>
     </div>
@@ -285,26 +323,48 @@
     const SUPABASE_ANON_KEY = "YOUR_ANON_KEY_HERE";
 
     const TASKS = {
-      buy_gold: { reward: 120, mode: "24h" },
-      music_30m: { reward: 30, mode: "24h" },
-      send_gift: { reward: 30, mode: "24h" },
-      old_acct_30d: { reward: 200, mode: "once" }
+      buy_gold: { reward: 120, mode: "24h", label: "Buy Gold" },
+      music_30m: { reward: 30, mode: "24h", label: "30 Min Music Room Stay" },
+      send_gift: { reward: 30, mode: "24h", label: "Send Any Gift" },
+      old_acct_30d: { reward: 200, mode: "once", label: "30 Days Purana Account" },
+      friends_200: { reward: 600, mode: "once", label: "200 Friends Milestone" },
+      friends_300: { reward: 800, mode: "once", label: "300 Friends Milestone" },
+      level_30: { reward: 100, mode: "once", label: "Level 30 Milestone" }
     };
 
     const DAY_24H_MS = 24 * 60 * 60 * 1000;
-    const STORAGE_KEY = "zipfly_task_wallet_v1";
+    const STORAGE_KEY = "zipfly_task_wallet_v2";
 
     function getState() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved) return saved;
       return {
         gold: 100,
+        friendsCount: 0,
+        level: 1,
+        accountAgeDays: 30,
+        completedConditions: {
+          buy_gold: false,
+          music_30m: false,
+          send_gift: false
+        },
         lastClaimed: {}
       };
     }
 
     function saveState(state) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function isConditionMet(taskId, state) {
+      if (taskId === "buy_gold") return Boolean(state.completedConditions?.buy_gold);
+      if (taskId === "music_30m") return Boolean(state.completedConditions?.music_30m);
+      if (taskId === "send_gift") return Boolean(state.completedConditions?.send_gift);
+      if (taskId === "old_acct_30d") return (state.accountAgeDays || 0) >= 30;
+      if (taskId === "friends_200") return (state.friendsCount || 0) >= 200;
+      if (taskId === "friends_300") return (state.friendsCount || 0) >= 300;
+      if (taskId === "level_30") return (state.level || 1) >= 30;
+      return false;
     }
 
     function formatRemaining(ms) {
@@ -317,6 +377,8 @@
     function renderWalletAndTasks() {
       const state = getState();
       document.getElementById("gold-balance").textContent = `${state.gold} Gold`;
+      document.getElementById("player-stats").textContent =
+        `Friends: ${state.friendsCount || 0} • Level: ${state.level || 1} • Age: ${state.accountAgeDays || 0}d`;
 
       const now = Date.now();
       for (const [id, cfg] of Object.entries(TASKS)) {
@@ -324,21 +386,20 @@
         if (!btn) continue;
 
         const lastTime = state.lastClaimed[id];
-        if (!lastTime) {
-          btn.disabled = false;
-          btn.textContent = "Claim";
-        } else if (cfg.mode === "once") {
+        const conditionOk = isConditionMet(id, state);
+
+        if (lastTime && cfg.mode === "once") {
           btn.disabled = true;
           btn.textContent = "Claimed";
+        } else if (lastTime && cfg.mode === "24h" && (now - lastTime) < DAY_24H_MS) {
+          btn.disabled = true;
+          btn.textContent = formatRemaining(DAY_24H_MS - (now - lastTime));
+        } else if (!conditionOk) {
+          btn.disabled = true;
+          btn.textContent = "Locked";
         } else {
-          const diff = now - lastTime;
-          if (diff >= DAY_24H_MS) {
-            btn.disabled = false;
-            btn.textContent = "Claim";
-          } else {
-            btn.disabled = true;
-            btn.textContent = formatRemaining(DAY_24H_MS - diff);
-          }
+          btn.disabled = false;
+          btn.textContent = "Claim";
         }
       }
     }
@@ -358,6 +419,11 @@
       const now = Date.now();
       const lastTime = state.lastClaimed[taskId];
 
+      if (!isConditionMet(taskId, state)) {
+        document.getElementById("conn-status").textContent = `${cfg.label} abhi complete nahi hua hai.`;
+        return;
+      }
+
       if (lastTime) {
         if (cfg.mode === "once") return;
         if (now - lastTime < DAY_24H_MS) return;
@@ -365,6 +431,10 @@
 
       state.gold += cfg.reward;
       state.lastClaimed[taskId] = now;
+      if (cfg.mode === "24h" && state.completedConditions) {
+        state.completedConditions[taskId] = false;
+      }
+
       saveState(state);
       renderWalletAndTasks();
       document.getElementById("conn-status").textContent = `+${cfg.reward} Gold claim ho gaya!`;
