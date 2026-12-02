@@ -6,6 +6,7 @@
   <title>ZIPFLY — Social Lounge</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
@@ -25,6 +26,30 @@
       border-radius: 16px;
       padding: 16px;
     }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mascot {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #312e81);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      border: 1px solid #a78bfa;
+    }
     .badge {
       display: inline-block;
       background: #7c3aed;
@@ -39,17 +64,18 @@
       color: #12101a;
     }
     h1 {
-      margin: 10px 0 4px;
-      font-size: 22px;
+      margin: 4px 0 2px;
+      font-size: 20px;
     }
     h2 {
-      margin: 0 0 10px;
+      margin: 0 0 8px;
       font-size: 16px;
     }
     .sub {
       color: #b8b0d1;
       font-size: 13px;
       margin: 0;
+      word-break: break-word;
     }
     .ann-item {
       background: #14111f;
@@ -122,9 +148,17 @@
 <body>
   <div class="wrap">
     <div class="card">
-      <span class="badge">ZF • ZIPFLY</span>
-      <h1>ZIPFLY Lounge</h1>
-      <p class="sub" id="conn-status">Supabase connect ho raha hai...</p>
+      <div class="top-bar">
+        <div class="brand-left">
+          <div class="mascot">ZF</div>
+          <div>
+            <span class="badge">ZIPPY • ZIPFLY</span>
+            <h1>ZIPFLY Lounge</h1>
+          </div>
+        </div>
+        <button onclick="bootApp()">Refresh</button>
+      </div>
+      <p class="sub" id="conn-status" style="margin-top: 10px;">Checking connection...</p>
     </div>
 
     <div class="card">
@@ -139,7 +173,7 @@
     <div class="card">
       <h2>8-Seat Room Preview</h2>
       <div class="row">
-        <input id="room-code-input" type="text" placeholder="Room code daal (jaise ZF101)" value="ZF101" />
+        <input id="room-code-input" type="text" placeholder="Room code (jaise ZF101)" value="ZF101" />
         <button onclick="loadRoomSeats()">Load Seats</button>
       </div>
       <div class="seats-grid" id="seats-grid"></div>
@@ -148,9 +182,7 @@
 
   <script>
     const SUPABASE_URL = "https://hcxhwiuybevcyxcbbya.supabase.co";
-const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjeGlod2l1eWJldmN5eGNiYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzc0NTIsImV4cCI6MjExMTYxMzQ1Mn0.SE5-snZZ2FR6PeZE-ev3qETXAjR6dc-_1HK84NYkDxw
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_ANON_KEY = "YOUR_ANON_KEY_HERE";
 
     function renderEmptySeats() {
       const grid = document.getElementById("seats-grid");
@@ -167,7 +199,7 @@ const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhY
       }
     }
 
-    async function loadAnnouncements() {
+    async function loadAnnouncements(sb) {
       const box = document.getElementById("announcements-list");
       const { data, error } = await sb
         .from("official_announcements")
@@ -177,26 +209,29 @@ const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhY
         .limit(10);
 
       if (error) {
-        box.innerHTML = `<p class="sub" style="margin-top:8px;">Announcements load nahi ho sake: ${error.message}</p>`;
-        return;
+        box.innerHTML = `<p class="sub" style="margin-top:8px;">Announcements error: ${error.message}</p>`;
+        return false;
       }
 
       if (!data || data.length === 0) {
         box.innerHTML = `<p class="sub" style="margin-top:8px;">Abhi koi official announcement nahi hai.</p>`;
-        return;
+        return true;
       }
 
       box.innerHTML = data.map(a => `
         <div class="ann-item">
-          <div class="ann-title">[${a.badge_label}] ${a.title}</div>
+          <div class="ann-title">[${a.badge_label || "OFFICIAL"}] ${a.title}</div>
           <p class="sub">${a.body}</p>
         </div>
       `).join("");
+      return true;
     }
 
-    async function loadRoomSeats() {
+    async function loadRoomSeats(existingSb) {
+      const sb = existingSb || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const code = document.getElementById("room-code-input").value.trim().toUpperCase();
       const grid = document.getElementById("seats-grid");
+      const statusEl = document.getElementById("conn-status");
 
       if (!code) {
         renderEmptySeats();
@@ -209,20 +244,29 @@ const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhY
         .eq("room_code", code)
         .maybeSingle();
 
-      if (roomErr || !room) {
-        renderEmptySeats();
-        document.getElementById("conn-status").textContent = `Room "${code}" nahi mila — empty 8 seats dikh rahi hain.`;
+      if (roomErr) {
+        statusEl.textContent = "Room query error: " + roomErr.message;
         return;
       }
 
-      const { data: seats } = await sb
+      if (!room) {
+        renderEmptySeats();
+        statusEl.textContent = `Connected • Room "${code}" abhi DB mein nahi hai (empty 8 seats).`;
+        return;
+      }
+
+      const { data: seats, error: seatErr } = await sb
         .from("room_seats")
         .select("seat_number, seat_role, occupant_uid, is_locked")
         .eq("room_id", room.id)
         .order("seat_number", { ascending: true });
 
-      document.getElementById("conn-status").textContent = `Connected • Room: ${room.name} (${room.room_code})`;
+      if (seatErr) {
+        statusEl.textContent = "Seats error: " + seatErr.message;
+        return;
+      }
 
+      statusEl.textContent = `Connected • Room: ${room.name} (${room.room_code})`;
       grid.innerHTML = (seats || []).map(s => `
         <div class="seat">
           <div class="seat-num">Seat ${s.seat_number}</div>
@@ -232,34 +276,36 @@ const SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhY
       `).join("");
     }
 
-            async function init() {
+    async function bootApp() {
       renderEmptySeats();
       const statusEl = document.getElementById("conn-status");
       const annBox = document.getElementById("announcements-list");
 
+      if (!window.supabase || !window.supabase.createClient) {
+        statusEl.textContent = "Supabase JS library load nahi hui (network/CDN check kar).";
+        return;
+      }
+
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "YOUR_ANON_KEY_HERE") {
+        statusEl.textContent = "Anon key daalna baaki hai.";
+        return;
+      }
+
       try {
-        statusEl.textContent = "Supabase se data aa raha hai...";
-        await loadAnnouncements();
-        await loadRoomSeats();
+        statusEl.textContent = "Supabase se connect ho raha hai...";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const ok = await loadAnnouncements(sb);
+        await loadRoomSeats(sb);
+        if (ok) {
+          statusEl.textContent = "Supabase connected!";
+        }
       } catch (err) {
         statusEl.textContent = "Error: " + (err && err.message ? err.message : String(err));
         annBox.innerHTML = `<p class="sub" style="margin-top:8px;">Error: ${err && err.message ? err.message : String(err)}</p>`;
       }
-            }
-    
+    }
 
-      try {
-        statusEl.textContent = "Supabase se data aa raha hai...";
-        await loadAnnouncements();
-        await loadRoomSeats();
-      } catch (err) {
-        statusEl.textContent = "Init error: " + (err && err.message ? err.message : String(err));
-        annBox.innerHTML = `<p class="sub" style="margin-top:8px;">Error: ${err && err.message ? err.message : String(err)}</p>`;
-      }
-        }
-    
-
-    init();
+    bootApp();
   </script>
 </body>
 </html>
