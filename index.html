@@ -67,6 +67,10 @@
       background: #eab308;
       color: #12101a;
     }
+    .gift-badge {
+      background: #ec4899;
+      color: #fff;
+    }
     h1 {
       margin: 4px 0 2px;
       font-size: 20px;
@@ -172,9 +176,11 @@
       display: flex;
       gap: 8px;
       margin-top: 10px;
+      flex-wrap: wrap;
     }
-    input {
+    input, select {
       flex: 1;
+      min-width: 120px;
       background: #14111f;
       color: #f4f2fa;
       border: 1px solid #322b4d;
@@ -196,9 +202,80 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+
+    /* Gift Animation Overlay */
+    .gift-stage {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .gift-stage.active {
+      display: flex;
+    }
+    .gift-pop-card {
+      background: linear-gradient(145deg, #271b42, #181326);
+      border: 1px solid #a855f7;
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      max-width: 320px;
+      width: 100%;
+      box-shadow: 0 18px 45px rgba(124, 58, 237, 0.35);
+      animation: giftPopIn 0.45s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+    .gift-icon-big {
+      font-size: 56px;
+      line-height: 1.1;
+      animation: giftBounce 1.1s ease-in-out infinite;
+    }
+    .gift-sparkles {
+      margin-top: 8px;
+      font-size: 14px;
+      letter-spacing: 6px;
+      color: #f9a8d4;
+      animation: sparklePulse 0.9s ease-in-out infinite alternate;
+    }
+    .gift-title {
+      margin-top: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .gift-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #d8b4fe;
+    }
+
+    @keyframes giftPopIn {
+      0% { transform: scale(0.55) translateY(20px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.12); }
+    }
+    @keyframes sparklePulse {
+      0% { opacity: 0.45; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
   </style>
 </head>
 <body>
+  <div class="gift-stage" id="gift-stage" onclick="hideGiftAnimation()">
+    <div class="gift-pop-card" onclick="event.stopPropagation()">
+      <div class="gift-icon-big" id="anim-gift-icon">🎁</div>
+      <div class="gift-sparkles">✦ ★ ✦ ★ ✦</div>
+      <div class="gift-title" id="anim-gift-title">Gift Sent!</div>
+      <div class="gift-sub" id="anim-gift-sub">You sent a gift</div>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="card">
       <div class="top-bar">
@@ -220,6 +297,23 @@
         </div>
         <div class="gold-amt" id="gold-balance">0 Gold</div>
       </div>
+    </div>
+
+    <div class="card">
+      <span class="badge gift-badge">ROOM GIFTS</span>
+      <h2 style="margin-top: 8px;">Send Gift (With Animation)</h2>
+      <p class="sub">Gift bhejte hi animation chalegi aur "Send Any Gift" task unlock hoga.</p>
+      <div class="row">
+        <input id="gift-to-input" type="text" placeholder="Receiver (jaise Seat 2 ya Friend)" value="Seat 2" />
+        <select id="gift-item-select">
+          <option value="Rose|🌹|10">🌹 Rose (10 Gold)</option>
+          <option value="Heart|💖|25">💖 Heart (25 Gold)</option>
+          <option value="Crown|👑|50">👑 Crown (50 Gold)</option>
+          <option value="Zippy Box|🎁|100">🎁 Zippy Box (100 Gold)</option>
+        </select>
+        <button onclick="sendGiftWithAnimation()">Send Gift</button>
+      </div>
+      <p class="sub" id="last-gift-status" style="margin-top: 8px;">Abhi koi gift nahi bheja gaya.</p>
     </div>
 
     <div class="card">
@@ -333,7 +427,8 @@
     };
 
     const DAY_24H_MS = 24 * 60 * 60 * 1000;
-    const STORAGE_KEY = "zipfly_task_wallet_v2";
+    const STORAGE_KEY = "zipfly_task_wallet_v3";
+    let giftTimer = null;
 
     function getState() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -402,6 +497,46 @@
           btn.textContent = "Claim";
         }
       }
+    }
+
+    function showGiftAnimation(icon, giftName, receiver, cost) {
+      const stage = document.getElementById("gift-stage");
+      document.getElementById("anim-gift-icon").textContent = icon;
+      document.getElementById("anim-gift-title").textContent = `${giftName} Sent!`;
+      document.getElementById("anim-gift-sub").textContent = `Sent to ${receiver} • -${cost} Gold`;
+      stage.classList.add("active");
+
+      clearTimeout(giftTimer);
+      giftTimer = setTimeout(() => {
+        stage.classList.remove("active");
+      }, 2200);
+    }
+
+    function hideGiftAnimation() {
+      clearTimeout(giftTimer);
+      document.getElementById("gift-stage").classList.remove("active");
+    }
+
+    function sendGiftWithAnimation() {
+      const receiver = (document.getElementById("gift-to-input").value || "").trim() || "Room Friend";
+      const [giftName, icon, costStr] = document.getElementById("gift-item-select").value.split("|");
+      const cost = Number(costStr) || 10;
+
+      const state = getState();
+      if (state.gold < cost) {
+        document.getElementById("last-gift-status").textContent = `Gold kam hai (${cost} Gold chahiye).`;
+        return;
+      }
+
+      state.gold -= cost;
+      state.completedConditions = state.completedConditions || {};
+      state.completedConditions.send_gift = true;
+      saveState(state);
+
+      renderWalletAndTasks();
+      showGiftAnimation(icon, giftName, receiver, cost);
+      document.getElementById("last-gift-status").textContent =
+        `Aapne ${receiver} ko ${icon} ${giftName} bheja ("Send Any Gift" task unlock ho gaya).`;
     }
 
     function toggleTaskBox() {
@@ -501,12 +636,6 @@
         .maybeSingle();
 
       if (roomErr) {
-        statusEl.textContent = "Room query error: " + roomErr.message;
-        return;
-      }
-
-      if (!room) {
-        renderEmptySeats();
         statusEl.textContent = `Connected • Room "${code}" abhi DB mein nahi hai (empty 8 seats).`;
         return;
       }
