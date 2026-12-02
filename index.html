@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZIPFLY — Social Lounge</title>
+  <title>ZIPFLY — Social Lounge & Room</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #12101a;
-      color: #f4f2fa;
-      padding: 16px;
+      background: #0d0a16;
+      color: #f5f3ff;
+      padding: 14px;
     }
     .wrap {
       max-width: 560px;
@@ -21,10 +21,10 @@
       gap: 14px;
     }
     .card {
-      background: #1d192b;
-      border: 1px solid #322b4d;
-      border-radius: 16px;
-      padding: 16px;
+      background: #1a152b;
+      border: 1px solid #31274d;
+      border-radius: 18px;
+      padding: 15px;
     }
     .top-bar {
       display: flex;
@@ -40,15 +40,15 @@
     .mascot {
       width: 42px;
       height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #7c3aed, #312e81);
+      border-radius: 13px;
+      background: linear-gradient(135deg, #8b5cf6, #312e81);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
       font-size: 14px;
       color: #fff;
-      border: 1px solid #a78bfa;
+      border: 1px solid #c4b5fd;
     }
     .badge {
       display: inline-block;
@@ -59,35 +59,20 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .official-badge {
-      background: #d97706;
-      color: #12101a;
-    }
-    .gold-badge {
-      background: #eab308;
-      color: #12101a;
-    }
-    .gift-badge {
-      background: #ec4899;
-      color: #fff;
-    }
-    h1 {
-      margin: 4px 0 2px;
-      font-size: 20px;
-    }
-    h2 {
-      margin: 0 0 8px;
-      font-size: 16px;
-    }
+    .official-badge { background: #d97706; color: #12101a; }
+    .gold-badge { background: #eab308; color: #12101a; }
+    .gift-badge { background: #ec4899; color: #fff; }
+    h1 { margin: 4px 0 2px; font-size: 19px; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
     h3 {
       margin: 14px 0 6px;
-      font-size: 13px;
+      font-size: 12px;
       color: #c4b5fd;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
     .sub {
-      color: #b8b0d1;
+      color: #b7aed4;
       font-size: 13px;
       margin: 0;
       word-break: break-word;
@@ -97,81 +82,120 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #14111f;
-      border: 1px solid #322b4d;
-      border-radius: 12px;
+      background: #120e1f;
+      border: 1px solid #2e2547;
+      border-radius: 13px;
       padding: 12px;
       margin-top: 10px;
     }
-    .gold-amt {
-      font-size: 22px;
-      font-weight: 800;
-      color: #facc15;
+    .gold-amt { font-size: 21px; font-weight: 800; color: #facc15; }
+
+    /* WePlay Style Room Stage */
+    .room-stage {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.32), transparent 55%),
+        radial-gradient(circle at 18% 80%, rgba(236, 72, 153, 0.18), transparent 50%),
+        linear-gradient(180deg, #1b1333 0%, #110c21 100%);
+      border: 1px solid #433273;
+      border-radius: 20px;
+      padding: 14px;
     }
-    .task-item {
+    .room-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: #14111f;
-      border: 1px solid #2d2645;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(196, 181, 253, 0.16);
     }
-    .task-title {
+    .room-title { font-size: 15px; font-weight: 800; }
+    .room-meta { font-size: 11px; color: #c4b5fd; margin-top: 2px; }
+    .music-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #e9d5ff;
+      font-size: 11px;
       font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 3px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
-    .task-reward {
-      color: #facc15;
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .ann-item {
-      background: #14111f;
-      border: 1px solid #2d2645;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 8px;
-    }
-    .ann-title {
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
+
     .seats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      gap: 10px;
+      margin-top: 14px;
     }
     .seat {
-      background: #14111f;
-      border: 1px solid #2d2645;
-      border-radius: 12px;
+      background: rgba(17, 12, 33, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 14px;
       padding: 10px 6px;
       text-align: center;
-      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .seat-num {
-      font-weight: 700;
-      color: #c4b5fd;
-      margin-bottom: 4px;
+    .seat:hover { transform: translateY(-2px); border-color: #c084fc; }
+    .seat.taken {
+      border-color: #f472b6;
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.22);
     }
-    .seat-role {
-      font-size: 10px;
-      color: #9f96bd;
-      text-transform: uppercase;
+    .seat-avatar {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1.5px dashed rgba(196, 181, 253, 0.45);
+      color: #d8b4fe;
     }
+    .seat.taken .seat-avatar {
+      border: 2px solid #f472b6;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #fff;
+    }
+    .seat-role { font-size: 10px; color: #a78bfa; text-transform: uppercase; font-weight: 700; }
     .seat-user {
-      margin-top: 4px;
+      margin-top: 3px;
       font-size: 11px;
-      color: #f4f2fa;
-      word-break: break-word;
+      color: #f5f3ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
+    /* Room Chat + Gift Log Feed */
+    .feed-box {
+      margin-top: 14px;
+      background: rgba(11, 8, 20, 0.78);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      border-radius: 14px;
+      padding: 10px;
+      max-height: 185px;
+      overflow-y: auto;
+      display: grid;
+      gap: 7px;
+    }
+    .msg-line { font-size: 12px; line-height: 1.4; color: #e9e4ff; }
+    .msg-user { font-weight: 700; color: #c4b5fd; }
+    .gift-banner {
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.24), rgba(124, 58, 237, 0.24));
+      border: 1px solid rgba(244, 114, 182, 0.5);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #fff;
+    }
+    .charm-tag { color: #fde047; font-weight: 700; display: block; margin-top: 2px; font-size: 11px; }
+
     .row {
       display: flex;
       gap: 8px;
@@ -180,11 +204,11 @@
     }
     input, select {
       flex: 1;
-      min-width: 120px;
-      background: #14111f;
-      color: #f4f2fa;
-      border: 1px solid #322b4d;
-      border-radius: 10px;
+      min-width: 110px;
+      background: #120e1f;
+      color: #f5f3ff;
+      border: 1px solid #372b59;
+      border-radius: 11px;
       padding: 9px 12px;
       font-size: 13px;
     }
@@ -192,87 +216,145 @@
       background: #7c3aed;
       color: #fff;
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 9px 14px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
     }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .gift-btn { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Gift Animation Overlay */
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #120e1f;
+      border: 1px solid #2e2547;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .task-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+    .task-reward { color: #facc15; font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .ann-item {
+      background: #120e1f;
+      border: 1px solid #2e2547;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .ann-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+
+    /* Center Stage Gift Animation Overlay */
     .gift-stage {
       position: fixed;
       inset: 0;
-      background: rgba(10, 8, 18, 0.72);
+      background: rgba(8, 5, 16, 0.76);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 999;
       padding: 20px;
     }
-    .gift-stage.active {
+    .gift-stage.active { display: flex; }
+    .stage-center {
+      position: relative;
       display: flex;
-    }
-    .gift-pop-card {
-      background: linear-gradient(145deg, #271b42, #181326);
-      border: 1px solid #a855f7;
-      border-radius: 22px;
-      padding: 24px 20px;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      max-width: 320px;
-      width: 100%;
-      box-shadow: 0 18px 45px rgba(124, 58, 237, 0.35);
-      animation: giftPopIn 0.45s cubic-bezier(0.2, 1.35, 0.4, 1);
+      animation: stageZoomIn 0.42s cubic-bezier(0.18, 1.35, 0.4, 1);
     }
-    .gift-icon-big {
-      font-size: 56px;
-      line-height: 1.1;
-      animation: giftBounce 1.1s ease-in-out infinite;
+    .rays-ring {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      top: -22px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(244, 114, 182, 0.0),
+        rgba(244, 114, 182, 0.45),
+        rgba(168, 85, 247, 0.0),
+        rgba(250, 204, 21, 0.42),
+        rgba(168, 85, 247, 0.0)
+      );
+      filter: blur(2px);
+      animation: spinRays 4.5s linear infinite;
+      pointer-events: none;
     }
-    .gift-sparkles {
-      margin-top: 8px;
-      font-size: 14px;
-      letter-spacing: 6px;
-      color: #f9a8d4;
-      animation: sparklePulse 0.9s ease-in-out infinite alternate;
+    .art-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatArt 1.2s ease-in-out infinite;
     }
-    .gift-title {
-      margin-top: 12px;
-      font-size: 17px;
-      font-weight: 800;
-      color: #fff;
+    .sparkle-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 12px #fde047;
+      animation: burstSparkle 1.1s ease-out infinite;
     }
-    .gift-sub {
-      margin-top: 6px;
-      font-size: 13px;
-      color: #d8b4fe;
-    }
+    .d1 { top: 6px; left: 16px; background: #f472b6; box-shadow: 0 0 12px #f472b6; }
+    .d2 { top: 10px; right: 14px; animation-delay: 0.2s; }
+    .d3 { bottom: 12px; left: 10px; background: #c084fc; box-shadow: 0 0 12px #c084fc; animation-delay: 0.35s; }
+    .d4 { bottom: 10px; right: 16px; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 0.5s; }
 
-    @keyframes giftPopIn {
-      0% { transform: scale(0.55) translateY(20px); opacity: 0; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
+    .stage-card {
+      margin-top: 12px;
+      background: rgba(26, 20, 46, 0.94);
+      border: 1px solid rgba(244, 114, 182, 0.65);
+      border-radius: 18px;
+      padding: 14px 18px;
+      max-width: 310px;
+      box-shadow: 0 16px 40px rgba(236, 72, 153, 0.28);
     }
-    @keyframes giftBounce {
+    .stage-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .stage-sub { font-size: 12px; color: #f5d0fe; margin-top: 4px; }
+    .stage-charm { font-size: 12px; font-weight: 700; color: #fde047; margin-top: 6px; }
+
+    @keyframes stageZoomIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes spinRays {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes floatArt {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-10px) scale(1.12); }
+      50% { transform: translateY(-9px) scale(1.08); }
     }
-    @keyframes sparklePulse {
-      0% { opacity: 0.45; transform: scale(0.96); }
-      100% { opacity: 1; transform: scale(1.05); }
+    @keyframes burstSparkle {
+      0% { transform: scale(0.4); opacity: 0.2; }
+      50% { transform: scale(1.35); opacity: 1; }
+      100% { transform: scale(0.6); opacity: 0.15; }
     }
   </style>
 </head>
 <body>
   <div class="gift-stage" id="gift-stage" onclick="hideGiftAnimation()">
-    <div class="gift-pop-card" onclick="event.stopPropagation()">
-      <div class="gift-icon-big" id="anim-gift-icon">🎁</div>
-      <div class="gift-sparkles">✦ ★ ✦ ★ ✦</div>
-      <div class="gift-title" id="anim-gift-title">Gift Sent!</div>
-      <div class="gift-sub" id="anim-gift-sub">You sent a gift</div>
+    <div class="stage-center" onclick="event.stopPropagation()">
+      <div class="rays-ring"></div>
+      <div class="art-wrap">
+        <span class="sparkle-dot d1"></span>
+        <span class="sparkle-dot d2"></span>
+        <span class="sparkle-dot d3"></span>
+        <span class="sparkle-dot d4"></span>
+        <div id="custom-gift-art"></div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-title" id="anim-gift-title">Gift Sent!</div>
+        <div class="stage-sub" id="anim-gift-sub">You sent a gift</div>
+        <div class="stage-charm" id="anim-gift-charm">Receiver Gained Charm +10</div>
+      </div>
     </div>
   </div>
 
@@ -299,21 +381,41 @@
       </div>
     </div>
 
-    <div class="card">
-      <span class="badge gift-badge">ROOM GIFTS</span>
-      <h2 style="margin-top: 8px;">Send Gift (With Animation)</h2>
-      <p class="sub">Gift bhejte hi animation chalegi aur "Send Any Gift" task unlock hoga.</p>
-      <div class="row">
-        <input id="gift-to-input" type="text" placeholder="Receiver (jaise Seat 2 ya Friend)" value="Seat 2" />
-        <select id="gift-item-select">
-          <option value="Rose|🌹|10">🌹 Rose (10 Gold)</option>
-          <option value="Heart|💖|25">💖 Heart (25 Gold)</option>
-          <option value="Crown|👑|50">👑 Crown (50 Gold)</option>
-          <option value="Zippy Box|🎁|100">🎁 Zippy Box (100 Gold)</option>
-        </select>
-        <button onclick="sendGiftWithAnimation()">Send Gift</button>
+    <div class="room-stage">
+      <div class="room-header">
+        <div>
+          <div class="room-title" id="room-display-name">ZF101 • Zippy Club Lounge</div>
+          <div class="room-meta">Tap seat to sit / stand • Text & Gifts Room</div>
+        </div>
+        <div class="music-pill">♪ Music Lounge</div>
       </div>
-      <p class="sub" id="last-gift-status" style="margin-top: 8px;">Abhi koi gift nahi bheja gaya.</p>
+
+      <div class="row" style="margin-top: 10px;">
+        <input id="room-code-input" type="text" placeholder="Room code (jaise ZF101)" value="ZF101" />
+        <button onclick="loadRoomSeats()">Load Room</button>
+      </div>
+
+      <div class="seats-grid" id="seats-grid"></div>
+
+      <div class="feed-box" id="room-feed">
+        <div class="msg-line"><span class="msg-user">Zippy:</span> Welcome to ZIPFLY Room! Seat tap karke baith ya gift bhej kar animation test kar.</div>
+      </div>
+
+      <div class="row">
+        <input id="chat-input" type="text" placeholder="Type message in room..." />
+        <button onclick="sendRoomMessage()">Send</button>
+      </div>
+
+      <div class="row">
+        <input id="gift-to-input" type="text" placeholder="Receiver (jaise Seat 2)" value="Seat 2" />
+        <select id="gift-item-select">
+          <option value="rose|Rose|10|10">Rose (10 Gold)</option>
+          <option value="heart|Heart|25|25">Heart (25 Gold)</option>
+          <option value="crown|Crown|50|50">Crown (50 Gold)</option>
+          <option value="box|Zippy Box|100|100">Zippy Box (100 Gold)</option>
+        </select>
+        <button class="gift-btn" onclick="sendGiftWithAnimation()">Send Gift</button>
+      </div>
     </div>
 
     <div class="card">
@@ -401,15 +503,6 @@
         <p class="sub" style="margin-top: 8px;">Loading announcements...</p>
       </div>
     </div>
-
-    <div class="card">
-      <h2>8-Seat Room Preview</h2>
-      <div class="row">
-        <input id="room-code-input" type="text" placeholder="Room code (jaise ZF101)" value="ZF101" />
-        <button onclick="loadRoomSeats()">Load Seats</button>
-      </div>
-      <div class="seats-grid" id="seats-grid"></div>
-    </div>
   </div>
 
   <script>
@@ -427,22 +520,58 @@
     };
 
     const DAY_24H_MS = 24 * 60 * 60 * 1000;
-    const STORAGE_KEY = "zipfly_task_wallet_v3";
+    const STORAGE_KEY = "zipfly_task_wallet_v4";
     let giftTimer = null;
+    let demoSeats = Array.from({ length: 8 }, (_, idx) => ({
+      seat_number: idx + 1,
+      seat_role: idx === 0 ? "host" : idx === 1 ? "co_host" : "guest",
+      occupant_uid: null,
+      is_locked: false
+    }));
+
+    function getGiftSvg(type) {
+      if (type === "rose") {
+        return `<svg width="96" height="96" viewBox="0 0 96 96">
+          <path d="M48 52 C48 68, 48 80, 48 88" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="38" cy="70" rx="11" ry="5" transform="rotate(-24 38 70)" fill="#22c55e"/>
+          <ellipse cx="58" cy="72" rx="11" ry="5" transform="rotate(24 58 72)" fill="#16a34a"/>
+          <circle cx="48" cy="36" r="21" fill="#ec4899"/>
+          <path d="M32 34 C32 22, 64 22, 64 34 C64 46, 32 48, 32 34 Z" fill="#f472b6"/>
+          <circle cx="48" cy="35" r="9" fill="#fbcfe8"/>
+        </svg>`;
+      }
+      if (type === "heart") {
+        return `<svg width="96" height="96" viewBox="0 0 96 96">
+          <path d="M48 80 C48 80, 14 57, 14 33 C14 21, 24 14, 34 14 C41 14, 46 18, 48 23 C50 18, 55 14, 62 14 C72 14, 82 21, 82 33 C82 57, 48 80, 48 80 Z" fill="url(#hg)"/>
+          <defs><linearGradient id="hg" x1="14" y1="14" x2="82" y2="80"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#c026d3"/></linearGradient></defs>
+        </svg>`;
+      }
+      if (type === "crown") {
+        return `<svg width="96" height="96" viewBox="0 0 96 96">
+          <polygon points="14,68 20,28 38,48 48,22 58,48 76,28 82,68" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+          <rect x="16" y="68" width="64" height="10" rx="4" fill="#eab308"/>
+          <circle cx="48" cy="54" r="5" fill="#ec4899"/>
+          <circle cx="30" cy="56" r="4" fill="#38bdf8"/>
+          <circle cx="66" cy="56" r="4" fill="#38bdf8"/>
+        </svg>`;
+      }
+      return `<svg width="96" height="96" viewBox="0 0 96 96">
+        <rect x="18" y="40" width="60" height="40" rx="8" fill="#8b5cf6" stroke="#e9d5ff" stroke-width="2"/>
+        <rect x="14" y="28" width="68" height="14" rx="6" fill="#ec4899"/>
+        <rect x="44" y="28" width="8" height="52" fill="#facc15"/>
+        <circle cx="48" cy="22" r="7" fill="none" stroke="#fde047" stroke-width="4"/>
+      </svg>`;
+    }
 
     function getState() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved) return saved;
       return {
-        gold: 100,
+        gold: 150,
         friendsCount: 0,
         level: 1,
         accountAgeDays: 30,
-        completedConditions: {
-          buy_gold: false,
-          music_30m: false,
-          send_gift: false
-        },
+        completedConditions: { buy_gold: false, music_30m: false, send_gift: false },
         lastClaimed: {}
       };
     }
@@ -499,17 +628,33 @@
       }
     }
 
-    function showGiftAnimation(icon, giftName, receiver, cost) {
+    function appendFeedHtml(html) {
+      const feed = document.getElementById("room-feed");
+      feed.innerHTML += html;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function sendRoomMessage() {
+      const input = document.getElementById("chat-input");
+      const text = (input.value || "").trim();
+      if (!text) return;
+      const safe = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      appendFeedHtml(`<div class="msg-line"><span class="msg-user">Zippy:</span> ${safe}</div>`);
+      input.value = "";
+    }
+
+    function showGiftAnimation(type, giftName, receiver, cost, charm) {
       const stage = document.getElementById("gift-stage");
-      document.getElementById("anim-gift-icon").textContent = icon;
+      document.getElementById("custom-gift-art").innerHTML = getGiftSvg(type);
       document.getElementById("anim-gift-title").textContent = `${giftName} Sent!`;
-      document.getElementById("anim-gift-sub").textContent = `Sent to ${receiver} • -${cost} Gold`;
+      document.getElementById("anim-gift-sub").textContent = `Zippy gave ${receiver} • -${cost} Gold`;
+      document.getElementById("anim-gift-charm").textContent = `Receiver Gained Charm +${charm}`;
       stage.classList.add("active");
 
       clearTimeout(giftTimer);
       giftTimer = setTimeout(() => {
         stage.classList.remove("active");
-      }, 2200);
+      }, 2400);
     }
 
     function hideGiftAnimation() {
@@ -518,13 +663,14 @@
     }
 
     function sendGiftWithAnimation() {
-      const receiver = (document.getElementById("gift-to-input").value || "").trim() || "Room Friend";
-      const [giftName, icon, costStr] = document.getElementById("gift-item-select").value.split("|");
+      const receiver = (document.getElementById("gift-to-input").value || "").trim() || "Seat 2";
+      const [type, giftName, costStr, charmStr] = document.getElementById("gift-item-select").value.split("|");
       const cost = Number(costStr) || 10;
+      const charm = Number(charmStr) || 10;
 
       const state = getState();
       if (state.gold < cost) {
-        document.getElementById("last-gift-status").textContent = `Gold kam hai (${cost} Gold chahiye).`;
+        appendFeedHtml(`<div class="msg-line">Gold kam hai (${cost} Gold chahiye).</div>`);
         return;
       }
 
@@ -534,9 +680,39 @@
       saveState(state);
 
       renderWalletAndTasks();
-      showGiftAnimation(icon, giftName, receiver, cost);
-      document.getElementById("last-gift-status").textContent =
-        `Aapne ${receiver} ko ${icon} ${giftName} bheja ("Send Any Gift" task unlock ho gaya).`;
+      showGiftAnimation(type, giftName, receiver, cost, charm);
+      appendFeedHtml(`
+        <div class="gift-banner">
+          <strong>Zippy</strong> gave <strong>${receiver}</strong> • <strong>${giftName}</strong>
+          <span class="charm-tag">Receiver Gained Charm +${charm} • "Send Any Gift" task unlocked</span>
+        </div>
+      `);
+    }
+
+    function toggleSeat(seatNum) {
+      demoSeats = demoSeats.map(s => {
+        if (s.seat_number !== seatNum) return s;
+        const nextUser = s.occupant_uid ? null : "Zippy";
+        appendFeedHtml(
+          `<div class="msg-line"><span class="msg-user">Room:</span> ${nextUser ? `Zippy sat on Seat ${seatNum}` : `Seat ${seatNum} is now empty`}</div>`
+        );
+        return { ...s, occupant_uid: nextUser };
+      });
+      renderSeats(demoSeats);
+    }
+
+    function renderSeats(seats) {
+      const grid = document.getElementById("seats-grid");
+      grid.innerHTML = seats.map(s => {
+        const occupied = Boolean(s.occupant_uid);
+        return `
+          <div class="seat ${occupied ? "taken" : ""}" onclick="toggleSeat(${s.seat_number})">
+            <div class="seat-avatar">${occupied ? "ZF" : "+"}</div>
+            <div class="seat-role">${s.is_locked ? "LOCKED" : s.seat_role}</div>
+            <div class="seat-user">${occupied ? s.occupant_uid : `Seat ${s.seat_number}`}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function toggleTaskBox() {
@@ -575,21 +751,6 @@
       document.getElementById("conn-status").textContent = `+${cfg.reward} Gold claim ho gaya!`;
     }
 
-    function renderEmptySeats() {
-      const grid = document.getElementById("seats-grid");
-      grid.innerHTML = "";
-      for (let i = 1; i <= 8; i++) {
-        const role = i === 1 ? "host" : i === 2 ? "co_host" : "guest";
-        grid.innerHTML += `
-          <div class="seat">
-            <div class="seat-num">Seat ${i}</div>
-            <div class="seat-role">${role}</div>
-            <div class="seat-user">Empty</div>
-          </div>
-        `;
-      }
-    }
-
     async function loadAnnouncements(sb) {
       const box = document.getElementById("announcements-list");
       const { data, error } = await sb
@@ -619,50 +780,36 @@
     }
 
     async function loadRoomSeats(existingSb) {
+      const code = (document.getElementById("room-code-input").value || "ZF101").trim().toUpperCase();
+      document.getElementById("room-display-name").textContent = `${code} • Zippy Club Lounge`;
+      renderSeats(demoSeats);
+
+      if (!window.supabase || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "YOUR_ANON_KEY_HERE") return;
+
       const sb = existingSb || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      const code = document.getElementById("room-code-input").value.trim().toUpperCase();
-      const grid = document.getElementById("seats-grid");
-      const statusEl = document.getElementById("conn-status");
-
-      if (!code) {
-        renderEmptySeats();
-        return;
-      }
-
-      const { data: room, error: roomErr } = await sb
+      const { data: room } = await sb
         .from("rooms")
         .select("id, name, room_code")
         .eq("room_code", code)
         .maybeSingle();
 
-      if (roomErr) {
-        statusEl.textContent = `Connected • Room "${code}" abhi DB mein nahi hai (empty 8 seats).`;
-        return;
-      }
+      if (!room) return;
 
-      const { data: seats, error: seatErr } = await sb
+      const { data: seats } = await sb
         .from("room_seats")
         .select("seat_number, seat_role, occupant_uid, is_locked")
         .eq("room_id", room.id)
         .order("seat_number", { ascending: true });
 
-      if (seatErr) {
-        statusEl.textContent = "Seats error: " + seatErr.message;
-        return;
+      if (seats && seats.length) {
+        document.getElementById("room-display-name").textContent = `${room.room_code} • ${room.name}`;
+        demoSeats = seats;
+        renderSeats(demoSeats);
       }
-
-      statusEl.textContent = `Connected • Room: ${room.name} (${room.room_code})`;
-      grid.innerHTML = (seats || []).map(s => `
-        <div class="seat">
-          <div class="seat-num">Seat ${s.seat_number}</div>
-          <div class="seat-role">${s.is_locked ? "LOCKED" : s.seat_role}</div>
-          <div class="seat-user">${s.occupant_uid ? s.occupant_uid : "Empty"}</div>
-        </div>
-      `).join("");
     }
 
     async function bootApp() {
-      renderEmptySeats();
+      renderSeats(demoSeats);
       renderWalletAndTasks();
       const statusEl = document.getElementById("conn-status");
       const annBox = document.getElementById("announcements-list");
