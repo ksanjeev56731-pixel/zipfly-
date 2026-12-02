@@ -63,6 +63,10 @@
       background: #d97706;
       color: #12101a;
     }
+    .gold-badge {
+      background: #eab308;
+      color: #12101a;
+    }
     h1 {
       margin: 4px 0 2px;
       font-size: 20px;
@@ -76,6 +80,44 @@
       font-size: 13px;
       margin: 0;
       word-break: break-word;
+    }
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #14111f;
+      border: 1px solid #322b4d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .gold-amt {
+      font-size: 22px;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #14111f;
+      border: 1px solid #2d2645;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .task-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+    .task-reward {
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 4px;
     }
     .ann-item {
       background: #14111f;
@@ -143,6 +185,10 @@
       font-size: 13px;
       cursor: pointer;
     }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -159,6 +205,60 @@
         <button onclick="bootApp()">Refresh</button>
       </div>
       <p class="sub" id="conn-status" style="margin-top: 10px;">Checking connection...</p>
+
+      <div class="wallet-box">
+        <div>
+          <span class="badge gold-badge">GOLD WALLET</span>
+          <div class="sub" style="margin-top: 6px;">Demo Player • Account Age: 35 days</div>
+        </div>
+        <div class="gold-amt" id="gold-balance">0 Gold</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Home Task Box</h2>
+      <p class="sub">Tap karke tasks dekho aur reward claim karo (24h tasks har 24 ghante mein open honge).</p>
+      <div class="row">
+        <button onclick="toggleTaskBox()">Open Task Box</button>
+      </div>
+
+      <div id="task-box-panel" style="display: none; margin-top: 10px;">
+        <div class="task-item">
+          <div>
+            <div class="task-title">Buy Gold</div>
+            <div class="sub">Gold purchase task • Reset: Har 24 hours</div>
+            <div class="task-reward">+120 Gold</div>
+          </div>
+          <button id="btn-buy_gold" onclick="claimTask('buy_gold')">Claim</button>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-title">30 Min Music Room Stay</div>
+            <div class="sub">Music room mein 30 min ruko • Reset: Har 24 hours</div>
+            <div class="task-reward">+30 Gold</div>
+          </div>
+          <button id="btn-music_30m" onclick="claimTask('music_30m')">Claim</button>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-title">Send Any Gift</div>
+            <div class="sub">Kisi ko bhi koi gift bhejo • Reset: Har 24 hours</div>
+            <div class="task-reward">+30 Gold</div>
+          </div>
+          <button id="btn-send_gift" onclick="claimTask('send_gift')">Claim</button>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-title">30 Days Purana Account</div>
+            <div class="sub">Old account bonus • Sirf 1 baar (One-time)</div>
+            <div class="task-reward">+200 Gold</div>
+          </div>
+          <button id="btn-old_acct_30d" onclick="claimTask('old_acct_30d')">Claim</button>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -182,7 +282,93 @@
 
   <script>
     const SUPABASE_URL = "https://hcxihwiuybevcyxcbbya.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjeGlod2l1eWJldmN5eGNiYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzc0NTIsImV4cCI6MjExMTYxMzQ1Mn0.SE5-snZZ2FR6PeZE-ev3qETXAjR6dc-_1HK84NYkDxw";
+    const SUPABASE_ANON_KEY = "YOUR_ANON_KEY_HERE";
+
+    const TASKS = {
+      buy_gold: { reward: 120, mode: "24h" },
+      music_30m: { reward: 30, mode: "24h" },
+      send_gift: { reward: 30, mode: "24h" },
+      old_acct_30d: { reward: 200, mode: "once" }
+    };
+
+    const DAY_24H_MS = 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "zipfly_task_wallet_v1";
+
+    function getState() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) return saved;
+      return {
+        gold: 100,
+        lastClaimed: {}
+      };
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      return `${hrs}h ${mins}m`;
+    }
+
+    function renderWalletAndTasks() {
+      const state = getState();
+      document.getElementById("gold-balance").textContent = `${state.gold} Gold`;
+
+      const now = Date.now();
+      for (const [id, cfg] of Object.entries(TASKS)) {
+        const btn = document.getElementById("btn-" + id);
+        if (!btn) continue;
+
+        const lastTime = state.lastClaimed[id];
+        if (!lastTime) {
+          btn.disabled = false;
+          btn.textContent = "Claim";
+        } else if (cfg.mode === "once") {
+          btn.disabled = true;
+          btn.textContent = "Claimed";
+        } else {
+          const diff = now - lastTime;
+          if (diff >= DAY_24H_MS) {
+            btn.disabled = false;
+            btn.textContent = "Claim";
+          } else {
+            btn.disabled = true;
+            btn.textContent = formatRemaining(DAY_24H_MS - diff);
+          }
+        }
+      }
+    }
+
+    function toggleTaskBox() {
+      const panel = document.getElementById("task-box-panel");
+      const isOpen = panel.style.display === "block";
+      panel.style.display = isOpen ? "none" : "block";
+      renderWalletAndTasks();
+    }
+
+    function claimTask(taskId) {
+      const cfg = TASKS[taskId];
+      if (!cfg) return;
+
+      const state = getState();
+      const now = Date.now();
+      const lastTime = state.lastClaimed[taskId];
+
+      if (lastTime) {
+        if (cfg.mode === "once") return;
+        if (now - lastTime < DAY_24H_MS) return;
+      }
+
+      state.gold += cfg.reward;
+      state.lastClaimed[taskId] = now;
+      saveState(state);
+      renderWalletAndTasks();
+      document.getElementById("conn-status").textContent = `+${cfg.reward} Gold claim ho gaya!`;
+    }
 
     function renderEmptySeats() {
       const grid = document.getElementById("seats-grid");
@@ -278,11 +464,12 @@
 
     async function bootApp() {
       renderEmptySeats();
+      renderWalletAndTasks();
       const statusEl = document.getElementById("conn-status");
       const annBox = document.getElementById("announcements-list");
 
       if (!window.supabase || !window.supabase.createClient) {
-        statusEl.textContent = "Supabase JS library load nahi hui (network/CDN check kar).";
+        statusEl.textContent = "Supabase JS library load nahi hui.";
         return;
       }
 
