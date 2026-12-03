@@ -248,7 +248,7 @@
       box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
     }
 
-    /* LUDO ROYAL ARENA BACKGROUND */
+    /* LUDO ROYAL ARENA */
     .ludo-arena {
       margin-top: 12px;
       border-radius: 18px;
@@ -266,7 +266,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(9, 16, 28, 0.78);
+      background: rgba(9, 16, 28, 0.82);
       border: 1px solid rgba(251, 191, 36, 0.4);
       border-radius: 12px;
       padding: 8px 10px;
@@ -274,7 +274,7 @@
     }
     .ludo-board {
       width: 100%;
-      max-width: 360px;
+      max-width: 375px;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
       display: grid;
@@ -284,7 +284,7 @@
       border: 3px solid #f59e0b;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 14px 30px rgba(0,0,0,0.6);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.65);
     }
     .lcell {
       border: 0.5px solid rgba(15, 23, 42, 0.22);
@@ -317,7 +317,7 @@
     }
     .token-stack {
       position: relative;
-      z-index: 3;
+      z-index: 4;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -326,23 +326,33 @@
       width: 100%;
       height: 100%;
     }
+    /* Small ZIPFLY character goti with player color border */
     .ltoken {
-      width: 13px;
-      height: 13px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
+      background: linear-gradient(135deg, #1e1b4b, #4c1d95);
+      color: #fff;
+      font-size: 7.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border: 2px solid #fff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.65);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.75);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      user-select: none;
+      transition: transform 0.16s ease;
     }
     .ltoken.movable {
-      transform: scale(1.28);
-      box-shadow: 0 0 0 2px #111827, 0 0 10px #fff;
-      animation: pulseToken 0.7s infinite alternate;
+      transform: scale(1.26);
+      box-shadow: 0 0 0 2px #fef08a, 0 0 12px #fde047;
+      animation: pulseToken 0.65s infinite alternate;
     }
     @keyframes pulseToken {
-      from { transform: scale(1.15); }
-      to { transform: scale(1.38); }
+      from { transform: scale(1.14); }
+      to { transform: scale(1.34); }
     }
     .dice-box {
       display: flex;
@@ -350,27 +360,32 @@
       justify-content: space-between;
       gap: 10px;
       margin-top: 10px;
-      background: rgba(9, 16, 28, 0.85);
+      background: rgba(9, 16, 28, 0.88);
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 13px;
       padding: 10px 12px;
     }
     .dice-cube {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
       background: linear-gradient(145deg, #ffffff, #e2e8f0);
       color: #0f172a;
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-      border: 2px solid #f59e0b;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      border: 2.5px solid #f59e0b;
+      transition: transform 0.2s ease;
+    }
+    .dice-cube.rolling {
+      transform: rotate(22deg) scale(1.14);
+      background: #fef08a;
     }
 
-    /* UNO TROPICAL BEACH BACKGROUND */
+    /* UNO BEACH & CIRCULAR TABLE (INSPIRED BY VIDEO) */
     .uno-beach-arena {
       position: relative;
       overflow: hidden;
@@ -378,8 +393,8 @@
       border-radius: 18px;
       padding: 14px;
       background:
-        radial-gradient(circle at 78% 18%, rgba(253, 224, 71, 0.85) 0%, rgba(251, 146, 60, 0.45) 18%, transparent 45%),
-        linear-gradient(180deg, #0284c7 0%, #38bdf8 34%, #0d9488 54%, #fde68a 74%, #f59e0b 100%);
+        radial-gradient(circle at 80% 15%, rgba(253, 224, 71, 0.85) 0%, rgba(251, 146, 60, 0.45) 20%, transparent 45%),
+        linear-gradient(180deg, #0284c7 0%, #38bdf8 34%, #0d9488 56%, #fde68a 75%, #f59e0b 100%);
       border: 1.5px solid #fde047;
       box-shadow: inset 0 -24px 36px rgba(120, 53, 15, 0.35);
       color: #0f172a;
@@ -394,41 +409,84 @@
       text-shadow: 0 1px 4px rgba(0,0,0,0.45);
       margin-bottom: 8px;
     }
+    .uno-ring-stage {
+      position: relative;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px);
+      border: 2px solid rgba(254, 240, 138, 0.55);
+      border-radius: 20px;
+      padding: 12px;
+      margin: 6px 0 10px;
+    }
     .uno-opponents {
       display: flex;
       justify-content: space-around;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 10px;
     }
-    .uno-opp-pill {
-      background: rgba(15, 23, 42, 0.78);
+    .uno-opp-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.84);
       color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 11px;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 13px;
       padding: 6px 10px;
       font-size: 11px;
       font-weight: 700;
-      text-align: center;
     }
-    .uno-opp-pill.active-turn {
+    .uno-opp-card.active-turn {
       border-color: #fde047;
-      box-shadow: 0 0 12px rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.85);
+      transform: translateY(-2px);
+    }
+    .opp-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fde047;
     }
     .uno-center-table {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 16px;
-      padding: 12px;
-      margin: 8px 0;
+      gap: 14px;
+      padding: 8px 4px;
+    }
+    .turn-arrows-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      border-radius: 999px;
+      padding: 3px 9px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .uno-action-banner {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
     }
     .uno-card {
-      width: 58px;
-      height: 84px;
+      width: 56px;
+      height: 82px;
       border-radius: 11px;
       border: 3px solid #fff;
       display: flex;
@@ -454,7 +512,7 @@
     .uno-back {
       background: radial-gradient(circle, #ef4444 35%, #111827 38%);
       color: #fde047;
-      font-size: 13px;
+      font-size: 12px;
     }
     .uno-hand {
       display: flex;
@@ -468,8 +526,9 @@
       display: none;
       gap: 6px;
       justify-content: center;
+      flex-wrap: wrap;
       margin-top: 6px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       padding: 8px;
       border-radius: 11px;
     }
@@ -800,17 +859,17 @@
             <div class="dice-cube" id="ludo-dice-face">🎲</div>
             <div>
               <div style="font-size:12px; font-weight:800; color:#fff;" id="ludo-status-text">Ready to roll</div>
-              <div style="font-size:11px; color:#94a3b8;">6 = Unlock / Bonus Roll • Cut = Bonus</div>
+              <div style="font-size:11px; color:#94a3b8;">ZF Goti • 6 = Unlock/Bonus • Cut = Bonus</div>
             </div>
           </div>
           <button id="ludo-roll-btn" style="background:#10b981; color:#052e16;" onclick="rollLudoDice()">Roll Dice</button>
         </div>
       </div>
 
-      <!-- UNO SECTION (BEACH BACKGROUND) -->
+      <!-- UNO SECTION (BEACH + CIRCULAR TABLE) -->
       <div id="uno-section" class="uno-beach-arena" style="display:none;">
         <div class="beach-decor">
-          <span>🌴 Sunny Beach UNO Table</span>
+          <span>🌴 Sunny Beach UNO</span>
           <span>🌊 Waves & Cards</span>
         </div>
 
@@ -829,16 +888,21 @@
           <button style="background:#111827; color:#fde047;" onclick="startNewUno()">Deal UNO</button>
         </div>
 
-        <div class="uno-opponents" id="uno-opponents"></div>
+        <div class="uno-ring-stage">
+          <div class="uno-opponents" id="uno-opponents"></div>
 
-        <div class="uno-center-table">
-          <div class="uno-card uno-back" onclick="drawUnoCard()" title="Draw Card">DRAW<br/>DECK</div>
-          <div id="uno-discard-slot"></div>
-          <div style="color:#fff; font-size:12px; max-width:130px;">
-            <div style="font-weight:800; color:#fde047;" id="uno-turn-info">Tap Deal UNO</div>
-            <div style="font-size:11px; margin-top:3px;" id="uno-active-color">Color: —</div>
-            <button style="margin-top:6px; padding:5px 10px; font-size:11px; background:#ef4444;" onclick="callUnoShout()">Say UNO!</button>
+          <div class="uno-center-table">
+            <div class="uno-card uno-back" onclick="drawUnoCard()" title="Draw Card">DRAW<br/>CARD</div>
+            <div id="uno-discard-slot"></div>
+            <div style="color:#fff; font-size:12px; max-width:140px;">
+              <div class="turn-arrows-badge" id="uno-dir-badge">↻ Clockwise</div>
+              <div style="font-weight:800; color:#fde047;" id="uno-turn-info">Tap Deal UNO</div>
+              <div style="font-size:11px; margin-top:2px;" id="uno-active-color">Color: —</div>
+              <button style="margin-top:6px; padding:5px 10px; font-size:11px; background:#ef4444;" onclick="callUnoShout()">Say UNO!</button>
+            </div>
           </div>
+
+          <div class="uno-action-banner" id="uno-action-banner">Table ready — match color, number, or action card!</div>
         </div>
 
         <div class="wild-picker" id="uno-wild-picker">
@@ -1049,7 +1113,7 @@
     }
 
     /* ============================================================
-       ROYAL LUDO ENGINE (2P / 4P • BOT & FRIENDS PASS & PLAY)
+       ROYAL LUDO ENGINE (ZIPFLY 'ZF' CHARACTER TOKENS + DICE)
        ============================================================ */
     const LUDO_MAIN_PATH = [
       [6,1],[6,2],[6,3],[6,4],[6,5],
@@ -1082,7 +1146,8 @@
 
     const LUDO_START_OFFSET = { red: 0, green: 13, yellow: 26, blue: 39 };
     const LUDO_SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-    const LUDO_HEX = { red: "#dc2626", green: "#059669", yellow: "#d97706", blue: "#2563eb" };
+    const LUDO_HEX = { red: "#ef4444", green: "#10b981", yellow: "#eab308", blue: "#3b82f6" };
+    const DICE_PIPS = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
     let ludoState = null;
 
@@ -1216,7 +1281,8 @@
         list.forEach(item => {
           const dot = document.createElement("div");
           dot.className = "ltoken" + (item.isMovable ? " movable" : "");
-          dot.style.background = LUDO_HEX[item.color];
+          dot.style.borderColor = LUDO_HEX[item.color];
+          dot.textContent = "ZF";
           if (item.isMovable) {
             dot.onclick = () => moveLudoToken(item.tIdx);
           }
@@ -1237,32 +1303,42 @@
 
     function rollLudoDice() {
       if (!ludoState || ludoState.waitingMove || ludoState.gameOver) return;
-      const dice = Math.floor(Math.random() * 6) + 1;
-      ludoState.dice = dice;
-      document.getElementById("ludo-dice-face").textContent = dice;
-
+      const diceEl = document.getElementById("ludo-dice-face");
       const cur = ludoState.players[ludoState.turnIdx];
-      const valid = getValidLudoTokens(cur, dice);
+      document.getElementById("ludo-roll-btn").disabled = true;
+      diceEl.classList.add("rolling");
 
-      if (valid.length === 0) {
-        updateLudoUI(`${cur.name} rolled ${dice} — koi valid move nahi.`);
-        setTimeout(() => nextLudoTurn(false), 750);
-        return;
-      }
+      let spinCount = 0;
+      const spinInterval = setInterval(() => {
+        spinCount++;
+        diceEl.textContent = DICE_PIPS[Math.floor(Math.random() * 6)];
+        if (spinCount >= 5) {
+          clearInterval(spinInterval);
+          diceEl.classList.remove("rolling");
 
-      ludoState.waitingMove = true;
-      if (cur.isBot) {
-        updateLudoUI(`${cur.name} rolled ${dice}...`);
-        setTimeout(() => {
-          const pick = valid[0];
-          moveLudoToken(pick);
-        }, 650);
-      } else if (valid.length === 1) {
-        updateLudoUI(`Rolled ${dice}! Moving token automatically...`);
-        setTimeout(() => moveLudoToken(valid[0]), 400);
-      } else {
-        updateLudoUI(`Rolled ${dice}! Chamakti hui goti par tap karo.`);
-      }
+          const dice = Math.floor(Math.random() * 6) + 1;
+          ludoState.dice = dice;
+          diceEl.textContent = `${DICE_PIPS[dice - 1]} ${dice}`;
+
+          const valid = getValidLudoTokens(cur, dice);
+          if (valid.length === 0) {
+            updateLudoUI(`${cur.name} rolled ${dice} — koi valid move nahi.`);
+            setTimeout(() => nextLudoTurn(), 750);
+            return;
+          }
+
+          ludoState.waitingMove = true;
+          if (cur.isBot) {
+            updateLudoUI(`${cur.name} rolled ${dice} — ZF goti chal raha hai...`);
+            setTimeout(() => moveLudoToken(valid[0]), 650);
+          } else if (valid.length === 1) {
+            updateLudoUI(`Rolled ${dice}! Moving ZF goti...`);
+            setTimeout(() => moveLudoToken(valid[0]), 380);
+          } else {
+            updateLudoUI(`Rolled ${dice}! Chamakti hui ZF goti par tap karo.`);
+          }
+        }
+      }, 70);
     }
 
     function moveLudoToken(tokenIdx) {
@@ -1297,7 +1373,6 @@
         }
       }
 
-      // Check Winner
       if (cur.tokens.every(s => s === 56)) {
         ludoState.gameOver = true;
         if (!cur.isBot) {
@@ -1312,13 +1387,15 @@
       }
 
       const bonusTurn = dice === 6 || cutHappened || newStep === 56;
-      const note = cutHappened ? `${cur.name} ne goti kaat di! Bonus roll!` : (bonusTurn ? `${cur.name} ko bonus roll mila!` : `${cur.name} moved.`);
+      const note = cutHappened
+        ? `${cur.name} ne goti kaat di! Bonus roll!`
+        : (bonusTurn ? `${cur.name} ko bonus roll mila!` : `${cur.name} moved ZF goti.`);
       updateLudoUI(note);
 
       if (bonusTurn) {
         if (cur.isBot) setTimeout(() => rollLudoDice(), 700);
       } else {
-        setTimeout(() => nextLudoTurn(false), 550);
+        setTimeout(() => nextLudoTurn(), 550);
       }
     }
 
@@ -1335,7 +1412,7 @@
     }
 
     /* ============================================================
-       SUNNY BEACH UNO ENGINE (2P / 4P • BOT & FRIENDS)
+       SUNNY BEACH UNO ENGINE (CIRCULAR TABLE + BOT & FRIENDS)
        ============================================================ */
     const UNO_COLORS = ["red", "blue", "green", "yellow"];
     const UNO_VALUES = ["0","1","2","3","4","5","6","7","8","9","Skip","Rev","+2"];
@@ -1371,13 +1448,17 @@
       return unoState.deck.pop();
     }
 
+    function setUnoActionBanner(text) {
+      document.getElementById("uno-action-banner").textContent = text;
+    }
+
     function startNewUno() {
       const mode = document.getElementById("uno-mode").value;
       const stake = Number(document.getElementById("uno-stake").value) || 100;
       const st = getState();
 
       if (st.gold < stake) {
-        document.getElementById("uno-turn-info").textContent = "Gold kam hai!";
+        setUnoActionBanner("Gold kam hai! Kam stake chuno.");
         return;
       }
       st.gold -= stake;
@@ -1387,22 +1468,28 @@
       const deck = createUnoDeck();
       let players = [];
       if (mode === "2bot") {
-        players = [{ name: "You", isBot: false, hand: [], saidUno: false }, { name: "Zippy Bot", isBot: true, hand: [], saidUno: false }];
+        players = [
+          { name: "You", tag: "ZF", isBot: false, hand: [], saidUno: false },
+          { name: "Zippy Bot", tag: "BOT", isBot: true, hand: [], saidUno: false }
+        ];
       } else if (mode === "4bot") {
         players = [
-          { name: "You", isBot: false, hand: [], saidUno: false },
-          { name: "Zippy Bot 1", isBot: true, hand: [], saidUno: false },
-          { name: "Zippy Bot 2", isBot: true, hand: [], saidUno: false },
-          { name: "Zippy Bot 3", isBot: true, hand: [], saidUno: false }
+          { name: "You", tag: "ZF", isBot: false, hand: [], saidUno: false },
+          { name: "Bot 1", tag: "B1", isBot: true, hand: [], saidUno: false },
+          { name: "Bot 2", tag: "B2", isBot: true, hand: [], saidUno: false },
+          { name: "Bot 3", tag: "B3", isBot: true, hand: [], saidUno: false }
         ];
       } else if (mode === "2pnp") {
-        players = [{ name: "Player 1", isBot: false, hand: [], saidUno: false }, { name: "Friend 2", isBot: false, hand: [], saidUno: false }];
+        players = [
+          { name: "Player 1", tag: "P1", isBot: false, hand: [], saidUno: false },
+          { name: "Friend 2", tag: "F2", isBot: false, hand: [], saidUno: false }
+        ];
       } else {
         players = [
-          { name: "Player 1", isBot: false, hand: [], saidUno: false },
-          { name: "Friend 2", isBot: false, hand: [], saidUno: false },
-          { name: "Friend 3", isBot: false, hand: [], saidUno: false },
-          { name: "Friend 4", isBot: false, hand: [], saidUno: false }
+          { name: "Player 1", tag: "P1", isBot: false, hand: [], saidUno: false },
+          { name: "Friend 2", tag: "F2", isBot: false, hand: [], saidUno: false },
+          { name: "Friend 3", tag: "F3", isBot: false, hand: [], saidUno: false },
+          { name: "Friend 4", tag: "F4", isBot: false, hand: [], saidUno: false }
         ];
       }
 
@@ -1429,8 +1516,9 @@
       };
       pendingWildIndex = null;
       document.getElementById("uno-wild-picker").classList.remove("open");
+      setUnoActionBanner(`Beach table deal ho gaya! Prize: ${prize} Gold.`);
       renderUnoTable();
-      appendFeedHtml(`<div class="msg-line"><span class="msg-user">Beach UNO:</span> Naya beach table deal hua (${players.length} Players • Prize ${prize} Gold)!</div>`);
+      appendFeedHtml(`<div class="msg-line"><span class="msg-user">Beach UNO:</span> Naya table shuru (${players.length} Players • Prize ${prize} Gold)!</div>`);
     }
 
     function canPlayUnoCard(card) {
@@ -1449,6 +1537,7 @@
       const top = unoState.discard[unoState.discard.length - 1];
       document.getElementById("uno-discard-slot").innerHTML = renderUnoCardHtml(top);
       document.getElementById("uno-active-color").textContent = `Active Color: ${unoState.activeColor.toUpperCase()}`;
+      document.getElementById("uno-dir-badge").textContent = unoState.direction === 1 ? "↻ Clockwise" : "↺ Reverse";
 
       const cur = unoState.players[unoState.turnIdx];
       document.getElementById("uno-turn-info").textContent = unoState.gameOver
@@ -1456,14 +1545,18 @@
         : `Turn: ${cur.name}`;
 
       document.getElementById("uno-opponents").innerHTML = unoState.players.map((p, idx) => `
-        <div class="uno-opp-pill ${idx === unoState.turnIdx ? "active-turn" : ""}">
-          ${p.name}<br/>🃏 ${p.hand.length} cards
+        <div class="uno-opp-card ${idx === unoState.turnIdx ? "active-turn" : ""}">
+          <div class="opp-avatar">${p.tag}</div>
+          <div>
+            <div>${p.name}</div>
+            <div style="color:#fde047;">🃏 ${p.hand.length} cards${p.hand.length === 1 ? " • UNO!" : ""}</div>
+          </div>
         </div>
       `).join("");
 
       const handContainer = document.getElementById("uno-player-hand");
       if (cur.isBot) {
-        document.getElementById("uno-hand-title").textContent = `${cur.name} soch raha hai...`;
+        document.getElementById("uno-hand-title").textContent = `${cur.name} card chal raha hai...`;
         handContainer.innerHTML = unoState.players[0].hand.map(c => renderUnoCardHtml(c)).join("");
       } else {
         document.getElementById("uno-hand-title").textContent = `${cur.name} ke Cards (Tap to play):`;
@@ -1478,7 +1571,7 @@
       const cur = unoState.players[unoState.turnIdx];
       if (!cur.isBot) {
         cur.saidUno = true;
-        document.getElementById("uno-turn-info").textContent = `${cur.name} shouted UNO! 🔥`;
+        setUnoActionBanner(`${cur.name} ne UNO! bol diya 🔥`);
       }
     }
 
@@ -1491,6 +1584,7 @@
       if (card.color === "wild" && !chosenWildColor && !cur.isBot) {
         pendingWildIndex = cardIdx;
         document.getElementById("uno-wild-picker").classList.add("open");
+        setUnoActionBanner("Wild card ka color choose karo!");
         return;
       }
 
@@ -1501,7 +1595,8 @@
         ? (chosenWildColor || UNO_COLORS[Math.floor(Math.random() * 4)])
         : card.color;
 
-      // Check UNO win
+      setUnoActionBanner(`${cur.name} ne ${card.color === "wild" ? "" : card.color.toUpperCase() + " "}${card.val} card khela!`);
+
       if (cur.hand.length === 0) {
         unoState.gameOver = true;
         if (!cur.isBot) {
@@ -1511,7 +1606,7 @@
           renderWalletAndTasks();
         }
         renderUnoTable();
-        document.getElementById("uno-turn-info").textContent = `🏆 ${cur.name} WON (+${unoState.prize} Gold)!`;
+        setUnoActionBanner(`🏆 ${cur.name} WON (+${unoState.prize} Gold)!`);
         appendFeedHtml(`<div class="gift-banner">🏖️ <strong>${cur.name}</strong> ne Beach UNO jeeta aur <strong>+${unoState.prize} Gold</strong> kamaye!</div>`);
         return;
       }
@@ -1532,6 +1627,7 @@
       if (cur.isBot) return;
       const drawn = drawFromUnoDeck();
       if (drawn) cur.hand.push(drawn);
+      setUnoActionBanner(`${cur.name} ne deck se 1 card draw kiya.`);
       advanceUnoTurn(null);
     }
 
@@ -1542,17 +1638,26 @@
 
       if (playedCard) {
         if (playedCard.val === "Rev") {
-          if (n === 2) step = 2;
-          else unoState.direction *= -1;
+          if (n === 2) {
+            step = 2;
+            setUnoActionBanner(`${unoState.players[unoState.turnIdx].name} ne Reverse khela — ek aur turn!`);
+          } else {
+            unoState.direction *= -1;
+            setUnoActionBanner(`Direction reverse ho gayi!`);
+          }
         } else if (playedCard.val === "Skip") {
           step = 2;
+          const skipped = unoState.players[(unoState.turnIdx + unoState.direction + n) % n];
+          setUnoActionBanner(`${skipped.name} ki turn Skip ho gayi!`);
         } else if (playedCard.val === "+2") {
           const targetIdx = (unoState.turnIdx + unoState.direction + n) % n;
           for (let i = 0; i < 2; i++) unoState.players[targetIdx].hand.push(drawFromUnoDeck());
+          setUnoActionBanner(`${unoState.players[targetIdx].name} ne +2 cards liye!`);
           step = 2;
         } else if (playedCard.val === "+4") {
           const targetIdx = (unoState.turnIdx + unoState.direction + n) % n;
           for (let i = 0; i < 4; i++) unoState.players[targetIdx].hand.push(drawFromUnoDeck());
+          setUnoActionBanner(`${unoState.players[targetIdx].name} ne +4 cards liye!`);
           step = 2;
         }
       }
@@ -1577,6 +1682,7 @@
         playUnoCard(playableIdx, bestColor);
       } else {
         bot.hand.push(drawFromUnoDeck());
+        setUnoActionBanner(`${bot.name} ne deck se card draw kiya (no match).`);
         advanceUnoTurn(null);
       }
     }
