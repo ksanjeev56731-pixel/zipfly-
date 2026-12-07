@@ -1785,8 +1785,36 @@
         playTone(ctx, f, f * 1.03, 0.22, "sine", 0.065, startDelay + idx * 0.055);
       });
     }
+    const SOUND_FILES = {
+  goti_open: "./mixkit-video-game-treasure-2066.wav",
+  goti_cut: "./ribhavagrawal-sweet-game-over-sound-effect-230470.mp3",
+  game_win: "./mixkit-game-level-completed-2059.wav",
+  gift_crown: "./benkirb-shine-7-268909.mp3",
+  gift_dragon_car: "./dragon-studio-car-engine-roaring-376881.mp3",
+  gift_luxury_car: "./dragon-studio-car-engine-roaring-376881.mp3"
+};
+
+function playCustomAudio(cueName) {  
+  if (soundMuted) return false;
+  const src = SOUND_FILES[cueName];
+  if (!src) return false;
+  try {
+    const audio = new Audio(src);
+    audio.volume = 0.85;
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+    
 
     function synthesizeSoundNow(cueName) {
+        if (playCustomAudio(cueName)) return;
+      
       const ctx = ensureAudioCtx();
       if (!ctx) return;
 
