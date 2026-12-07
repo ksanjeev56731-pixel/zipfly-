@@ -3680,5 +3680,693 @@ function playCustomAudio(cueName) {
   function sendRoomChat() {
     if (roomState.banChat) return;
     const input = document.g
+      <!-- ZIPFLY Custom Voice Room Creator, Floating Bubble & 3-Dot Settings -->
+<style>
+  #zfCreateFab {
+    position: fixed !important;
+    right: 16px !important;
+    bottom: 92px !important;
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255,255,255,0.32) !important;
+    background: linear-gradient(135deg, #ff4d79, #7b5cff) !important;
+    color: #fff !important;
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.5) !important;
+    cursor: pointer !important;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: auto !important;
+  }
+  .zf-modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(6, 8, 15, 0.82) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 2147483200 !important;
+    display: none !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 12px !important;
+  }
+  .zf-modal-backdrop.open { display: flex !important; }
+  .zf-sheet {
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: rgba(18, 22, 36, 0.98);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 18px;
+    padding: 16px;
+    color: #fff;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .zf-sheet h3 { margin: 0 0 12px; font-size: 17px; }
+  .zf-field { margin-bottom: 12px; }
+  .zf-field label { display: block; font-size: 12px; color: #b8c2dc; margin-bottom: 5px; }
+  .zf-input, .zf-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+  }
+  .zf-dp-row { display: flex; align-items: center; gap: 12px; }
+  .zf-dp-preview {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .zf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .zf-chip {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    color: #e4e9f7;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .zf-chip.active {
+    background: linear-gradient(135deg, #ff4d79, #7b5cff);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+  }
+  .zf-bg-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .zf-bg-card {
+    position: relative;
+    height: 76px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.16);
+    cursor: pointer;
+    background-size: cover;
+    background-position: center;
+  }
+  .zf-bg-card.active { border-color: #4ef2b8; }
+  .zf-bg-label {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: linear-gradient(transparent, rgba(0,0,0,0.82));
+    color: #fff;
+  }
+  .zf-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .zf-btn-row { display: flex; gap: 8px; margin-top: 14px; }
+  .zf-btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zf-btn-primary { background: linear-gradient(135deg, #00d285, #0099ff); color: #051018; }
+  .zf-btn-ghost { background: rgba(255,255,255,0.12); color: #fff; }
+  .zf-btn-danger { background: rgba(255, 65, 95, 0.24); color: #ff8095; border: 1px solid rgba(255,65,95,0.45); }
+
+  #zfCustomVcStage {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483100 !important;
+    display: none !important;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    box-sizing: border-box;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #fff;
+  }
+  #zfCustomVcStage.open { display: flex !important; }
+  #zfCustomVcStage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8,10,18,0.68) 0%, rgba(8,10,18,0.42) 50%, rgba(8,10,18,0.82) 100%);
+    pointer-events: none;
+  }
+  .zf-vc-inner { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+  .zf-vc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .zf-vc-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .zf-vc-dp { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,0.3); }
+  .zf-vc-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zf-vc-sub { font-size: 11px; color: #d8e2ff; }
+  .zf-icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(15,18,30,0.78);
+    color: #fff; font-size: 18px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .zf-notice-box {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    color: #f0f4ff;
+  }
+  .zf-seats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .zf-seat {
+    background: rgba(16, 20, 34, 0.76);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center;
+    font-size: 11px;
+  }
+  .zf-seat.locked { opacity: 0.45; border-style: dashed; }
+  .zf-seat-dot {
+    width: 38px; height: 38px; border-radius: 50%;
+    margin: 0 auto 6px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.12);
+    font-size: 15px;
+  }
+  .zf-chat-log {
+    max-height: 120px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .zf-chat-msg {
+    align-self: flex-start;
+    background: rgba(14,18,30,0.76);
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .zf-chat-bar { display: flex; gap: 8px; }
+
+  #zfFloatingBubble {
+    position: fixed !important;
+    right: 16px;
+    bottom: 160px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 2px solid #4ef2b8;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+    overflow: hidden;
+    z-index: 2147483050 !important;
+    display: none !important;
+    touch-action: none;
+    cursor: grab;
+    background: #1a2035;
+  }
+  #zfFloatingBubble.open { display: block !important; }
+  #zfFloatingBubble img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  #zfBubbleClose {
+    position: fixed !important;
+    display: none !important;
+    z-index: 2147483060 !important;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: none; background: #ff3b5c; color: #fff;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  #zfBubbleClose.open { display: flex !important; align-items: center; justify-content: center; }
+</style>
+
+<button id="zfCreateFab" type="button" title="Create Voice Room" aria-label="Create Voice Room">+</button>
+
+<div id="zfFloatingBubble" title="Tap to open Voice Room, drag to move">
+  <img id="zfBubbleImg" src="" alt="VC">
+</div>
+<button id="zfBubbleClose" type="button" title="Exit Voice Room">✕</button>
+
+<div id="zfCreateModal" class="zf-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="zf-sheet">
+    <h3>Create Voice Room</h3>
+    <div class="zf-field">
+      <label>Room Name (Title)</label>
+      <input id="zfRoomNameInput" class="zf-input" type="text" maxlength="40" placeholder="Enter voice room name...">
+    </div>
+    <div class="zf-field">
+      <label>VC DP (Gallery Image)</label>
+      <div class="zf-dp-row">
+        <img id="zfDpPreview" class="zf-dp-preview" alt="DP Preview">
+        <input id="zfDpFileInput" type="file" accept="image/*" style="font-size:12px; color:#cbd5f5;">
+      </div>
+    </div>
+    <div class="zf-field">
+      <label>Category (Default: Normal)</label>
+      <div id="zfCategoryChips" class="zf-chips">
+        <button type="button" class="zf-chip active" data-cat="Normal">Normal</button>
+        <button type="button" class="zf-chip" data-cat="Music">Music</button>
+        <button type="button" class="zf-chip" data-cat="Chat">Chat</button>
+        <button type="button" class="zf-chip" data-cat="Friends">Friends</button>
+        <button type="button" class="zf-chip" data-cat="Game">Game</button>
+      </div>
+    </div>
+    <div class="zf-btn-row">
+      <button type="button" id="zfCancelCreate" class="zf-btn zf-btn-ghost">Cancel</button>
+      <button type="button" id="zfStartRoomBtn" class="zf-btn zf-btn-primary">Start Room</button>
+    </div>
+  </div>
+</div>
+
+<div id="zfCustomVcStage">
+  <div class="zf-vc-inner">
+    <div>
+      <div class="zf-vc-top">
+        <div class="zf-vc-meta">
+          <img id="zfStageDp" class="zf-vc-dp" alt="Room DP">
+          <div>
+            <div id="zfStageTitle" class="zf-vc-title">My Voice Room</div>
+            <div id="zfStageSub" class="zf-vc-sub">Mode: Normal</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="zfMinimizeVcBtn" class="zf-icon-btn" title="Minimize">⌄</button>
+          <button type="button" id="zfMenuBtn" class="zf-icon-btn" title="Room Settings">⋮</button>
+        </div>
+      </div>
+      <div id="zfStageNotice" class="zf-notice-box">Welcome to the voice room!</div>
+    </div>
+
+    <div id="zfSeatsGrid" class="zf-seats"></div>
+
+    <div>
+      <div id="zfChatLog" class="zf-chat-log"></div>
+      <div class="zf-chat-bar">
+        <input id="zfChatInput" class="zf-input" type="text" placeholder="Say something...">
+        <button type="button" id="zfSendChatBtn" class="zf-btn zf-btn-primary" style="flex:0 0 auto; padding:10px 14px;">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="zfSettingsModal" class="zf-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="zf-sheet">
+    <h3>Room Settings</h3>
+    <div class="zf-field">
+      <label>Title (Name)</label>
+      <input id="zfSetTitle" class="zf-input" type="text" maxlength="40">
+    </div>
+    <div class="zf-field">
+      <label>Announcement</label>
+      <textarea id="zfSetNotice" class="zf-textarea" rows="2" placeholder="Room announcement..."></textarea>
+    </div>
+    <div class="zf-field">
+      <label>Room Mode</label>
+      <div id="zfSetModeChips" class="zf-chips">
+        <button type="button" class="zf-chip" data-mode="Normal">Normal</button>
+        <button type="button" class="zf-chip" data-mode="Music">Music</button>
+        <button type="button" class="zf-chip" data-mode="Chat">Chat</button>
+        <button type="button" class="zf-chip" data-mode="Friends">Friends</button>
+        <button type="button" class="zf-chip" data-mode="Game">Game</button>
+      </div>
+    </div>
+    <div class="zf-toggle-row">
+      <span>Ban Text Chatting</span>
+      <input id="zfBanChatToggle" type="checkbox">
+    </div>
+    <div class="zf-toggle-row">
+      <span>Password Lock</span>
+      <input id="zfPassToggle" type="checkbox">
+    </div>
+    <div id="zfPassWrap" class="zf-field" style="display:none;">
+      <label>Room Password</label>
+      <input id="zfPassInput" class="zf-input" type="text" placeholder="Set room password">
+    </div>
+    <div class="zf-toggle-row">
+      <span>Partner Seat Disable</span>
+      <input id="zfPartnerDisableToggle" type="checkbox">
+    </div>
+    <div class="zf-field">
+      <label>Background</label>
+      <div id="zfBgGrid" class="zf-bg-grid">
+        <div class="zf-bg-card active" data-bg="https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg')">
+          <div class="zf-bg-label">1. Chill</div>
+        </div>
+        <div class="zf-bg-card" data-bg="https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg')">
+          <div class="zf-bg-label">2. Sad</div>
+        </div>
+        <div class="zf-bg-card" data-bg="https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg')">
+          <div class="zf-bg-label">3. Friends Party</div>
+        </div>
+        <div class="zf-bg-card" data-bg="https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg')">
+          <div class="zf-bg-label">4. Gangster</div>
+        </div>
+      </div>
+    </div>
+    <div class="zf-btn-row">
+      <button type="button" id="zfCloseSettingsBtn" class="zf-btn zf-btn-ghost">Close</button>
+      <button type="button" id="zfSaveSettingsBtn" class="zf-btn zf-btn-primary">Save</button>
+    </div>
+    <button type="button" id="zfExitRoomBtn" class="zf-btn zf-btn-danger" style="width:100%; margin-top:10px;">Exit Room</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DEFAULT_BG = "https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg";
+  const FALLBACK_DP = DEFAULT_BG;
+
+  const roomState = {
+    active: false,
+    minimized: false,
+    title: "My Voice Room",
+    dp: FALLBACK_DP,
+    category: "Normal",
+    announcement: "Welcome to the voice room!",
+    banChat: false,
+    passwordEnabled: false,
+    password: "",
+    partnerDisabled: false,
+    bg: DEFAULT_BG
+  };
+
+  let draftCategory = "Normal";
+  let draftDp = FALLBACK_DP;
+
+  function el(id) { return document.getElementById(id); }
+
+  function openCreateModal() {
+    const modal = el("zfCreateModal");
+    if (!modal) return;
+    draftCategory = "Normal";
+    draftDp = FALLBACK_DP;
+    if (el("zfDpPreview")) el("zfDpPreview").src = draftDp;
+    if (el("zfRoomNameInput")) el("zfRoomNameInput").value = "";
+    document.querySelectorAll("#zfCategoryChips .zf-chip").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.cat === "Normal");
+    });
+    modal.classList.add("open");
+  }
+
+  function closeCreateModal() {
+    const modal = el("zfCreateModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function syncBubbleClosePos() {
+    const b = el("zfFloatingBubble");
+    const c = el("zfBubbleClose");
+    if (!b || !c) return;
+    const rect = b.getBoundingClientRect();
+    c.style.left = (rect.right - 14) + "px";
+    c.style.top = (rect.top - 6) + "px";
+  }
+
+  function renderSeats() {
+    const grid = el("zfSeatsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    for (let i = 1; i <= 8; i++) {
+      const isPartner = i === 2;
+      const locked = isPartner && roomState.partnerDisabled;
+      const div = document.createElement("div");
+      div.className = "zf-seat" + (locked ? " locked" : "");
+      div.innerHTML =
+        '<div class="zf-seat-dot">' + (locked ? "🔒" : (i === 1 ? "👑" : "🎙️")) + "</div>" +
+        "<div>" + (isPartner ? "Partner" : "Seat " + i) + (locked ? " (Off)" : "") + "</div>";
+      grid.appendChild(div);
+    }
+  }
+
+  function renderStage() {
+    const stage = el("zfCustomVcStage");
+    if (!stage) return;
+    stage.style.backgroundImage = "url('" + roomState.bg + "')";
+    if (el("zfStageDp")) el("zfStageDp").src = roomState.dp || FALLBACK_DP;
+    if (el("zfStageTitle")) el("zfStageTitle").textContent = roomState.title;
+    if (el("zfStageSub")) {
+      el("zfStageSub").textContent =
+        "Mode: " + roomState.category + (roomState.passwordEnabled ? " • 🔒" : "");
+    }
+    if (el("zfStageNotice")) {
+      el("zfStageNotice").textContent = roomState.announcement || "No announcement set.";
+    }
+    const chatInput = el("zfChatInput");
+    const sendBtn = el("zfSendChatBtn");
+    if (chatInput) {
+      chatInput.disabled = roomState.banChat;
+      chatInput.placeholder = roomState.banChat ? "Text chat is banned in this room" : "Say something...";
+    }
+    if (sendBtn) sendBtn.disabled = roomState.banChat;
+    renderSeats();
+  }
+
+  function openStage() {
+    if (!roomState.active) return;
+    roomState.minimized = false;
+    const b = el("zfFloatingBubble");
+    const c = el("zfBubbleClose");
+    const stage = el("zfCustomVcStage");
+    if (b) b.classList.remove("open");
+    if (c) c.classList.remove("open");
+    renderStage();
+    if (stage) stage.classList.add("open");
+  }
+
+  function minimizeToBubble() {
+    if (!roomState.active) return;
+    roomState.minimized = true;
+    const stage = el("zfCustomVcStage");
+    const b = el("zfFloatingBubble");
+    const c = el("zfBubbleClose");
+    const bImg = el("zfBubbleImg");
+    if (stage) stage.classList.remove("open");
+    if (bImg) bImg.src = roomState.dp || FALLBACK_DP;
+    if (b) b.classList.add("open");
+    if (c) c.classList.add("open");
+    syncBubbleClosePos();
+  }
+
+  function fullExitRoom() {
+    roomState.active = false;
+    roomState.minimized = false;
+    ["zfSettingsModal", "zfCustomVcStage", "zfFloatingBubble", "zfBubbleClose"].forEach((id) => {
+      const node = el(id);
+      if (node) node.classList.remove("open");
+    });
+    if (el("zfChatLog")) el("zfChatLog").innerHTML = "";
+  }
+
+  // Capture-level click delegation so nothing blocks + or modal actions
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#zfCreateFab")) {
+      e.preventDefault();
+      e.stopPropagation();
+      openCreateModal();
+      return;
+    }
+    if (e.target.closest("#zfCancelCreate")) {
+      e.preventDefault();
+      closeCreateModal();
+      return;
+    }
+    if (e.target.closest("#zfStartRoomBtn")) {
+      e.preventDefault();
+      const rawName = el("zfRoomNameInput") ? el("zfRoomNameInput").value : "";
+      roomState.active = true;
+      roomState.title = (rawName || "").trim() || "ZIPFLY Lounge";
+      roomState.dp = draftDp || FALLBACK_DP;
+      roomState.category = draftCategory || "Normal";
+      roomState.bg = DEFAULT_BG;
+      closeCreateModal();
+      openStage();
+      return;
+    }
+    const catChip = e.target.closest("#zfCategoryChips .zf-chip");
+    if (catChip) {
+      draftCategory = catChip.dataset.cat;
+      document.querySelectorAll("#zfCategoryChips .zf-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn === catChip);
+      });
+      return;
+    }
+    if (e.target.closest("#zfMinimizeVcBtn")) {
+      minimizeToBubble();
+      return;
+    }
+    if (e.target.closest("#zfBubbleClose")) {
+      fullExitRoom();
+      return;
+    }
+    if (e.target.closest("#zfMenuBtn")) {
+      tempMode = roomState.category;
+      tempBg = roomState.bg;
+      if (el("zfSetTitle")) el("zfSetTitle").value = roomState.title;
+      if (el("zfSetNotice")) el("zfSetNotice").value = roomState.announcement;
+      if (el("zfBanChatToggle")) el("zfBanChatToggle").checked = roomState.banChat;
+      if (el("zfPassToggle")) el("zfPassToggle").checked = roomState.passwordEnabled;
+      if (el("zfPassWrap")) el("zfPassWrap").style.display = roomState.passwordEnabled ? "block" : "none";
+      if (el("zfPassInput")) el("zfPassInput").value = roomState.password;
+      if (el("zfPartnerDisableToggle")) el("zfPartnerDisableToggle")) el("zfPartnerDisableToggle").checked = roomState.partnerDisabled;
+      document.querySelectorAll("#zfSetModeChips .zf-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === tempMode);
+      });
+      document.querySelectorAll("#zfBgGrid .zf-bg-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.bg === tempBg);
+      });
+      if (el("zfSettingsModal")) el("zfSettingsModal").classList.add("open");
+      return;
+    }
+    const modeChip = e.target.closest("#zfSetModeChips .zf-chip");
+    if (modeChip) {
+      tempMode = modeChip.dataset.mode;
+      document.querySelectorAll("#zfSetModeChips .zf-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn === modeChip);
+      });
+      return;
+    }
+    const bgCard = e.target.closest("#zfBgGrid .zf-bg-card");
+    if (bgCard) {
+      tempBg = bgCard.dataset.bg;
+      document.querySelectorAll("#zfBgGrid .zf-bg-card").forEach((c) => {
+        c.classList.toggle("active", c === bgCard);
+      });
+      return;
+    }
+    if (e.target.closest("#zfCloseSettingsBtn")) {
+      if (el("zfSettingsModal")) el("zfSettingsModal").classList.remove("open");
+      return;
+    }
+    if (e.target.closest("#zfSaveSettingsBtn")) {
+      const nextTitle = el("zfSetTitle") ? el("zfSetTitle").value : "";
+      roomState.title = (nextTitle || "").trim() || roomState.title;
+      roomState.announcement = el("zfSetNotice") ? (el("zfSetNotice").value || "").trim() : "";
+      roomState.category = tempMode;
+      roomState.banChat = el("zfBanChatToggle") ? el("zfBanChatToggle").checked : false;
+      roomState.passwordEnabled = el("zfPassToggle") ? el("zfPassToggle").checked : false;
+      roomState.password = el("zfPassInput") ? (el("zfPassInput").value || "") : "";
+      roomState.partnerDisabled = el("zfPartnerDisableToggle") ? el("zfPartnerDisableToggle").checked : false;
+      roomState.bg = tempBg;
+      if (el("zfSettingsModal")) el("zfSettingsModal").classList.remove("open");
+      renderStage();
+      return;
+    }
+    if (e.target.closest("#zfExitRoomBtn")) {
+      fullExitRoom();
+      return;
+    }
+    if (e.target.closest("#zfSendChatBtn")) {
+      sendRoomChat();
+    }
+  }, true);
+
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.id === "zfDpFileInput") {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftDp = String(reader.result || FALLBACK_DP);
+        if (el("zfDpPreview")) el("zfDpPreview").src = draftDp;
+      };
+      reader.readAsDataURL(file);
+    }
+    if (e.target && e.target.id === "zfPassToggle" && el("zfPassWrap")) {
+      el("zfPassWrap").style.display = e.target.checked ? "block" : "none";
+    }
+  }, true);
+
+  let tempMode = "Normal";
+  let tempBg = DEFAULT_BG;
+
+  function sendRoomChat() {
+    if (roomState.banChat) return;
+    const input = el("zfChatInput");
+    const log = el("zfChatLog");
+    if (!input || !log) return;
+    const txt = (input.value || "").trim();
+    if (!txt) return;
+    const row = document.createElement("div");
+    row.className = "zf-chat-msg";
+    row.textContent = txt;
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+    input.value = "";
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target && e.target.id === "zfChatInput") {
+      sendRoomChat();
+    }
+  }, true);
+
+  // Drag + tap on floating bubble
+  let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+  document.addEventListener("pointerdown", (e) => {
+    const b = el("zfFloatingBubble");
+    if (!b || !e.target.closest("#zfFloatingBubble")) return;
+    dragging = true;
+    moved = false;
+    const rect = b.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    try { b.setPointerCapture(e.pointerId); } catch (_) {}
+  }, true);
+
+  document.addEventListener("pointermove", (e) => {
+    const b = el("zfFloatingBubble");
+    if (!dragging || !b) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+    const maxX = window.innerWidth - b.offsetWidth - 8;
+    const maxY = window.innerHeight - b.offsetHeight - 8;
+    const nextX = Math.max(8, Math.min(maxX, origLeft + dx));
+    const nextY = Math.max(8, Math.min(maxY, origTop + dy));
+    b.style.left = nextX + "px";
+    b.style.top = nextY + "px";
+    b.style.right = "auto";
+    b.style.bottom = "auto";
+    syncBubbleClosePos();
+  }, true);
+
+  document.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (!moved && e.target.closest("#zfFloatingBubble")) openStage();
+  }, true);
+})();
+</script>
 </body>
 </html>
