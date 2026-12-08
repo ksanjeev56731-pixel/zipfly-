@@ -7954,6 +7954,49 @@ document.addEventListener("DOMContentLoaded", function () {
   setTimeout(lockVaultWithoutFlicker, 200);
 })();
 </script>
+
+<script id="zfKillVaultFlickerNow">
+(function () {
+  const vault = document.getElementById("zfSavedTitlesVault");
+  if (!vault) return;
+
+  // Stop any later script from wiping #zfSavedTitlesVault unless user actually clicked inside it
+  const origDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  if (!origDescriptor || !origDescriptor.set) return;
+
+  let allowWrite = false;
+  let lastGoodHtml = vault.innerHTML;
+
+  Object.defineProperty(vault, "innerHTML", {
+    configurable: true,
+    get() {
+      return origDescriptor.get.call(this);
+    },
+    set(val) {
+      if (!allowWrite && lastGoodHtml && val !== lastGoodHtml) {
+        return;
+      }
+      lastGoodHtml = val;
+      return origDescriptor.set.call(this, val);
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (
+      e.target.closest("#zfSavedTitlesVault") ||
+      e.target.closest("#zfTitleEditorSection") ||
+      e.target.id === "zfSaveAndWearCustomTitle"
+    ) {
+      allowWrite = true;
+      setTimeout(() => {
+        lastGoodHtml = origDescriptor.get.call(vault);
+        allowWrite = false;
+      }, 120);
+    }
+  }, true);
+})();
+</script>
   
+
 </body>
 </html>
