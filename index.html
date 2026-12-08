@@ -3951,6 +3951,136 @@ document.addEventListener("click", function (e) {
     background-repeat: no-repeat !important;
   }
  </style>
+<script>
+(function () {
+  function getCurrentUserId() {
+    var candidates = [
+      window.ZF_CURRENT_USER,
+      window.currentUser,
+      window.zfUser
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      var u = candidates[i];
+      if (u && (u.name || u.username || u.id)) {
+        return String(u.name || u.username || u.id).trim();
+      }
+    }
+    var bodyText = document.body ? document.body.innerText : "";
+    if (/official\s*zipfly/i.test(bodyText)) return "OFFICIAL ZIPFLY";
+    if (/\bZIPFLY\b/.test(bodyText)) return "ZIPFLY";
+    return "ZIPFLY";
+  }
+
+  function openAuthorProfile(authorName) {
+    var cleanName = String(authorName || getCurrentUserId()).trim();
+    var profileTriggers = document.querySelectorAll("[data-open-profile], .zf-profile-trigger, #openProfileBtn");
+    for (var i = 0; i < profileTriggers.length; i++) {
+      if (profileTriggers[i].offsetParent !== null) {
+        profileTriggers[i].click();
+        return;
+      }
+    }
+    var existingModal = document.getElementById("zfUploaderProfileModal");
+    if (!existingModal) {
+      existingModal = document.createElement("div");
+      existingModal.id = "zfUploaderProfileModal";
+      existingModal.style.cssText =
+        "position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,20,0.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;";
+      existingModal.innerHTML =
+        '<div style="width:100%;max-width:360px;background:#15182b;color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:20px;box-shadow:0 18px 45px rgba(0,0,0,0.5);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
+            '<div style="font-size:16px;font-weight:700;">Creator Profile</div>' +
+            '<button type="button" id="zfCloseProfileModal" style="background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:999px;width:30px;height:30px;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<img src="https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg" alt="Profile" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #a855f7;">' +
+            '<div>' +
+              '<div id="zfProfileModalName" style="font-size:15px;font-weight:700;"></div>' +
+              '<div style="font-size:12px;opacity:0.75;margin-top:2px;">Uploaded by this ID</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(existingModal);
+      existingModal.addEventListener("click", function (ev) {
+        if (ev.target === existingModal || (ev.target && ev.target.id === "zfCloseProfileModal")) {
+          existingModal.style.display = "none";
+        }
+      });
+    }
+    var nameEl = document.getElementById("zfProfileModalName");
+    if (nameEl) nameEl.textContent = cleanName;
+    existingModal.style.display = "flex";
+  }
+
+  function enhancePostsAndReels() {
+    var postsView = document.getElementById("zfPostsView");
+    if (!postsView) return;
+    var currentUser = getCurrentUserId().toLowerCase();
+
+    var cards = postsView.querySelectorAll("article, .post-card, .reel-card, .zf-post-item, [data-post-id]");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (!card || card.id === "zfPvComposer") continue;
+
+      var authorEl = card.querySelector("[data-author], .post-author, .reel-author, .zf-author, .author-name, strong, h4");
+      var authorText = "";
+      if (authorEl && authorEl.textContent && authorEl.textContent.trim().length > 0 && authorEl.textContent.trim().length < 50) {
+        authorText = authorEl.textContent.trim();
+      } else {
+        authorText = getCurrentUserId();
+        if (!card.querySelector(".zf-injected-author")) {
+          var topRow = document.createElement("div");
+          topRow.className = "zf-injected-author";
+          topRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;";
+          var badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = "zf-author-link";
+          badge.textContent = authorText;
+          badge.style.cssText =
+            "background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
+          topRow.appendChild(badge);
+          card.insertBefore(topRow, card.firstChild);
+          authorEl = badge;
+        }
+      }
+
+      if (authorEl) {
+        authorEl.style.cursor = "pointer";
+        authorEl.setAttribute("data-zf-author-name", authorText);
+      }
+
+      var isOwner = authorText.toLowerCase() === currentUser || card.getAttribute("data-owner") === "true";
+      var deleteBtns = card.querySelectorAll("[data-delete-post], .delete-post-btn, .zf-delete-btn, button");
+      for (var j = 0; j < deleteBtns.length; j++) {
+        var dBtn = deleteBtns[j];
+        var dLabel = (dBtn.textContent || "").trim().toLowerCase();
+        if (dLabel === "delete" || dLabel.indexOf("delete") !== -1 || dBtn.hasAttribute("data-delete-post") || dBtn.classList.contains("zf-delete-btn")) {
+          dBtn.style.setProperty("display", isOwner ? "inline-flex" : "none", "important");
+        }
+      }
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!target) return;
+    var authorHit = target.closest("[data-zf-author-name], .zf-author-link, [data-author], .post-author, .reel-author, .zf-author");
+    if (authorHit && authorHit.closest("#zfPostsView")) {
+      e.preventDefault();
+      e.stopPropagation();
+      var name = authorHit.getAttribute("data-zf-author-name") || authorHit.textContent || getCurrentUserId();
+      openAuthorProfile(name);
+    }
+  }, true);
+
+  enhancePostsAndReels();
+  setTimeout(enhancePostsAndReels, 500);
+  setTimeout(enhancePostsAndReels, 1500);
+  var obs = new MutationObserver(enhancePostsAndReels);
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+  
   
 </body>
 </html>
