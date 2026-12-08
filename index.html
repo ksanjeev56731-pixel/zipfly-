@@ -8086,6 +8086,56 @@ document.addEventListener("DOMContentLoaded", function () {
   setInterval(watch, 250);
 })();
 </script>
+
+<script id="zfLockCreateTitleDropdown">
+(() => {
+  if (window.__zfDropdownLocked) return;
+  window.__zfDropdownLocked = true;
+
+  const lockSelect = () => {
+    const sel = document.getElementById("zfSavedTitleSelect");
+    if (!sel || sel.dataset.zfLocked === "1") return;
+    sel.dataset.zfLocked = "1";
+
+    const desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    if (!desc?.set) return;
+
+    let allow = false;
+    let savedHtml = desc.get.call(sel);
+    let savedVal = sel.value;
+
+    Object.defineProperty(sel, "innerHTML", {
+      configurable: true,
+      get: () => desc.get.call(sel),
+      set(v) {
+        if (!allow && savedHtml && v !== savedHtml) return;
+        savedHtml = v;
+        const r = desc.set.call(sel, v);
+        if (savedVal) sel.value = savedVal;
+        return r;
+      }
+    });
+
+    sel.addEventListener("change", () => {
+      savedVal = sel.value;
+    });
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#zfCreateTitlePanel")) {
+        allow = true;
+        setTimeout(() => {
+          savedHtml = desc.get.call(sel);
+          savedVal = sel.value;
+          allow = false;
+        }, 160);
+      }
+    }, true);
+  };
+
+  lockSelect();
+  setInterval(lockSelect, 300);
+})();
+</script>
   
   
 </body>
