@@ -3905,34 +3905,39 @@ document.addEventListener("click", function (e) {
   
 <script>
 (function () {
-  function keepMainTabsAndHideOnlyLockedPosts() {
-    var qBtn = document.getElementById("zfQuickPostsBtn");
-    if (qBtn) {
-      qBtn.style.setProperty("display", "flex", "important");
-      qBtn.style.setProperty("visibility", "visible", "important");
-      qBtn.style.setProperty("opacity", "1", "important");
+  function hideOldNavPostsOnly() {
+    var quickBtn = document.getElementById("zfQuickPostsBtn");
+    if (quickBtn) {
+      quickBtn.style.setProperty("display", "flex", "important");
+      quickBtn.style.setProperty("visibility", "visible", "important");
+      quickBtn.style.setProperty("opacity", "1", "important");
     }
 
-    var candidates = document.querySelectorAll("nav button, nav a, footer button, footer a, [role='tab'], .bottom-nav button, .bottom-nav a");
-    for (var i = 0; i < candidates.length; i++) {
-      var item = candidates[i];
-      if (!item || item.id === "zfQuickPostsBtn" || item.closest("#zfQuickPostsBtn") || item.closest("#zfPostsView") || item.closest("#zfPvComposer")) continue;
-      var raw = (item.textContent || "").trim().toLowerCase();
-      var clean = raw.replace(/🔒/g, "").replace(/\s+/g, " ").trim();
-      if ((clean === "posts" || clean === "post") && raw.indexOf("🔒") !== -1) {
-        item.style.setProperty("display", "none", "important");
-      } else {
-        if (item.style.display === "none") item.style.removeProperty("display");
+    var navItems = document.querySelectorAll("nav a, nav button, footer a, footer button, [role='tab'], .bottom-nav a, .bottom-nav button");
+    for (var i = 0; i < navItems.length; i++) {
+      var el = navItems[i];
+      if (!el) continue;
+      if (el.id === "zfQuickPostsBtn" || el.closest("#zfQuickPostsBtn") || el.closest("#zfPostsView") || el.closest("#zfPvComposer")) continue;
+
+      var text = (el.textContent || "")
+        .replace(/🔒/g, "")
+        .replace(/[^\w\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+
+      if (text === "posts" || text === "post") {
+        el.style.setProperty("display", "none", "important");
       }
     }
   }
 
-  keepMainTabsAndHideOnlyLockedPosts();
-  setTimeout(keepMainTabsAndHideOnlyLockedPosts, 500);
-  var obs = new MutationObserver(keepMainTabsAndHideOnlyLockedPosts);
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  hideOldNavPostsOnly();
+  setTimeout(hideOldNavPostsOnly, 600);
+  setTimeout(hideOldNavPostsOnly, 1500);
 })();
 </script>
+  
   
   
  <style>
