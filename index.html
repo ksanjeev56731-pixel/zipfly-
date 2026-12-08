@@ -4388,6 +4388,118 @@ document.addEventListener("click", function (e) {
   render();
 })();
 </script>
+
+<style>
+#zfPublicProfile{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  overflow-y:auto;
+  background:#090612;
+  color:white;
+  padding:20px 14px 50px;
+}
+.zf-public-card{
+  max-width:520px;
+  margin:20px auto;
+  background:#17112b;
+  border:1px solid #594276;
+  border-radius:20px;
+  overflow:hidden;
+  text-align:center;
+}
+.zf-public-cover{
+  height:190px;
+  background-size:cover;
+  background-position:center;
+}
+.zf-public-info{padding:18px}
+.zf-public-dp{
+  width:115px;height:115px;
+  border-radius:50%;
+  object-fit:cover;
+  border:4px solid #facc15;
+  margin-top:-70px;
+  background:#29203d;
+}
+.zf-public-name{
+  font-size:32px;
+  font-weight:900;
+  margin:12px 0 5px;
+  background:linear-gradient(90deg,#fff1a6,#d69b25,#fff4b0);
+  color:transparent;
+  -webkit-background-clip:text;
+  background-clip:text;
+}
+.zf-public-back{
+  background:#7c3aed;
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:12px 22px;
+  font-size:16px;
+  margin:5px;
+}
+</style>
+
+<div id="zfPublicProfile">
+  <button class="zf-public-back" onclick="zfClosePublicProfile()">← Back</button>
+  <div style="text-align:center;padding:12px;font-size:23px;font-weight:bold">
+    PUBLIC PROFILE
+  </div>
+  <div class="zf-public-card">
+    <div class="zf-public-cover" id="zfpPublicCover"></div>
+    <div class="zf-public-info">
+      <img class="zf-public-dp" id="zfpPublicDP">
+      <div class="zf-public-name" id="zfpPublicName"></div>
+      <div style="color:#b9a8d6">@zipflyofficial</div>
+      <p id="zfpPublicBio"></p>
+      <div id="zfpPublicInterests" style="margin:18px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function openPublic(){
+    let p={};
+    try{
+      p=JSON.parse(localStorage.getItem("zipfly_profile_v1")||"{}");
+    }catch(e){}
+
+    document.getElementById("zfpPublicDP").src=
+      p.dp||document.getElementById("zfpDP").src;
+
+    document.getElementById("zfpPublicName").textContent=
+      p.name||"ZIPFLY Member";
+
+    document.getElementById("zfpPublicBio").textContent=
+      p.bio||"Hey! Welcome to my profile.";
+
+    document.getElementById("zfpPublicCover").style.backgroundImage=
+      p.cover?'url("'+p.cover+'")':
+      'linear-gradient(130deg,#5b21b6,#db2777)';
+
+    document.getElementById("zfpPublicInterests").textContent=
+      (p.interests||[]).map(x=>"• "+x).join("   ");
+
+    document.getElementById("zfPublicProfile").style.display="block";
+  }
+
+  window.zfClosePublicProfile=function(){
+    document.getElementById("zfPublicProfile").style.display="none";
+  };
+
+  document.addEventListener("DOMContentLoaded",function(){
+    const dp=document.getElementById("zfpDP");
+    if(dp){
+      dp.removeAttribute("onclick");
+      dp.onclick=openPublic;
+    }
+  });
+})();
+</script>
   
 </body>
 </html>
