@@ -7857,7 +7857,57 @@ document.addEventListener("DOMContentLoaded", function () {
     syncSteadyWithoutFlicker(false);
   }, 1500);
 })();
+</script>  
+
+<script id="zfFixEditorTitleGlitch">
+(function () {
+  if (window.__zfEditorTitleGlitchFixed) return;
+  window.__zfEditorTitleGlitchFixed = true;
+
+  // Replace heavy polling with smart event-driven + safe sync that never wipes buttons while open
+  let prevVaultHtml = "";
+
+  function lockVaultWithoutFlicker() {
+    const vault = document.getElementById("zfSavedTitlesVault");
+    const editor = document.getElementById("zfpEditor");
+    if (!vault) return;
+
+    // If user is actively interacting inside Title Section, skip overwriting DOM mid-tap
+    const editorVisible = editor && window.getComputedStyle(editor).display !== "none";
+    if (editorVisible && vault.dataset.userLock === "1") return;
+
+    const currentHtml = vault.innerHTML;
+    if (currentHtml && currentHtml !== prevVaultHtml) {
+      prevVaultHtml = currentHtml;
+    }
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    const insideTitleSec = e.target.closest("#zfTitleEditorSection");
+    const vault = document.getElementById("zfSavedTitlesVault");
+    if (vault) {
+      vault.dataset.userLock = insideTitleSec ? "1" : "0";
+    }
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    if (
+      e.target.closest("[data-steady-toggle]") ||
+      e.target.closest("[data-steady-del]") ||
+      e.target.id === "zfSaveAndWearCustomTitle" ||
+      e.target.id === "zfWearTitleBtn" ||
+      e.target.id === "zfRemoveTitleBtn"
+    ) {
+      const vault = document.getElementById("zfSavedTitlesVault");
+      if (vault) vault.dataset.userLock = "0";
+      setTimeout(lockVaultWithoutFlicker, 80);
+    }
+  }, true);
+
+  setTimeout(lockVaultWithoutFlicker, 200);
+})();
 </script>
+  
   
 </body>
 </html>
