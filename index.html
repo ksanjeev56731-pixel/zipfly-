@@ -3903,34 +3903,37 @@ document.addEventListener("click", function (e) {
 })();
 </script>
   
-<style>
-  html, body {
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
-  }
-</style>
 <script>
 (function () {
-  function hidePostsTab() {
-    var nodes = document.querySelectorAll("button, a, div, span, [role='tab']");
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (!el || el.id === "zfQuickPostsBtn" || el.closest("#zfPostsView") || el.closest("#zfPvComposer")) continue;
-      if (el.children.length > 3) continue;
-      var txt = (el.textContent || "").replace(/🔒/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (txt === "posts" || txt === "post") {
-        var target = el.closest("button, a, [role='tab']") || el;
-        target.style.setProperty("display", "none", "important");
+  function fixPostsButtonOnly() {
+    var qBtn = document.getElementById("zfQuickPostsBtn");
+    if (qBtn) {
+      qBtn.style.setProperty("display", "flex", "important");
+      qBtn.style.setProperty("visibility", "visible", "important");
+      qBtn.style.setProperty("opacity", "1", "important");
+    }
+
+    var all = document.querySelectorAll("button, a, div, span");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el || el.id === "zfQuickPostsBtn" || el.closest("#zfQuickPostsBtn") || el.closest("#zfPostsView") || el.closest("#zfPvComposer")) continue;
+      if (el.textContent && el.textContent.indexOf("🔒") !== -1 && /posts?/i.test(el.textContent)) {
+        var row = el.closest("button, a, [role='tab']") || el;
+        if (row && row.id !== "zfQuickPostsBtn" && !row.closest("#zfQuickPostsBtn")) {
+          row.style.setProperty("display", "none", "important");
+        }
       }
     }
   }
-  hidePostsTab();
-  setTimeout(hidePostsTab, 500);
-  setTimeout(hidePostsTab, 1500);
-  var obs = new MutationObserver(hidePostsTab);
+
+  fixPostsButtonOnly();
+  setTimeout(fixPostsButtonOnly, 400);
+  setTimeout(fixPostsButtonOnly, 1200);
+  var obs = new MutationObserver(fixPostsButtonOnly);
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  
   
 </body>
 </html>
