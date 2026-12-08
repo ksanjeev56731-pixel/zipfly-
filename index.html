@@ -3113,7 +3113,742 @@ function playCustomAudio(cueName) {
 
     bootApp();
   </script>
-  
+  <!-- ZIPFLY Posts & Reels Section (Clean Isolated Block) -->
+<style>
+  #zfPostsView {
+    position: fixed;
+    inset: 0 0 60px 0;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 14px 14px 28px;
+    box-sizing: border-box;
+    color: #f5f7ff;
+    background:
+      linear-gradient(180deg, rgba(10, 12, 24, 0.68) 0%, rgba(10, 12, 24, 0.88) 100%),
+      url("https://cdn.phototourl.com/anon/2026-12-08-b982e8ac-d3f2-461d-b531-b11ec26cebc0.jpg") center / cover no-repeat;
+    z-index: 2147482800;
+    font-family: inherit;
+  }
+  #zfPostsView.zf-open {
+    display: flex;
+  }
+  .zf-pv-wrap {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zf-pv-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(18, 22, 38, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .zf-pv-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .zf-pv-sub {
+    font-size: 12px;
+    color: #b9c3e2;
+    margin-top: 2px;
+  }
+  .zf-pv-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zf-pv-icon-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .zf-pv-icon-btn.active {
+    background: linear-gradient(135deg, #ff4d79, #7b5cff);
+    border-color: transparent;
+  }
+  .zf-pv-create-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .zf-pv-create-card {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 15px;
+    padding: 12px;
+    background: rgba(20, 25, 44, 0.8);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .zf-pv-create-card:active {
+    transform: scale(0.98);
+  }
+  .zf-pv-create-card.reel-accent {
+    border-color: rgba(123, 92, 255, 0.55);
+    background: linear-gradient(135deg, rgba(123, 92, 255, 0.24), rgba(255, 77, 121, 0.18));
+  }
+  .zf-pv-badge-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    background: rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .zf-pv-empty {
+    text-align: center;
+    padding: 34px 18px;
+    border-radius: 18px;
+    background: rgba(17, 21, 36, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+  }
+  .zf-pv-post {
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(17, 21, 36, 0.84);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zf-pv-post-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .zf-pv-author {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .zf-pv-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff4d79, #7b5cff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+  .zf-pv-kind {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #e2e8ff;
+  }
+  .zf-pv-post-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .zf-pv-post-caption {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #e6ebfc;
+    margin: 0;
+    white-space: pre-line;
+  }
+  .zf-pv-tags {
+    font-size: 12px;
+    color: #8ab4ff;
+    font-weight: 600;
+  }
+  .zf-pv-media {
+    width: 100%;
+    border-radius: 13px;
+    overflow: hidden;
+    background: rgba(8, 10, 18, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .zf-pv-media img,
+  .zf-pv-media video {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    display: block;
+  }
+  .zf-pv-reel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .zf-pv-reel-grid img {
+    height: 190px;
+  }
+  .zf-pv-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .zf-pv-act-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.07);
+    color: #e5ebff;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .zf-pv-act-btn.liked {
+    background: rgba(255, 77, 121, 0.24);
+    color: #ff85a3;
+  }
+  .zf-pv-act-btn.saved {
+    background: rgba(123, 92, 255, 0.28);
+    color: #c2b3ff;
+  }
+  .zf-pv-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 4px;
+  }
+  .zf-pv-cmt-item {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 7px 10px;
+    color: #dde4fa;
+  }
+  .zf-pv-cmt-form {
+    display: flex;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .zf-pv-input,
+  .zf-pv-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .zf-pv-textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  /* Composer Sheet */
+  #zfPvComposer {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 15, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    z-index: 2147483200;
+  }
+  #zfPvComposer.zf-open {
+    display: flex;
+  }
+  .zf-pv-sheet {
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    background: #14192d;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 16px;
+    box-sizing: border-box;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .zf-pv-picker-box {
+    border: 1px dashed rgba(255, 255, 255, 0.28);
+    border-radius: 14px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .zf-pv-gallery-btn {
+    border: none;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #2b7fff, #7b5cff);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .zf-pv-preview-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 2px;
+  }
+  .zf-pv-preview-strip img,
+  .zf-pv-preview-strip video {
+    width: 74px;
+    height: 74px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .zf-pv-sheet-btns {
+    display: flex;
+    gap: 9px;
+    margin-top: 2px;
+  }
+  .zf-pv-btn-sec {
+    flex: 1;
+    border: none;
+    border-radius: 11px;
+    padding: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+    cursor: pointer;
+  }
+  .zf-pv-btn-pri {
+    flex: 1;
+    border: none;
+    border-radius: 11px;
+    padding: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    background: linear-gradient(135deg, #00d084, #00a878);
+    color: #061318;
+    cursor: pointer;
+  }
+</style>
+
+<section id="zfPostsView" aria-label="Posts">
+  <div class="zf-pv-wrap">
+    <div class="zf-pv-top">
+      <div>
+        <h2 class="zf-pv-title" id="zfPvHeading">Posts</h2>
+        <div class="zf-pv-sub" id="zfPvSub">Share photos, reels & thoughts</div>
+      </div>
+      <div class="zf-pv-top-actions">
+        <button type="button" class="zf-pv-icon-btn" id="zfPvSavedToggle" title="Saved Posts">
+          <span>🔖</span>
+          <span id="zfPvSavedCount">0</span>
+        </button>
+        <button type="button" class="zf-pv-icon-btn" id="zfPvCloseBtn" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="zf-pv-create-bar">
+      <button type="button" class="zf-pv-create-card" id="zfOpenPostComposer">
+        <span class="zf-pv-badge-icon">🖼️</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;">Create a Post</div>
+          <div style="font-size:11px;color:#b9c3e2;">Photo, title & #tags</div>
+        </div>
+      </button>
+      <button type="button" class="zf-pv-create-card reel-accent" id="zfOpenReelComposer">
+        <span class="zf-pv-badge-icon">🎬</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;">Create a Reel</div>
+          <div style="font-size:11px;color:#d6cbff;">Gallery photos & reel</div>
+        </div>
+      </button>
+    </div>
+
+    <div id="zfPvFeed"></div>
+  </div>
+</section>
+
+<div id="zfPvComposer" role="dialog" aria-modal="true">
+  <div class="zf-pv-sheet">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <strong id="zfCompTitle" style="font-size:16px;">Create a Post</strong>
+      <button type="button" id="zfCloseComp" class="zf-pv-icon-btn">✕</button>
+    </div>
+
+    <input type="text" id="zfCompHeadline" class="zf-pv-input" placeholder="Title (optional)">
+    <textarea id="zfCompCaption" class="zf-pv-textarea" placeholder="Write something..."></textarea>
+    <input type="text" id="zfCompTags" class="zf-pv-input" placeholder="#hashtags e.g. #zipfly #vibes #reel">
+
+    <div class="zf-pv-picker-box">
+      <button type="button" id="zfPickGalleryBtn" class="zf-pv-gallery-btn">
+        <span>📲</span>
+        <span id="zfPickGalleryLabel">Select Photo from Gallery</span>
+      </button>
+      <input type="file" id="zfGalleryInput" accept="image/*,video/mp4,video/webm" multiple style="display:none;">
+      <div class="zf-pv-preview-strip" id="zfCompPreview"></div>
+    </div>
+
+    <div class="zf-pv-sheet-btns">
+      <button type="button" id="zfCancelComp" class="zf-pv-btn-sec">Cancel</button>
+      <button type="button" id="zfPublishComp" class="zf-pv-btn-pri">Publish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "zf_posts_reels_v1";
+  let mode = "post"; // "post" or "reel"
+  let onlySaved = false;
+  let draftMedia = [];
+
+  function loadItems() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  let items = loadItems();
+
+  function saveItems() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (_) {}
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function formatTags(raw) {
+    const parts = String(raw || "")
+      .trim()
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map((t) => (t.startsWith("#") ? t : "#" + t));
+    return parts.join(" ");
+  }
+
+  function updateSavedCounter() {
+    const count = items.filter((x) => x.saved).length;
+    const badge = document.getElementById("zfPvSavedCount");
+    if (badge) badge.textContent = String(count);
+  }
+
+  function renderFeed() {
+    updateSavedCounter();
+    const feed = document.getElementById("zfPvFeed");
+    const heading = document.getElementById("zfPvHeading");
+    const sub = document.getElementById("zfPvSub");
+    const savedBtn = document.getElementById("zfPvSavedToggle");
+    if (!feed) return;
+
+    if (savedBtn) savedBtn.classList.toggle("active", onlySaved);
+    if (heading) heading.textContent = onlySaved ? "Saved Posts" : "Posts";
+    if (sub) {
+      sub.textContent = onlySaved
+        ? "Your bookmarked posts & reels"
+        : "Share photos, reels & thoughts";
+    }
+
+    const list = onlySaved ? items.filter((x) => x.saved) : items;
+
+    if (!list.length) {
+      feed.innerHTML =
+        '<div class="zf-pv-empty">' +
+          '<div style="font-size:32px;margin-bottom:8px;">' + (onlySaved ? "🔖" : "✨") + '</div>' +
+          '<div style="font-size:15px;font-weight:700;">' + (onlySaved ? "No saved posts yet" : "No post yet") + '</div>' +
+          '<div style="font-size:12px;color:#b9c3e2;margin-top:5px;">' +
+            (onlySaved
+              ? "Tap the save icon on any post or reel to keep it here."
+              : "Tap Create a Post or Create a Reel above to share your first one.") +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    feed.innerHTML = list.map((item) => {
+      let mediaHtml = "";
+      if (Array.isArray(item.media) && item.media.length) {
+        if (item.kind === "reel" && item.media.length > 1) {
+          mediaHtml =
+            '<div class="zf-pv-media zf-pv-reel-grid">' +
+            item.media.map((m) =>
+              m.isVideo
+                ? '<video src="' + m.url + '" controls playsinline muted loop></video>'
+                : '<img src="' + m.url + '" alt="Reel frame">'
+            ).join("") +
+            "</div>";
+        } else {
+          const m = item.media[0];
+          mediaHtml =
+            '<div class="zf-pv-media">' +
+            (m.isVideo
+              ? '<video src="' + m.url + '" controls playsinline muted loop></video>'
+              : '<img src="' + m.url + '" alt="Post media">') +
+            "</div>";
+        }
+      }
+
+      const commentsHtml = (item.comments || []).map((c) =>
+        '<div class="zf-pv-cmt-item"><strong>' + esc(c.user || "Member") + ':</strong> ' + esc(c.text) + "</div>"
+      ).join("");
+
+      return (
+        '<article class="zf-pv-post" data-id="' + esc(item.id) + '">' +
+          '<div class="zf-pv-post-head">' +
+            '<div class="zf-pv-author">' +
+              '<div class="zf-pv-avatar">Z</div>' +
+              '<div>' +
+                '<div style="font-size:13px;font-weight:700;">ZIPFLY Member</div>' +
+                '<div style="font-size:11px;color:#a8b3d4;">' + esc(item.timeLabel || "Just now") + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="zf-pv-kind">' + (item.kind === "reel" ? "🎬 Reel" : "🖼️ Post") + '</span>' +
+          '</div>' +
+          (item.title ? '<h3 class="zf-pv-post-title">' + esc(item.title) + '</h3>' : '') +
+          (item.caption ? '<p class="zf-pv-post-caption">' + esc(item.caption) + '</p>' : '') +
+          (item.tags ? '<div class="zf-pv-tags">' + esc(item.tags) + '</div>' : '') +
+          mediaHtml +
+          '<div class="zf-pv-actions">' +
+            '<button type="button" class="zf-pv-act-btn ' + (item.liked ? "liked" : "") + '" data-act="like" data-id="' + esc(item.id) + '">' +
+              '<span>' + (item.liked ? "❤️" : "🤍") + '</span><span>' + (item.likes || 0) + '</span>' +
+            '</button>' +
+            '<button type="button" class="zf-pv-act-btn" data-act="focus-cmt" data-id="' + esc(item.id) + '">' +
+              '<span>💬</span><span>' + ((item.comments && item.comments.length) || 0) + '</span>' +
+            '</button>' +
+            '<button type="button" class="zf-pv-act-btn ' + (item.saved ? "saved" : "") + '" data-act="save" data-id="' + esc(item.id) + '">' +
+              '<span>' + (item.saved ? "🔖" : "📑") + '</span><span>' + (item.saved ? "Saved" : "Save") + '</span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="zf-pv-comments">' +
+            commentsHtml +
+            '<form class="zf-pv-cmt-form" data-cmt-form="' + esc(item.id) + '">' +
+              '<input type="text" class="zf-pv-input" name="cmt" placeholder="Write a comment..." required>' +
+              '<button type="submit" class="zf-pv-icon-btn" style="padding:7px 12px;">Post</button>' +
+            '</form>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+  }
+
+  function openComposer(kind) {
+    mode = kind === "reel" ? "reel" : "post";
+    draftMedia = [];
+    document.getElementById("zfCompTitle").textContent = mode === "reel" ? "Create a Reel" : "Create a Post";
+    document.getElementById("zfPickGalleryLabel").textContent =
+      mode === "reel" ? "Select Reel Photos / Clip from Gallery" : "Select Photo from Gallery";
+    document.getElementById("zfCompHeadline").value = "";
+    document.getElementById("zfCompCaption").value = "";
+    document.getElementById("zfCompTags").value = "";
+    document.getElementById("zfCompPreview").innerHTML = "";
+    document.getElementById("zfPvComposer").classList.add("zf-open");
+  }
+
+  function closeComposer() {
+    document.getElementById("zfPvComposer").classList.remove("zf-open");
+  }
+
+  function openPostsSection() {
+    onlySaved = false;
+    renderFeed();
+    document.getElementById("zfPostsView").classList.add("zf-open");
+  }
+
+  function closePostsSection() {
+    document.getElementById("zfPostsView").classList.remove("zf-open");
+  }
+
+  document.addEventListener("click", (e) => {
+    // Hook bottom/nav "Posts" button without breaking other tabs
+    const navMatch = e.target.closest("button, a, [role='tab']");
+    if (navMatch && !navMatch.closest("#zfPostsView") && !navMatch.closest("#zfPvComposer")) {
+      const txt = (navMatch.textContent || "").trim().toLowerCase();
+      if (txt === "posts" || txt === "post") {
+        openPostsSection();
+        return;
+      }
+      if (txt === "home" || txt === "chats" || txt === "profile" || txt === "announcements" || txt === "notices") {
+        closePostsSection();
+      }
+    }
+
+    if (e.target.closest("#zfPvCloseBtn")) return closePostsSection();
+
+    if (e.target.closest("#zfPvSavedToggle")) {
+      onlySaved = !onlySaved;
+      renderFeed();
+      return;
+    }
+
+    if (e.target.closest("#zfOpenPostComposer")) return openComposer("post");
+    if (e.target.closest("#zfOpenReelComposer")) return openComposer("reel");
+    if (e.target.closest("#zfCloseComp") || e.target.closest("#zfCancelComp")) return closeComposer();
+
+    if (e.target.closest("#zfPickGalleryBtn")) {
+      const inp = document.getElementById("zfGalleryInput");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+      return;
+    }
+
+    if (e.target.closest("#zfPublishComp")) {
+      const title = (document.getElementById("zfCompHeadline").value || "").trim();
+      const caption = (document.getElementById("zfCompCaption").value || "").trim();
+      const tags = formatTags(document.getElementById("zfCompTags").value);
+
+      if (!title && !caption && !tags && !draftMedia.length) {
+        alert("Please add title, caption, hashtag or select media from gallery.");
+        return;
+      }
+
+      const newEntry = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        kind: mode,
+        title: title || (mode === "reel" ? "New Reel" : ""),
+        caption: caption,
+        tags: tags,
+        media: draftMedia.slice(),
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: [],
+        timeLabel: "Just now"
+      };
+
+      items.unshift(newEntry);
+      saveItems();
+      onlySaved = false;
+      closeComposer();
+      renderFeed();
+      return;
+    }
+
+    const actBtn = e.target.closest(".zf-pv-act-btn");
+    if (actBtn) {
+      const id = actBtn.dataset.id;
+      const act = actBtn.dataset.act;
+      const target = items.find((x) => x.id === id);
+      if (!target) return;
+
+      if (act === "like") {
+        target.liked = !target.liked;
+        target.likes = Math.max(0, (target.likes || 0) + (target.liked ? 1 : -1));
+        saveItems();
+        renderFeed();
+      } else if (act === "save") {
+        target.saved = !target.saved;
+        saveItems();
+        renderFeed();
+      } else if (act === "focus-cmt") {
+        const card = actBtn.closest(".zf-pv-post");
+        const input = card && card.querySelector('input[name="cmt"]');
+        if (input) input.focus();
+      }
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (!e.target || e.target.id !== "zfGalleryInput") return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    draftMedia = [];
+    const strip = document.getElementById("zfCompPreview");
+    if (strip) strip.innerHTML = "";
+
+    files.forEach((file) => {
+      const isVideo = /^video\//i.test(file.type);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result || "");
+        if (!url) return;
+        draftMedia.push({ url, isVideo });
+        if (strip) {
+          const el = document.createElement(isVideo ? "video" : "img");
+          el.src = url;
+          if (isVideo) el.muted = true;
+          strip.appendChild(el);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  document.addEventListener("submit", (e) => {
+    const form = e.target.closest("[data-cmt-form]");
+    if (!form) return;
+    e.preventDefault();
+    const id = form.dataset.cmtForm;
+    const inp = form.querySelector('input[name="cmt"]');
+    const text = (inp && inp.value ? inp.value : "").trim();
+    if (!text) return;
+
+    const target = items.find((x) => x.id === id);
+    if (!target) return;
+
+    target.comments = target.comments || [];
+    target.comments.push({ user: "You", text: text });
+    saveItems();
+    renderFeed();
+  });
+
+  renderFeed();
+})();
+</script>
 </script>
           
 </script>
