@@ -4538,6 +4538,371 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+
+<style>
+  #zfAddonTopBar {
+    max-width: 520px;
+    margin: 0 auto 10px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(23, 17, 43, 0.88);
+    border: 1px solid rgba(196, 181, 253, 0.25);
+  }
+  .zf-addon-btn {
+    background: rgba(124, 58, 237, 0.25);
+    color: #fff;
+    border: 1px solid rgba(196, 181, 253, 0.35);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .zf-addon-btn:hover {
+    background: rgba(124, 58, 237, 0.45);
+  }
+  .zf-menu-wrap-addon {
+    position: relative;
+  }
+  .zf-menu-pop-addon {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 38px;
+    min-width: 155px;
+    background: #1d1536;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 12px;
+    padding: 6px;
+    z-index: 100000;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6);
+  }
+  .zf-menu-pop-addon.open {
+    display: block;
+  }
+  .zf-menu-pop-addon button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .zf-menu-pop-addon button:hover {
+    background: rgba(124, 58, 237, 0.35);
+  }
+
+  /* Official Title Badge: Blue + Center Yellow Star Shine */
+  .zf-official-title-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 7px auto 4px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #e0f2fe;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #0284c7 100%);
+    border: 1px solid rgba(125, 211, 252, 0.75);
+    box-shadow: 0 0 14px rgba(37, 99, 235, 0.55);
+    overflow: hidden;
+  }
+  .zf-official-title-badge::after {
+    content: "✦";
+    position: relative;
+    color: #fde047;
+    font-size: 13px;
+    text-shadow: 0 0 8px #fde047, 0 0 16px #facc15;
+    animation: zfStarPulse 1.6s ease-in-out infinite alternate;
+  }
+  .zf-official-title-badge::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -65%;
+    width: 48%;
+    height: 180%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(254, 240, 138, 0.75),
+      transparent
+    );
+    transform: rotate(22deg);
+    animation: zfTitleSweep 2.6s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes zfTitleSweep {
+    0% { left: -65%; }
+    100% { left: 135%; }
+  }
+  @keyframes zfStarPulse {
+    0% { transform: scale(0.88) rotate(-12deg); opacity: 0.75; }
+    100% { transform: scale(1.22) rotate(18deg); opacity: 1; }
+  }
+
+  .zf-title-box-addon {
+    margin-top: 10px;
+    padding: 11px;
+    border-radius: 12px;
+    background: rgba(14, 10, 27, 0.85);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+  }
+  .zf-title-actions-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+
+<script>
+(function () {
+  const TITLE_KEY = "zipfly_title_state_v1";
+
+  function getTitleState() {
+    try {
+      const raw = localStorage.getItem(TITLE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { worn: true, titleName: "Official" };
+  }
+
+  function saveTitleState(st) {
+    try {
+      localStorage.setItem(TITLE_KEY, JSON.stringify(st));
+    } catch (_) {}
+  }
+
+  function makeTitleBadgeEl(id) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = id;
+      el.className = "zf-official-title-badge";
+      el.textContent = "Official";
+    }
+    return el;
+  }
+
+  function syncTitleBadges() {
+    const st = getTitleState();
+    const label = (st.titleName && st.titleName.trim()) ? st.titleName.trim() : "Official";
+
+    const profUser = document.querySelector("#zfProfileView .zfp-user");
+    if (profUser && profUser.parentElement) {
+      const b1 = makeTitleBadgeEl("zfProfileTitleBadge");
+      b1.textContent = label;
+      b1.style.display = st.worn ? "inline-flex" : "none";
+      if (b1.previousElementSibling !== profUser) {
+        profUser.insertAdjacentElement("afterend", b1);
+      }
+    }
+
+    const pubCardInfo = document.querySelector("#zfPublicProfile .zf-public-info");
+    if (pubCardInfo) {
+      const b2 = makeTitleBadgeEl("zfPublicTitleBadge");
+      b2.textContent = label;
+      b2.style.display = st.worn ? "inline-flex" : "none";
+      const pubName = document.getElementById("zfpPublicName");
+      if (pubName && pubName.nextElementSibling) {
+        if (b2.previousElementSibling !== pubName.nextElementSibling) {
+          pubName.nextElementSibling.insertAdjacentElement("afterend", b2);
+        }
+      } else if (!b2.parentElement) {
+        pubCardInfo.prepend(b2);
+      }
+    }
+
+    const statusText = document.getElementById("zfTitleStatusText");
+    if (statusText) {
+      statusText.textContent = st.worn
+        ? "Status: Wearing \"" + label + "\" on Profile"
+        : "Status: Title Removed (Hidden on Profile)";
+    }
+  }
+
+  function injectTitleEditorSection() {
+    const editorBox = document.querySelector("#zfpEditor .zfp-edit-box");
+    if (!editorBox || document.getElementById("zfTitleEditorSection")) return;
+
+    const st = getTitleState();
+    const sec = document.createElement("div");
+    sec.id = "zfTitleEditorSection";
+    sec.className = "zf-title-box-addon";
+    sec.innerHTML =
+      '<div style="font-size:13px;font-weight:800;color:#7dd3fc;">🏅 Title Section</div>' +
+      '<div id="zfTitleStatusText" style="font-size:11.5px;color:#cbd5e1;margin-top:3px;"></div>' +
+      '<div class="zf-title-actions-row">' +
+        '<button type="button" class="zfp-btn" id="zfWearTitleBtn" style="margin:0;padding:8px 12px;font-size:12px;background:#0284c7;">Wear Title</button>' +
+        '<button type="button" class="zfp-btn" id="zfRemoveTitleBtn" style="margin:0;padding:8px 12px;font-size:12px;background:#475569;">Remove Title</button>' +
+      '</div>';
+
+    const saveBtn = editorBox.querySelector("button[onclick*='zfSaveProfile']");
+    if (saveBtn) {
+      editorBox.insertBefore(sec, saveBtn);
+    } else {
+      editorBox.appendChild(sec);
+    }
+
+    document.getElementById("zfWearTitleBtn").addEventListener("click", function () {
+      const next = getTitleState();
+      next.worn = true;
+      next.titleName = next.titleName || "Official";
+      saveTitleState(next);
+      syncTitleBadges();
+    });
+
+    document.getElementById("zfRemoveTitleBtn").addEventListener("click", function () {
+      const next = getTitleState();
+      next.worn = false;
+      saveTitleState(next);
+      syncTitleBadges();
+    });
+
+    // Keep worn state intact when saving profile
+    if (saveBtn && !saveBtn.dataset.titleHooked) {
+      saveBtn.dataset.titleHooked = "1";
+      saveBtn.addEventListener("click", function () {
+        setTimeout(syncTitleBadges, 60);
+      });
+    }
+
+    syncTitleBadges();
+  }
+
+  function injectTopPencilAndThreeDots() {
+    const profView = document.getElementById("zfProfileView");
+    if (!profView) return;
+
+    let topBar = document.getElementById("zfAddonTopBar");
+    if (!topBar) {
+      topBar = document.createElement("div");
+      topBar.id = "zfAddonTopBar";
+      topBar.innerHTML =
+        '<div style="font-size:12px;font-weight:800;color:#fde047;">PROFILE</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<button type="button" class="zf-addon-btn" id="zfTopPencilBtn" title="Edit Profile">✏️</button>' +
+          '<div class="zf-menu-wrap-addon">' +
+            '<button type="button" class="zf-addon-btn" id="zfTopDotsBtn" title="More Options">⋮</button>' +
+            '<div class="zf-menu-pop-addon" id="zfTopDotsMenu">' +
+              '<button type="button" id="zfMenuEditProfile">✏️ Edit Profile</button>' +
+              '<button type="button" id="zfMenuWearTitle">🏅 Wear Title</button>' +
+              '<button type="button" id="zfMenuRemoveTitle">✖ Remove Title</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      profView.insertBefore(topBar, profView.firstChild);
+
+      document.getElementById("zfTopPencilBtn").addEventListener("click", function () {
+        if (typeof window.zfOpenEdit === "function") window.zfOpenEdit();
+      });
+
+      const dotsBtn = document.getElementById("zfTopDotsBtn");
+      const dotsMenu = document.getElementById("zfTopDotsMenu");
+
+      dotsBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        dotsMenu.classList.toggle("open");
+      });
+
+      document.getElementById("zfMenuEditProfile").addEventListener("click", function () {
+        dotsMenu.classList.remove("open");
+        if (typeof window.zfOpenEdit === "function") window.zfOpenEdit();
+      });
+
+      document.getElementById("zfMenuWearTitle").addEventListener("click", function () {
+        dotsMenu.classList.remove("open");
+        const next = getTitleState();
+        next.worn = true;
+        saveTitleState(next);
+        syncTitleBadges();
+      });
+
+      document.getElementById("zfMenuRemoveTitle").addEventListener("click", function () {
+        dotsMenu.classList.remove("open");
+        const next = getTitleState();
+        next.worn = false;
+        saveTitleState(next);
+        syncTitleBadges();
+      });
+
+      document.addEventListener("click", function (ev) {
+        if (!ev.target.closest(".zf-menu-wrap-addon")) {
+          dotsMenu.classList.remove("open");
+        }
+      });
+    }
+
+    const isVisible = window.getComputedStyle(profView).display !== "none";
+    topBar.style.display = isVisible ? "flex" : "none";
+  }
+
+  function hookDpTapToPublicProfile() {
+    const dp = document.getElementById("zfpDP");
+    if (!dp || dp.dataset.publicTapHooked) return;
+    dp.dataset.publicTapHooked = "1";
+    dp.style.cursor = "pointer";
+    dp.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+
+      let p = {};
+      try {
+        p = JSON.parse(localStorage.getItem("zipfly_profile_v1") || "{}");
+      } catch (_) {}
+
+      const pubModal = document.getElementById("zfPublicProfile");
+      if (pubModal) {
+        const pubDp = document.getElementById("zfpPublicDP");
+        const pubName = document.getElementById("zfpPublicName");
+        const pubBio = document.getElementById("zfpPublicBio");
+        const pubCover = document.getElementById("zfpPublicCover");
+        const pubInt = document.getElementById("zfpPublicInterests");
+
+        if (pubDp) pubDp.src = p.dp || dp.src || "https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg";
+        if (pubName) pubName.textContent = p.name || "ZIPFLY Official";
+        if (pubBio) pubBio.textContent = p.bio || "Hey! Welcome to my profile.";
+        if (pubCover) {
+          pubCover.style.backgroundImage = p.cover
+            ? 'url("' + p.cover + '")'
+            : "linear-gradient(130deg,#5b21b6,#db2777)";
+        }
+        if (pubInt) pubInt.textContent = (p.interests || []).map((x) => "• " + x).join("   ");
+
+        syncTitleBadges();
+        pubModal.style.display = "block";
+      }
+    }, true);
+  }
+
+  function runAddonSync() {
+    injectTopPencilAndThreeDots();
+    injectTitleEditorSection();
+    hookDpTapToPublicProfile();
+    syncTitleBadges();
+  }
+
+  runAddonSync();
+  setInterval(runAddonSync, 500);
+})();
+      </script>
   
 </body>
 </html>
