@@ -8175,6 +8175,23 @@ document.addEventListener("DOMContentLoaded", function () {
   setInterval(cleanGlitchBadge, 180);
 })();
 </script>
+
+<style id="zfRemoveUselessTitleDropdownRow">
+  #zfSavedTitleSelect,
+  #zfApplySavedTitleBtn,
+  #zfCreateTitlePanel > .zf-ct-row:last-child {
+    display: none !important;
+  }
+</style>
+
+<script id="zfCleanUselessDropdownScript">
+(() => {
+  const sel = document.getElementById("zfSavedTitleSelect");
+  const useBtn = document.getElementById("zfApplySavedTitleBtn");
+  if (sel && sel.parentElement) sel.parentElement.remove();
+  if (useBtn) useBtn.remove();
+})();
+</script>
   
   
 </body>
