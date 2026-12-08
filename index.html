@@ -3113,7 +3113,7 @@ function playCustomAudio(cueName) {
 
     bootApp();
   </script>
-  <!-- ZIPFLY Master Upgrade: Announcements Nav, Profile, Voice Room Section & Seat Switch -->
+<!-- ZIPFLY Clean Normal Add-on -->
 <style>
   :root {
     --zf-ann-bg: url("https://cdn.phototourl.com/anon/2026-12-04-63075dbf-42dc-4c43-914f-6e10f43647f4.png");
@@ -3121,32 +3121,24 @@ function playCustomAudio(cueName) {
     --zf-vc-bg: url("https://cdn.phototourl.com/anon/2026-12-07-73da56bb-f870-45de-a924-fa2a530f8447.jpg");
   }
 
-  /* Hide old top-right bell button in header so Announcements lives cleanly by Chats */
   header button[aria-label*="Announce" i],
   header button[title*="Announce" i],
-  .top-bar button[aria-label*="Announce" i],
-  .top-bar button[title*="Announce" i],
-  .tap-bar button[aria-label*="Announce" i],
-  .tap-bar button[title*="Announce" i],
   [id*="bell" i],
   [class*="bell" i] {
     display: none !important;
   }
 
-  /* Bottom bar layout helper for Home, Chats, Announcements, Profile */
   #zfBottomBar {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    height: 62px !important;
-    background: rgba(11, 14, 24, 0.94) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    z-index: 2147482900 !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: #101424;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 2147482900;
   }
   .zf-nav-btn {
     border: none;
@@ -3158,332 +3150,216 @@ function playCustomAudio(cueName) {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     cursor: pointer;
-    position: relative;
   }
-  .zf-nav-btn.active {
-    color: #ffffff;
-  }
-  .zf-nav-btn.active::after {
-    content: "";
-    width: 24px;
-    height: 3px;
-    border-radius: 99px;
-    background: linear-gradient(90deg, #ff4d79, #4ef2b8);
-    position: absolute;
-    bottom: 3px;
-  }
+  .zf-nav-btn.active { color: #fff; }
 
-  /* Floating Voice Room Launcher (+) */
   #zfVcHubFab {
-    position: fixed !important;
-    right: 16px !important;
-    bottom: 78px !important;
-    width: 54px !important;
-    height: 54px !important;
-    border-radius: 50% !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    background: linear-gradient(135deg, #ff4d79, #7b5cff) !important;
-    color: #fff !important;
-    font-size: 28px !important;
-    font-weight: 700 !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
-    cursor: pointer !important;
-    z-index: 2147482950 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    position: fixed;
+    right: 16px;
+    bottom: 76px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ff4d79, #7b5cff);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 2147482950;
   }
 
-  /* Full-screen section overlays */
   .zf-panel {
-    position: fixed !important;
-    inset: 0 0 62px 0 !important;
-    display: none !important;
+    position: fixed;
+    inset: 0 0 60px 0;
+    display: none;
     flex-direction: column;
     overflow-y: auto;
-    padding: 16px 16px 28px;
+    padding: 14px 14px 24px;
     box-sizing: border-box;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
     color: #fff;
-    z-index: 2147482850 !important;
+    z-index: 2147482850;
   }
-  .zf-panel.open { display: flex !important; }
-  .zf-panel-inner {
+  .zf-panel.open { display: flex; }
+  .zf-inner {
     position: relative;
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    max-width: 520px;
+    max-width: 500px;
     width: 100%;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  /* Announcements background */
   #zfAnnPanel::before {
     content: "";
     position: fixed;
-    inset: 0 0 62px 0;
-    background: linear-gradient(180deg, rgba(10, 12, 22, 0.62), rgba(10, 12, 22, 0.82)), var(--zf-ann-bg) center/cover no-repeat;
+    inset: 0 0 60px 0;
+    background: linear-gradient(rgba(10, 12, 22, 0.65), rgba(10, 12, 22, 0.85)), var(--zf-ann-bg) center/cover no-repeat;
     pointer-events: none;
     z-index: 1;
   }
 
-  /* Profile background with reduced opacity */
   #zfProfilePanel::before {
     content: "";
     position: fixed;
-    inset: 0 0 62px 0;
-    background: linear-gradient(180deg, rgba(11, 14, 24, 0.78), rgba(11, 14, 24, 0.88)), var(--zf-prof-bg) center/cover no-repeat;
+    inset: 0 0 60px 0;
+    background: linear-gradient(rgba(11, 14, 24, 0.78), rgba(11, 14, 24, 0.9)), var(--zf-prof-bg) center/cover no-repeat;
     opacity: 0.72;
     pointer-events: none;
     z-index: 1;
   }
 
-  /* Voice Room Section background */
   #zfVcSectionPanel {
-    inset: 0 !important;
-    z-index: 2147483000 !important;
+    inset: 0;
+    z-index: 2147483000;
   }
   #zfVcSectionPanel::before {
     content: "";
     position: fixed;
     inset: 0;
-    background: linear-gradient(180deg, rgba(9, 12, 22, 0.65), rgba(9, 12, 22, 0.85)), var(--zf-vc-bg) center/cover no-repeat;
+    background: linear-gradient(rgba(9, 12, 22, 0.65), rgba(9, 12, 22, 0.85)), var(--zf-vc-bg) center/cover no-repeat;
     pointer-events: none;
     z-index: 1;
   }
 
-  .zf-glass {
-    background: rgba(18, 22, 38, 0.74);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 16px;
-    padding: 14px;
+  .zf-card {
+    background: rgba(18, 22, 38, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px;
   }
-  .zf-row-between {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .zf-h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .zf-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .zf-muted { font-size: 12px; color: #c4cee8; }
-
-  .zf-x-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    font-size: 16px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Profile Card */
-  .zf-prof-head { display: flex; align-items: center; gap: 14px; }
-  .zf-prof-dp {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #4ef2b8;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .zf-user-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    font-size: 12px;
-  }
-  .zf-mini-btn {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    border-radius: 8px;
-    padding: 4px 9px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
   .zf-input, .zf-textarea {
     width: 100%;
     box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.08);
+    padding: 8px 10px;
+    border-radius: 9px;
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 10px;
-    padding: 9px 12px;
+    background: rgba(255, 255, 255, 0.08);
     color: #fff;
     font-size: 13px;
   }
-  .zf-label { display: block; font-size: 12px; color: #b9c5e4; margin-bottom: 5px; }
   .zf-btn {
     border: none;
-    border-radius: 11px;
-    padding: 10px 14px;
-    font-size: 13px;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
-  .zf-btn-primary { background: linear-gradient(135deg, #00d285, #0099ff); color: #051018; }
-  .zf-btn-accent { background: linear-gradient(135deg, #ff4d79, #7b5cff); color: #fff; }
-  .zf-btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; }
-  .zf-btn-danger { background: rgba(255, 65, 95, 0.24); color: #ff8b9e; border: 1px solid rgba(255, 65, 95, 0.45); }
+  .zf-btn-ok { background: #00c97d; color: #051018; }
+  .zf-btn-pink { background: #ff4d79; color: #fff; }
+  .zf-btn-gray { background: rgba(255, 255, 255, 0.14); color: #fff; }
+  .zf-btn-red { background: rgba(255, 65, 95, 0.25); color: #ff8b9e; }
 
-  /* Category Tabs & Room Cards */
-  .zf-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .zf-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .zf-tab {
     flex: 0 0 auto;
-    padding: 7px 13px;
+    padding: 6px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.08);
-    color: #e4eaf9;
+    color: #fff;
     font-size: 12px;
-    font-weight: 600;
     cursor: pointer;
   }
-  .zf-tab.active {
-    background: linear-gradient(135deg, #ff4d79, #7b5cff);
-    border-color: transparent;
-    color: #fff;
-  }
-  .zf-room-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 14px;
-    background: rgba(16, 20, 35, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-  }
-  .zf-room-dp { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+  .zf-tab.active { background: #7b5cff; border-color: #7b5cff; }
 
-  /* Active Room Stage (2 Top + 4 Left + Gap + 4 Right) */
   #zfRoomStage {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 2147483150 !important;
-    display: none !important;
+    position: fixed;
+    inset: 0;
+    display: none;
     flex-direction: column;
     justify-content: space-between;
-    padding: 16px;
+    padding: 14px;
     box-sizing: border-box;
     background-size: cover;
     background-position: center;
     color: #fff;
+    z-index: 2147483150;
   }
-  #zfRoomStage.open { display: flex !important; }
+  #zfRoomStage.open { display: flex; }
   #zfRoomStage::before {
     content: "";
     position: fixed;
     inset: 0;
-    background: linear-gradient(180deg, rgba(8, 10, 18, 0.68), rgba(8, 10, 18, 0.85));
+    background: rgba(8, 10, 18, 0.72);
     pointer-events: none;
     z-index: 0;
   }
-  .zf-stage-body { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+  .zf-stage-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
 
-  .zf-seats-wrap { display: flex; flex-direction: column; gap: 14px; margin: 14px 0; }
   .zf-top-seats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(110px, 160px));
+    grid-template-columns: repeat(2, minmax(105px, 150px));
     justify-content: center;
-    gap: 16px;
+    gap: 14px;
+    margin: 10px 0;
   }
   .zf-lower-seats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr) 22px repeat(4, 1fr);
+    grid-template-columns: repeat(4, 1fr) 20px repeat(4, 1fr);
     gap: 6px;
     align-items: center;
   }
-  .zf-gap-col { height: 1px; }
   .zf-seat {
-    background: rgba(16, 20, 34, 0.78);
+    background: rgba(16, 20, 34, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 12px;
-    padding: 8px 4px;
+    border-radius: 10px;
+    padding: 7px 3px;
     text-align: center;
     cursor: pointer;
-    transition: transform 0.14s ease, border-color 0.14s ease;
   }
-  .zf-seat:active { transform: scale(0.95); }
-  .zf-seat.mine { border-color: #4ef2b8; box-shadow: 0 0 0 1px rgba(78, 242, 184, 0.45); }
-  .zf-seat.taken:not(.mine) { border-color: rgba(255, 180, 70, 0.55); }
-  .zf-seat.locked { opacity: 0.42; border-style: dashed; }
-  .zf-seat-icon {
-    width: 34px;
-    height: 34px;
+  .zf-seat.mine { border-color: #4ef2b8; }
+  .zf-seat.taken:not(.mine) { border-color: #ffb446; }
+  .zf-seat.locked { opacity: 0.4; }
+  .zf-seat-dot {
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    margin: 0 auto 5px;
+    margin: 0 auto 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(255, 255, 255, 0.12);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 13px;
   }
-  .zf-seat-name {
-    font-size: 10px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 0 2px;
-  }
-  .zf-switch-hint {
-    text-align: center;
-    font-size: 12px;
-    color: #8cf7cf;
-    min-height: 18px;
-    font-weight: 600;
-  }
+  .zf-seat-lbl { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Modals */
   .zf-modal {
-    position: fixed !important;
-    inset: 0 !important;
+    position: fixed;
+    inset: 0;
     background: rgba(5, 7, 14, 0.82);
-    backdrop-filter: blur(8px);
-    z-index: 2147483250 !important;
-    display: none !important;
+    display: none;
     align-items: flex-end;
     justify-content: center;
     padding: 12px;
+    z-index: 2147483250;
   }
-  .zf-modal.open { display: flex !important; }
+  .zf-modal.open { display: flex; }
   .zf-sheet {
     width: 100%;
-    max-width: 500px;
-    max-height: 88vh;
+    max-width: 480px;
+    max-height: 86vh;
     overflow-y: auto;
-    background: rgba(17, 21, 36, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 18px;
-    padding: 16px;
+    background: #14192b;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 14px;
     color: #fff;
   }
-  .zf-bg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .zf-bg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .zf-bg-tile {
-    height: 74px;
-    border-radius: 12px;
+    height: 66px;
+    border-radius: 10px;
     background-size: cover;
     background-position: center;
-    border: 2px solid rgba(255, 255, 255, 0.16);
+    border: 2px solid transparent;
     position: relative;
     cursor: pointer;
   }
@@ -3491,34 +3367,29 @@ function playCustomAudio(cueName) {
   .zf-bg-tile span {
     position: absolute;
     inset: auto 0 0 0;
-    padding: 4px 8px;
+    padding: 3px 6px;
     font-size: 11px;
-    font-weight: 700;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+    background: rgba(0, 0, 0, 0.72);
   }
 
-  /* Draggable Floating Mini VC Bubble */
   #zfBubble {
-    position: fixed !important;
+    position: fixed;
     right: 16px;
-    bottom: 148px;
-    width: 60px;
-    height: 60px;
+    bottom: 140px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     border: 2px solid #4ef2b8;
     overflow: hidden;
-    z-index: 2147483120 !important;
-    display: none !important;
+    display: none;
     touch-action: none;
     cursor: grab;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    z-index: 2147483120;
   }
-  #zfBubble.open { display: block !important; }
+  #zfBubble.open { display: block; }
   #zfBubble img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   #zfBubbleExit {
-    position: fixed !important;
-    display: none !important;
-    z-index: 2147483130 !important;
+    position: fixed;
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -3526,140 +3397,100 @@ function playCustomAudio(cueName) {
     background: #ff3b5c;
     color: #fff;
     font-size: 12px;
-    font-weight: 700;
+    display: none;
     cursor: pointer;
+    z-index: 2147483130;
   }
-  #zfBubbleExit.open { display: flex !important; align-items: center; justify-content: center; }
+  #zfBubbleExit.open { display: flex; align-items: center; justify-content: center; }
 </style>
 
-<!-- Bottom Bar: Home, Chats, Announcements, Profile -->
-<nav id="zfBottomBar" aria-label="Primary Navigation">
-  <button type="button" class="zf-nav-btn active" data-zf-tab="home">
-    <span>🏠</span><span>Home</span>
-  </button>
-  <button type="button" class="zf-nav-btn" data-zf-tab="chats">
-    <span>💬</span><span>Chats</span>
-  </button>
-  <button type="button" class="zf-nav-btn" data-zf-tab="announcements">
-    <span>📢</span><span>Announcements</span>
-  </button>
-  <button type="button" class="zf-nav-btn" data-zf-tab="profile">
-    <span>👤</span><span>Profile</span>
-  </button>
+<nav id="zfBottomBar">
+  <button type="button" class="zf-nav-btn active" data-zf-tab="home"><span>🏠</span><span>Home</span></button>
+  <button type="button" class="zf-nav-btn" data-zf-tab="chats"><span>💬</span><span>Chats</span></button>
+  <button type="button" class="zf-nav-btn" data-zf-tab="announcements"><span>📢</span><span>Announcements</span></button>
+  <button type="button" class="zf-nav-btn" data-zf-tab="profile"><span>👤</span><span>Profile</span></button>
 </nav>
 
-<!-- Voice Room Section Launcher (+) -->
 <button type="button" id="zfVcHubFab" title="Voice Rooms">+</button>
 
-<!-- Announcements Section -->
 <section id="zfAnnPanel" class="zf-panel">
-  <div class="zf-panel-inner">
-    <div class="zf-glass zf-row-between">
-      <div>
-        <h2 class="zf-h2">Official Announcements</h2>
-        <div class="zf-muted">Latest ZIPFLY updates & notices</div>
-      </div>
-      <button type="button" class="zf-x-btn" data-zf-close-panel="home">✕</button>
+  <div class="zf-inner">
+    <div class="zf-card zf-flex">
+      <div><strong>Announcements</strong><div class="zf-muted">ZIPFLY updates & notices</div></div>
+      <button type="button" class="zf-btn zf-btn-gray" data-zf-close="home">✕</button>
     </div>
-    <div id="zfAnnContent" class="zf-glass">
-      <div style="font-weight:700; margin-bottom:6px;">ZIPFLY Official Notice</div>
-      <div class="zf-muted">Welcome to ZIPFLY! Tap + anytime to open the Voice Room section, create rooms, and switch seats smoothly.</div>
+    <div class="zf-card">
+      <strong>Official Notice</strong>
+      <div class="zf-muted" style="margin-top:4px;">Welcome to ZIPFLY! Tap + for Voice Rooms and tap seats to sit or switch.</div>
     </div>
   </div>
 </section>
 
-<!-- Profile Section -->
 <section id="zfProfilePanel" class="zf-panel">
-  <div class="zf-panel-inner">
-    <div class="zf-glass zf-row-between">
-      <h2 class="zf-h2">Profile</h2>
-      <button type="button" class="zf-x-btn" data-zf-close-panel="home">✕</button>
+  <div class="zf-inner">
+    <div class="zf-card zf-flex">
+      <strong>Profile</strong>
+      <button type="button" class="zf-btn zf-btn-gray" data-zf-close="home">✕</button>
     </div>
 
-    <div class="zf-glass">
-      <div class="zf-prof-head">
-        <img id="zfProfDpImg" class="zf-prof-dp" title="Tap to open full profile & change DP" alt="DP">
-        <div style="min-width:0; flex:1;">
-          <div id="zfProfDisplayName" style="font-size:17px; font-weight:700;">ZIPFLY Official</div>
-          <div class="zf-user-pill">
-            <span>@<span id="zfProfUsernameText">zipflyofficial</span></span>
-            <button type="button" id="zfCopyUserBtn" class="zf-mini-btn">Copy</button>
-          </div>
-          <div id="zfProfBioText" class="zf-muted" style="margin-top:6px;">Official ZIPFLY profile</div>
+    <div class="zf-card">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img id="zfProfDp" style="width:66px; height:66px; border-radius:50%; object-fit:cover; border:2px solid #4ef2b8; cursor:pointer;" alt="DP">
+        <div>
+          <div id="zfProfNameView" style="font-size:16px; font-weight:700;">ZIPFLY Official</div>
+          <div class="zf-muted">@<span id="zfProfUserView">zipflyofficial</span> <button type="button" id="zfCopyUser" class="zf-btn zf-btn-gray" style="padding:2px 7px;">Copy</button></div>
+          <div id="zfProfBioView" class="zf-muted" style="margin-top:4px;">Official ZIPFLY profile</div>
         </div>
       </div>
-      <input id="zfProfDpInput" type="file" accept="image/*" style="display:none;">
+      <input id="zfProfDpFile" type="file" accept="image/*" style="display:none;">
     </div>
 
-    <div class="zf-glass">
-      <div style="font-weight:700; margin-bottom:10px;">Quick Edit Profile</div>
-      <div style="margin-bottom:10px;">
-        <label class="zf-label">Display Name</label>
-        <input id="zfProfNameInput" class="zf-input" type="text" maxlength="32">
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="zf-label">Username (One-time set only)</label>
-        <input id="zfProfUserInput" class="zf-input" type="text" maxlength="24">
-        <div id="zfUserLockNote" class="zf-muted" style="margin-top:4px;"></div>
-      </div>
-      <div style="margin-bottom:12px;">
-        <label class="zf-label">Bio</label>
-        <input id="zfProfBioInput" class="zf-input" type="text" maxlength="90">
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" id="zfPickDpBtn" class="zf-btn zf-btn-ghost" style="flex:1;">Change DP</button>
-        <button type="button" id="zfSaveProfBtn" class="zf-btn zf-btn-primary" style="flex:1;">Save Profile</button>
+    <div class="zf-card" style="display:flex; flex-direction:column; gap:8px;">
+      <strong>Edit Profile</strong>
+      <input id="zfProfNameIn" class="zf-input" type="text" placeholder="Name">
+      <input id="zfProfUserIn" class="zf-input" type="text" placeholder="Username (one-time)">
+      <div id="zfUserLockMsg" class="zf-muted"></div>
+      <input id="zfProfBioIn" class="zf-input" type="text" placeholder="Bio">
+      <div class="zf-flex">
+        <button type="button" id="zfPickProfDp" class="zf-btn zf-btn-gray" style="flex:1;">Gallery DP</button>
+        <button type="button" id="zfSaveProf" class="zf-btn zf-btn-ok" style="flex:1;">Save</button>
       </div>
     </div>
 
-    <div class="zf-glass zf-row-between">
-      <div>
-        <div style="font-weight:700;">Visitors</div>
-        <div id="zfVisitorList" class="zf-muted">No one yet</div>
-      </div>
-      <span style="font-size:18px;">👀</span>
+    <div class="zf-card zf-flex">
+      <div><strong>Visitors</strong><div class="zf-muted">No one yet</div></div>
+      <span>👀</span>
     </div>
   </div>
 </section>
 
-<!-- Full Profile Detail Modal (when tapping DP) -->
 <div id="zfFullProfModal" class="zf-modal">
   <div class="zf-sheet">
-    <div class="zf-row-between" style="margin-bottom:12px;">
-      <h3 style="margin:0;">Full Profile</h3>
-      <button type="button" id="zfCloseFullProfBtn" class="zf-x-btn">✕</button>
+    <div class="zf-flex" style="margin-bottom:10px;">
+      <strong>Full Profile</strong>
+      <button type="button" id="zfCloseFullProf" class="zf-btn zf-btn-gray">✕</button>
     </div>
-    <div style="text-align:center; margin-bottom:14px;">
-      <img id="zfFullProfDp" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid #4ef2b8;" alt="Full DP">
-      <div id="zfFullProfName" style="font-size:18px; font-weight:700; margin-top:8px;"></div>
-      <div class="zf-muted">@<span id="zfFullProfUser"></span></div>
-    </div>
-    <div class="zf-glass" style="margin-bottom:12px;">
-      <div class="zf-muted">Bio</div>
-      <div id="zfFullProfBio" style="margin-top:4px; font-size:13px;"></div>
-    </div>
-    <div class="zf-glass">
-      <div class="zf-muted">Visitors</div>
-      <div style="margin-top:4px; font-size:13px;">No one yet</div>
+    <div style="text-align:center;">
+      <img id="zfFullDp" style="width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid #4ef2b8;" alt="Full DP">
+      <div id="zfFullName" style="font-weight:700; font-size:16px; margin-top:8px;"></div>
+      <div id="zfFullUser" class="zf-muted"></div>
+      <div id="zfFullBio" class="zf-muted" style="margin-top:6px;"></div>
+      <div class="zf-muted" style="margin-top:8px;">Visitors: No one yet</div>
     </div>
   </div>
 </div>
 
-<!-- Voice Room Section (+) -->
 <section id="zfVcSectionPanel" class="zf-panel">
-  <div class="zf-panel-inner">
-    <div class="zf-glass zf-row-between">
-      <div>
-        <h2 class="zf-h2">Voice Rooms</h2>
-        <div class="zf-muted">Create your room or join live rooms</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" id="zfOpenCreateRoomBtn" class="zf-btn zf-btn-accent" style="padding:8px 12px;">+ Create Voice Room</button>
-        <button type="button" id="zfCloseVcSectionBtn" class="zf-x-btn">✕</button>
+  <div class="zf-inner">
+    <div class="zf-card zf-flex">
+      <strong>Voice Rooms</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="zfOpenCreateVc" class="zf-btn zf-btn-pink">+ Create Voice Room</button>
+        <button type="button" id="zfCloseVcSection" class="zf-btn zf-btn-gray">✕</button>
       </div>
     </div>
 
-    <div id="zfVcCategoryTabs" class="zf-tabs">
+    <div id="zfVcTabs" class="zf-tabs">
       <button type="button" class="zf-tab active" data-vctab="Random">Random</button>
       <button type="button" class="zf-tab" data-vctab="Normal">Normal</button>
       <button type="button" class="zf-tab" data-vctab="Music">Music</button>
@@ -3668,697 +3499,440 @@ function playCustomAudio(cueName) {
       <button type="button" class="zf-tab" data-vctab="Game">Game</button>
     </div>
 
-    <div id="zfVcRoomsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div id="zfVcList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </section>
 
-<!-- Create Voice Room Modal -->
-<div id="zfCreateVcModal" class="zf-modal">
-  <div class="zf-sheet">
-    <h3 style="margin:0 0 12px;">Create Voice Room</h3>
-    <div style="margin-bottom:10px;">
-      <label class="zf-label">Room Title (Name)</label>
-      <input id="zfNewVcTitle" class="zf-input" type="text" maxlength="40" placeholder="Enter room name...">
+<div id="zfCreateModal" class="zf-modal">
+  <div class="zf-sheet" style="display:flex; flex-direction:column; gap:10px;">
+    <strong>Create Voice Room</strong>
+    <input id="zfNewTitle" class="zf-input" type="text" placeholder="Room name">
+    <div class="zf-flex" style="justify-content:flex-start;">
+      <img id="zfNewDpPrev" style="width:48px; height:48px; border-radius:10px; object-fit:cover;" alt="DP">
+      <input id="zfNewDpFile" type="file" accept="image/*" style="font-size:12px;">
     </div>
-    <div style="margin-bottom:10px;">
-      <label class="zf-label">VC DP (Gallery)</label>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <img id="zfNewVcDpPreview" style="width:52px; height:52px; border-radius:12px; object-fit:cover;" alt="DP">
-        <input id="zfNewVcDpFile" type="file" accept="image/*" style="font-size:12px;">
-      </div>
+    <div id="zfCreateCats" class="zf-tabs">
+      <button type="button" class="zf-tab active" data-ccat="Normal">Normal</button>
+      <button type="button" class="zf-tab" data-ccat="Music">Music</button>
+      <button type="button" class="zf-tab" data-ccat="Chat">Chat</button>
+      <button type="button" class="zf-tab" data-ccat="Friends">Friends</button>
+      <button type="button" class="zf-tab" data-ccat="Game">Game</button>
     </div>
-    <div style="margin-bottom:12px;">
-      <label class="zf-label">Category (Default: Normal)</label>
-      <div id="zfCreateCatChips" class="zf-tabs">
-        <button type="button" class="zf-tab active" data-ccat="Normal">Normal</button>
-        <button type="button" class="zf-tab" data-ccat="Music">Music</button>
-        <button type="button" class="zf-tab" data-ccat="Chat">Chat</button>
-        <button type="button" class="zf-tab" data-ccat="Friends">Friends</button>
-        <button type="button" class="zf-tab" data-ccat="Game">Game</button>
-      </div>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" id="zfCancelNewVc" class="zf-btn zf-btn-ghost" style="flex:1;">Cancel</button>
-      <button type="button" id="zfConfirmNewVc" class="zf-btn zf-btn-primary" style="flex:1;">Start Room</button>
+    <div class="zf-flex">
+      <button type="button" id="zfCancelCreate" class="zf-btn zf-btn-gray" style="flex:1;">Cancel</button>
+      <button type="button" id="zfStartCreate" class="zf-btn zf-btn-ok" style="flex:1;">Start Room</button>
     </div>
   </div>
 </div>
 
-<!-- Active Voice Room Stage (10 Seats: 2 Top + 4 Left + Gap + 4 Right) -->
 <div id="zfRoomStage">
-  <div class="zf-stage-body">
+  <div class="zf-stage-wrap">
     <div>
-      <div class="zf-row-between">
-        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <img id="zfStageRoomDp" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid rgba(255,255,255,0.25);" alt="Room DP">
-          <div style="min-width:0;">
-            <div id="zfStageRoomTitle" style="font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-            <div id="zfStageRoomMeta" class="zf-muted"></div>
+      <div class="zf-flex">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img id="zfStgDp" style="width:40px; height:40px; border-radius:10px; object-fit:cover;" alt="DP">
+          <div>
+            <div id="zfStgTitle" style="font-weight:700; font-size:14px;"></div>
+            <div id="zfStgMeta" class="zf-muted"></div>
           </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" id="zfStageMinBtn" class="zf-x-btn" title="Minimize">⌄</button>
-          <button type="button" id="zfStageMenuBtn" class="zf-x-btn" title="Room Settings">⋮</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="zfMinBtn" class="zf-btn zf-btn-gray">⌄</button>
+          <button type="button" id="zfMenuBtn" class="zf-btn zf-btn-gray">⋮</button>
         </div>
       </div>
-
-      <div id="zfStageAnnouncement" class="zf-glass" style="margin-top:10px; padding:9px 12px; font-size:12px;"></div>
+      <div id="zfStgNotice" class="zf-card" style="margin-top:8px; padding:8px 10px; font-size:12px;"></div>
     </div>
 
     <div>
-      <div id="zfSwitchStatus" class="zf-switch-hint">Tap any seat to sit or switch seat</div>
-      <div class="zf-seats-wrap">
-        <div id="zfTopSeatsRow" class="zf-top-seats"></div>
-        <div id="zfLowerSeatsRow" class="zf-lower-seats"></div>
-      </div>
+      <div id="zfSeatMsg" class="zf-muted" style="text-align:center; color:#8cf7cf; margin-bottom:6px;">Tap any seat to sit or switch</div>
+      <div id="zfTopRow" class="zf-top-seats"></div>
+      <div id="zfLowRow" class="zf-lower-seats"></div>
     </div>
 
     <div>
-      <div id="zfStageChatLog" style="max-height:110px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:8px; font-size:12px;"></div>
-      <div style="display:flex; gap:8px;">
-        <input id="zfStageChatInput" class="zf-input" type="text" placeholder="Say something...">
-        <button type="button" id="zfStageChatSend" class="zf-btn zf-btn-primary">Send</button>
+      <div id="zfChatBox" style="max-height:100px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; margin-bottom:6px; font-size:12px;"></div>
+      <div style="display:flex; gap:6px;">
+        <input id="zfChatIn" class="zf-input" type="text" placeholder="Say something...">
+        <button type="button" id="zfChatSend" class="zf-btn zf-btn-ok">Send</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 3-Dot Room Settings Modal -->
-<div id="zfRoomSettingsModal" class="zf-modal">
-  <div class="zf-sheet">
-    <h3 style="margin:0 0 12px;">Room Settings</h3>
-    <div style="margin-bottom:10px;">
-      <label class="zf-label">Title (Name)</label>
-      <input id="zfEditRoomTitle" class="zf-input" type="text" maxlength="40">
+<div id="zfSetModal" class="zf-modal">
+  <div class="zf-sheet" style="display:flex; flex-direction:column; gap:9px;">
+    <strong>Room Settings</strong>
+    <input id="zfSetTitle" class="zf-input" type="text" placeholder="Title">
+    <textarea id="zfSetNotice" class="zf-textarea" rows="2" placeholder="Announcement"></textarea>
+    <div id="zfSetModes" class="zf-tabs">
+      <button type="button" class="zf-tab" data-emode="Normal">Normal</button>
+      <button type="button" class="zf-tab" data-emode="Music">Music</button>
+      <button type="button" class="zf-tab" data-emode="Chat">Chat</button>
+      <button type="button" class="zf-tab" data-emode="Friends">Friends</button>
+      <button type="button" class="zf-tab" data-emode="Game">Game</button>
     </div>
-    <div style="margin-bottom:10px;">
-      <label class="zf-label">Announcement</label>
-      <textarea id="zfEditRoomNotice" class="zf-textarea" rows="2"></textarea>
+    <label class="zf-flex zf-card" style="padding:8px 10px; font-size:12px;"><span>Ban Text Chatting</span><input id="zfSetBan" type="checkbox"></label>
+    <label class="zf-flex zf-card" style="padding:8px 10px; font-size:12px;"><span>Password Lock</span><input id="zfSetPassOn" type="checkbox"></label>
+    <input id="zfSetPassVal" class="zf-input" type="text" placeholder="Password" style="display:none;">
+    <label class="zf-flex zf-card" style="padding:8px 10px; font-size:12px;"><span>Partner Seat Disable</span><input id="zfSetPartnerOff" type="checkbox"></label>
+    <div id="zfSetBgs" class="zf-bg-grid">
+      <div class="zf-bg-tile active" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg')"><span>1. Chill</span></div>
+      <div class="zf-bg-tile" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg')"><span>2. Sad</span></div>
+      <div class="zf-bg-tile" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg')"><span>3. Friends Party</span></div>
+      <div class="zf-bg-tile" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg')"><span>4. Gangster</span></div>
     </div>
-    <div style="margin-bottom:10px;">
-      <label class="zf-label">Room Mode</label>
-      <div id="zfEditModeChips" class="zf-tabs">
-        <button type="button" class="zf-tab" data-emode="Normal">Normal</button>
-        <button type="button" class="zf-tab" data-emode="Music">Music</button>
-        <button type="button" class="zf-tab" data-emode="Chat">Chat</button>
-        <button type="button" class="zf-tab" data-emode="Friends">Friends</button>
-        <button type="button" class="zf-tab" data-emode="Game">Game</button>
-      </div>
+    <div class="zf-flex">
+      <button type="button" id="zfCloseSet" class="zf-btn zf-btn-gray" style="flex:1;">Close</button>
+      <button type="button" id="zfSaveSet" class="zf-btn zf-btn-ok" style="flex:1;">Save</button>
     </div>
-    <div class="zf-glass zf-row-between" style="padding:10px 12px; margin-bottom:8px;">
-      <span style="font-size:13px;">Ban Text Chatting</span>
-      <input id="zfEditBanChat" type="checkbox">
-    </div>
-    <div class="zf-glass zf-row-between" style="padding:10px 12px; margin-bottom:8px;">
-      <span style="font-size:13px;">Password Lock</span>
-      <input id="zfEditPassEnable" type="checkbox">
-    </div>
-    <div id="zfEditPassBox" style="display:none; margin-bottom:10px;">
-      <label class="zf-label">Room Password</label>
-      <input id="zfEditPassVal" class="zf-input" type="text" placeholder="Enter password">
-    </div>
-    <div class="zf-glass zf-row-between" style="padding:10px 12px; margin-bottom:12px;">
-      <span style="font-size:13px;">Partner Seat Disable</span>
-      <input id="zfEditPartnerOff" type="checkbox">
-    </div>
-    <div style="margin-bottom:12px;">
-      <label class="zf-label">Background</label>
-      <div id="zfEditBgGrid" class="zf-bg-grid">
-        <div class="zf-bg-tile active" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg')">
-          <span>1. Chill</span>
-        </div>
-        <div class="zf-bg-tile" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg')">
-          <span>2. Sad</span>
-        </div>
-        <div class="zf-bg-tile" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg')">
-          <span>3. Friends Party</span>
-        </div>
-        <div class="zf-bg-tile" data-rbg="https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg" style="background-image:url('https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg')">
-          <span>4. Gangster</span>
-        </div>
-      </div>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" id="zfCancelRoomSettings" class="zf-btn zf-btn-ghost" style="flex:1;">Close</button>
-      <button type="button" id="zfSaveRoomSettings" class="zf-btn zf-btn-primary" style="flex:1;">Save</button>
-    </div>
-    <button type="button" id="zfFullExitVcBtn" class="zf-btn zf-btn-danger" style="width:100%; margin-top:10px;">Exit Room</button>
+    <button type="button" id="zfExitRoom" class="zf-btn zf-btn-red">Exit Room</button>
   </div>
 </div>
 
-<!-- Floating Mini VC Bubble -->
-<div id="zfBubble" title="Drag to move, tap to return to room">
-  <img id="zfBubbleImg" alt="VC Bubble">
-</div>
-<button type="button" id="zfBubbleExit" title="Exit Room">✕</button>
+<div id="zfBubble"><img id="zfBubblePic" alt="VC"></div>
+<button type="button" id="zfBubbleExit">✕</button>
 
 <script>
 (function () {
-  const BG_CHILL = "https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg";
-  const BG_SAD = "https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg";
-  const BG_PARTY = "https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg";
-  const BG_GANGSTER = "https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg";
-  const DEFAULT_DP = BG_CHILL;
+  const BG1 = "https://cdn.phototourl.com/anon/2026-12-07-d0874af1-bba7-4747-b835-22cb800a493a.jpg";
+  const BG2 = "https://cdn.phototourl.com/anon/2026-12-07-cfb438ad-48db-459d-b7f4-ce40f29bd8e6.jpg";
+  const BG3 = "https://cdn.phototourl.com/anon/2026-12-07-e98f9a4a-9707-4228-b77a-9ef8d0950d58.jpg";
+  const BG4 = "https://cdn.phototourl.com/anon/2026-12-07-7fff39c7-2ac0-497e-8e54-5e88efae162d.jpg";
 
-  const profileState = {
+  const prof = {
     name: "ZIPFLY Official",
     username: "zipflyofficial",
-    usernameLocked: true,
+    locked: true,
     bio: "Official ZIPFLY profile",
-    dp: DEFAULT_DP,
-    visitors: []
+    dp: BG1
   };
 
-  const userRooms = [];
-  const randomRooms = [
-    { id: "rnd_1", title: "Midnight Beats", category: "Music", dp: BG_PARTY, bg: BG_CHILL, announcement: "Good vibes & music all night", banChat: false, passwordEnabled: false, password: "", partnerDisabled: false },
-    { id: "rnd_2", title: "Late Night Adda", category: "Chat", dp: BG_CHILL, bg: BG_CHILL, announcement: "Chill talk & fun", banChat: false, passwordEnabled: false, password: "", partnerDisabled: false },
-    { id: "rnd_3", title: "Squad Hangout", category: "Friends", dp: BG_PARTY, bg: BG_PARTY, announcement: "Friends party lounge", banChat: false, passwordEnabled: false, password: "", partnerDisabled: false },
-    { id: "rnd_4", title: "Arena Voice", category: "Game", dp: BG_GANGSTER, bg: BG_GANGSTER, announcement: "Ludo & UNO call", banChat: false, passwordEnabled: false, password: "", partnerDisabled: false }
+  const customRooms = [];
+  const sampleRooms = [
+    { id: "r1", title: "Music Vibe", category: "Music", dp: BG3, bg: BG1, notice: "Chill music room", banChat: false, passOn: false, pass: "", partnerOff: false },
+    { id: "r2", title: "Chat Lounge", category: "Chat", dp: BG1, bg: BG1, notice: "Open chat room", banChat: false, passOn: false, pass: "", partnerOff: false },
+    { id: "r3", title: "Friends Adda", category: "Friends", dp: BG3, bg: BG3, notice: "Friends hangout", banChat: false, passOn: false, pass: "", partnerOff: false },
+    { id: "r4", title: "Game Call", category: "Game", dp: BG4, bg: BG4, notice: "Ludo & UNO voice", banChat: false, passOn: false, pass: "", partnerOff: false }
   ];
 
-  let activeVcTab = "Random";
-  let currentRoom = null;
-  let seatOccupants = {}; // seatKey -> label (1 user per seat max)
-  let draftCreateCat = "Normal";
-  let draftCreateDp = DEFAULT_DP;
-  let editModeVal = "Normal";
-  let editBgVal = BG_CHILL;
-
+  let curTab = "Random", activeRoom = null, seats = {}, draftCat = "Normal", draftDp = BG1, editMode = "Normal", editBg = BG1;
   const $ = (id) => document.getElementById(id);
+  const myTag = () => prof.name || prof.username || "Me";
 
-  function getMySeatBadge() {
-    return profileState.username === "zipflyofficial"
-      ? (profileState.name || "ZIPFLY Official")
-      : (profileState.name || profileState.username || "Me");
-  }
-
-  function showMainTab(tabName) {
-    document.querySelectorAll("#zfBottomBar .zf-nav-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.zfTab === tabName);
-    });
-    $("zfAnnPanel").classList.toggle("open", tabName === "announcements");
-    $("zfProfilePanel").classList.toggle("open", tabName === "profile");
-
-    // If user switches to Home or Chats, also close standalone Voice Room section
-    if (tabName === "home" || tabName === "chats") {
-      $("zfVcSectionPanel").classList.remove("open");
-    }
-
-    // Trigger underlying app tabs if present
-    if (tabName === "chats") {
-      const chatTrigger = Array.from(document.querySelectorAll("button, a, [role='tab']"))
-        .find((node) => !node.closest("#zfBottomBar") && /chats/i.test((node.textContent || "").trim()));
-      if (chatTrigger) chatTrigger.click();
-    } else if (tabName === "home") {
-      const homeTrigger = Array.from(document.querySelectorAll("button, a, [role='tab']"))
-        .find((node) => !node.closest("#zfBottomBar") && /^home$/i.test((node.textContent || "").trim()));
-      if (homeTrigger) homeTrigger.click();
+  function openTab(name) {
+    document.querySelectorAll("#zfBottomBar .zf-nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.zfTab === name));
+    $("zfAnnPanel").classList.toggle("open", name === "announcements");
+    $("zfProfilePanel").classList.toggle("open", name === "profile");
+    if (name === "home" || name === "chats") $("zfVcSectionPanel").classList.remove("open");
+    if (name === "chats" || name === "home") {
+      const t = Array.from(document.querySelectorAll("button,a,[role='tab']")).find((el) => !el.closest("#zfBottomBar") && new RegExp("^" + name + "$", "i").test((el.textContent || "").trim()));
+      if (t) t.click();
     }
   }
 
-  function renderProfileUI() {
-    $("zfProfDpImg").src = profileState.dp || DEFAULT_DP;
-    $("zfProfDisplayName").textContent = profileState.name;
-    $("zfProfUsernameText").textContent = profileState.username;
-    $("zfProfBioText").textContent = profileState.bio;
-    $("zfProfNameInput").value = profileState.name;
-    $("zfProfUserInput").value = profileState.username;
-    $("zfProfUserInput").disabled = !!profileState.usernameLocked;
-    $("zfUserLockNote").textContent = profileState.usernameLocked
-      ? "Username is locked after first setup."
-      : "Set your username once (cannot be changed later).";
-    $("zfProfBioInput").value = profileState.bio;
-    $("zfVisitorList").textContent = profileState.visitors.length
-      ? profileState.visitors.join(", ")
-      : "No one yet";
+  function syncFullProfModal() {
+    $("zfFullDp").src = prof.dp || BG1;
+    $("zfFullName").textContent = prof.name;
+    $("zfFullUser").textContent = "@" + prof.username;
+    $("zfFullBio").textContent = prof.bio;
   }
 
-  function renderVcSectionList() {
-    const listEl = $("zfVcRoomsList");
-    const allRooms = [...userRooms, ...randomRooms];
-    const filtered = activeVcTab === "Random"
-      ? allRooms
-      : allRooms.filter((r) => r.category === activeVcTab);
+  function renderProf() {
+    $("zfProfDp").src = prof.dp || BG1;
+    $("zfProfNameView").textContent = prof.name;
+    $("zfProfUserView").textContent = prof.username;
+    $("zfProfBioView").textContent = prof.bio;
+    $("zfProfNameIn").value = prof.name;
+    $("zfProfUserIn").value = prof.username;
+    $("zfProfUserIn").disabled = prof.locked;
+    $("zfUserLockMsg").textContent = prof.locked ? "Username locked (one-time only)" : "Set username once";
+    $("zfProfBioIn").value = prof.bio;
+    syncFullProfModal();
+  }
 
-    if (!filtered.length) {
-      listEl.innerHTML = '<div class="zf-glass zf-muted">No voice rooms in ' + activeVcTab + ' yet. Tap + Create Voice Room!</div>';
-      return;
-    }
-
-    listEl.innerHTML = filtered.map((r) => (
-      '<div class="zf-room-card">' +
-        '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-          '<img class="zf-room-dp" src="' + (r.dp || DEFAULT_DP) + '" alt="DP">' +
-          '<div style="min-width:0;">' +
-            '<div style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + r.title + '</div>' +
-            '<div class="zf-muted">Category: ' + r.category + (r.passwordEnabled ? ' • 🔒' : '') + '</div>' +
-          '</div>' +
+  function renderRooms() {
+    const all = [...customRooms, ...sampleRooms];
+    const list = curTab === "Random" ? all : all.filter((r) => r.category === curTab);
+    $("zfVcList").innerHTML = list.length ? list.map((r) => (
+      '<div class="zf-card zf-flex">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+          '<img src="' + (r.dp || BG1) + '" style="width:44px;height:44px;border-radius:10px;object-fit:cover;" alt="DP">' +
+          '<div style="min-width:0;"><div style="font-weight:700;font-size:13px;">' + r.title + '</div><div class="zf-muted">' + r.category + '</div></div>' +
         '</div>' +
-        '<button type="button" class="zf-btn zf-btn-primary" data-join-room="' + r.id + '">Join</button>' +
+        '<button type="button" class="zf-btn zf-btn-ok" data-join="' + r.id + '">Join</button>' +
       '</div>'
-    )).join("");
+    )).join("") : '<div class="zf-card zf-muted">No rooms in ' + curTab + '</div>';
   }
 
-  function makeSeatEl(key, label, isPartner, isHost) {
-    const locked = isPartner && currentRoom.partnerDisabled;
-    const occupant = seatOccupants[key] || null;
-    const myBadge = getMySeatBadge();
-    const isMine = occupant === myBadge;
-
-    const div = document.createElement("div");
-    div.className = "zf-seat" + (locked ? " locked" : "") + (occupant ? " taken" : "") + (isMine ? " mine" : "");
-    div.dataset.seatKey = key;
-
-    const iconText = locked ? "🔒" : (occupant ? (isMine ? "✨" : "🎙️") : (isHost ? "👑" : "+"));
-    const displayText = locked
-      ? (label + " Off")
-      : (occupant || (isHost ? "Host Seat" : label));
-
-    div.innerHTML =
-      '<div class="zf-seat-icon">' + iconText + '</div>' +
-      '<div class="zf-seat-name">' + displayText + '</div>';
-    return div;
+  function seatNode(key, lbl, isPartner, isHost) {
+    const locked = isPartner && activeRoom.partnerOff;
+    const occ = seats[key] || null;
+    const mine = occ === myTag();
+    const d = document.createElement("div");
+    d.className = "zf-seat" + (locked ? " locked" : "") + (occ ? " taken" : "") + (mine ? " mine" : "");
+    d.dataset.seat = key;
+    d.innerHTML = '<div class="zf-seat-dot">' + (locked ? "🔒" : (occ ? "🎙️" : (isHost ? "👑" : "+"))) + '</div><div class="zf-seat-lbl">' + (locked ? lbl + " Off" : (occ || lbl)) + '</div>';
+    return d;
   }
 
-  function renderRoomSeats() {
-    if (!currentRoom) return;
-    const topRow = $("zfTopSeatsRow");
-    const lowerRow = $("zfLowerSeatsRow");
-    topRow.innerHTML = "";
-    lowerRow.innerHTML = "";
-
-    // 2 Top Seats (Seat 1 Host, Seat 2 Partner)
-    topRow.appendChild(makeSeatEl("top_1", "Seat 1", false, true));
-    topRow.appendChild(makeSeatEl("top_2", "Partner", true, false));
-
-    // 4 Left Seats + Gap + 4 Right Seats
-    for (let i = 1; i <= 4; i++) {
-      lowerRow.appendChild(makeSeatEl("left_" + i, "L" + i, false, false));
-    }
+  function renderSeats() {
+    if (!activeRoom) return;
+    $("zfTopRow").innerHTML = "";
+    $("zfLowRow").innerHTML = "";
+    $("zfTopRow").appendChild(seatNode("t1", "Seat 1", false, true));
+    $("zfTopRow").appendChild(seatNode("t2", "Partner", true, false));
+    for (let i = 1; i <= 4; i++) $("zfLowRow").appendChild(seatNode("l" + i, "L" + i, false, false));
     const gap = document.createElement("div");
-    gap.className = "zf-gap-col";
-    lowerRow.appendChild(gap);
-    for (let j = 1; j <= 4; j++) {
-      lowerRow.appendChild(makeSeatEl("right_" + j, "R" + j, false, false));
-    }
+    $("zfLowRow").appendChild(gap);
+    for (let j = 1; j <= 4; j++) $("zfLowRow").appendChild(seatNode("r" + j, "R" + j, false, false));
   }
 
-  function renderCurrentRoomStage() {
-    if (!currentRoom) return;
-    $("zfRoomStage").style.backgroundImage = "url('" + (currentRoom.bg || BG_CHILL) + "')";
-    $("zfStageRoomDp").src = currentRoom.dp || DEFAULT_DP;
-    $("zfStageRoomTitle").textContent = currentRoom.title;
-    $("zfStageRoomMeta").textContent = "Mode: " + currentRoom.category + (currentRoom.passwordEnabled ? " • 🔒 Locked" : "");
-    $("zfStageAnnouncement").textContent = currentRoom.announcement || "No announcement set.";
-
-    const chatIn = $("zfStageChatInput");
-    const chatBtn = $("zfStageChatSend");
-    chatIn.disabled = !!currentRoom.banChat;
-    chatBtn.disabled = !!currentRoom.banChat;
-    chatIn.placeholder = currentRoom.banChat ? "Text chat is banned by host" : "Say something...";
-    renderRoomSeats();
+  function renderStage() {
+    if (!activeRoom) return;
+    $("zfRoomStage").style.backgroundImage = "url('" + (activeRoom.bg || BG1) + "')";
+    $("zfStgDp").src = activeRoom.dp || BG1;
+    $("zfStgTitle").textContent = activeRoom.title;
+    $("zfStgMeta").textContent = "Mode: " + activeRoom.category + (activeRoom.passOn ? " • 🔒" : "");
+    $("zfStgNotice").textContent = activeRoom.notice || "No announcement";
+    $("zfChatIn").disabled = !!activeRoom.banChat;
+    $("zfChatSend").disabled = !!activeRoom.banChat;
+    renderSeats();
   }
 
-  function enterRoom(room) {
+  function enterVc(room) {
     if (!room) return;
-    if (room.passwordEnabled && room.password) {
-      const entered = prompt("Enter room password:");
-      if (entered !== room.password) {
-        alert("Wrong password!");
-        return;
-      }
-    }
-    currentRoom = room;
-    seatOccupants = {};
+    if (room.passOn && room.pass && prompt("Room password:") !== room.pass) return alert("Wrong password");
+    activeRoom = room;
+    seats = {};
     $("zfBubble").classList.remove("open");
     $("zfBubbleExit").classList.remove("open");
-    $("zfSwitchStatus").textContent = "Tap any seat to sit or switch seat";
-    renderCurrentRoomStage();
+    $("zfSeatMsg").textContent = "Tap any seat to sit or switch";
+    renderStage();
     $("zfRoomStage").classList.add("open");
   }
 
-  function syncBubbleCloseButton() {
-    const b = $("zfBubble");
-    const c = $("zfBubbleExit");
-    const rect = b.getBoundingClientRect();
-    c.style.left = (rect.right - 14) + "px";
-    c.style.top = (rect.top - 6) + "px";
+  function syncBubbleX() {
+    const r = $("zfBubble").getBoundingClientRect();
+    $("zfBubbleExit").style.left = (r.right - 14) + "px";
+    $("zfBubbleExit").style.top = (r.top - 6) + "px";
   }
 
-  function minimizeRoomToBubble() {
-    if (!currentRoom) return;
-    $("zfRoomStage").classList.remove("open");
-    $("zfBubbleImg").src = currentRoom.dp || DEFAULT_DP;
-    $("zfBubble").classList.add("open");
-    $("zfBubbleExit").classList.add("open");
-    syncBubbleCloseButton();
-  }
-
-  function exitRoomCompletely() {
-    currentRoom = null;
-    seatOccupants = {};
-    $("zfRoomSettingsModal").classList.remove("open");
+  function exitVc() {
+    activeRoom = null;
+    seats = {};
+    $("zfSetModal").classList.remove("open");
     $("zfRoomStage").classList.remove("open");
     $("zfBubble").classList.remove("open");
     $("zfBubbleExit").classList.remove("open");
-    $("zfStageChatLog").innerHTML = "";
-  }
-
-  function handleSeatTap(seatKey) {
-    if (!currentRoom) return;
-    if (seatKey === "top_2" && currentRoom.partnerDisabled) {
-      $("zfSwitchStatus").textContent = "Partner seat is disabled";
-      return;
-    }
-
-    const myBadge = getMySeatBadge();
-    const existingOccupant = seatOccupants[seatKey];
-
-    // Enforce 1 user per seat: if another user is already on this seat, do not overwrite
-    if (existingOccupant && existingOccupant !== myBadge) {
-      $("zfSwitchStatus").textContent = "Seat already taken by " + existingOccupant + " (1 user per seat)";
-      return;
-    }
-
-    // If user is already on this exact seat, stand up
-    if (existingOccupant === myBadge) {
-      delete seatOccupants[seatKey];
-      $("zfSwitchStatus").textContent = "Left seat";
-      renderRoomSeats();
-      return;
-    }
-
-    // Remove user from any previous seat so they only occupy one seat at a time
-    const prevKey = Object.keys(seatOccupants).find((k) => seatOccupants[k] === myBadge);
-    Object.keys(seatOccupants).forEach((k) => {
-      if (seatOccupants[k] === myBadge) delete seatOccupants[k];
-    });
-
-    seatOccupants[seatKey] = myBadge;
-    $("zfSwitchStatus").textContent = prevKey
-      ? ("Switched seat (" + myBadge + ")")
-      : ("Seated (" + myBadge + ") — tap another seat to switch");
-    renderRoomSeats();
-  }
-
-  function sendStageChat() {
-    if (!currentRoom || currentRoom.banChat) return;
-    const inp = $("zfStageChatInput");
-    const txt = (inp.value || "").trim();
-    if (!txt) return;
-    const msg = document.createElement("div");
-    msg.style.cssText = "align-self:flex-start; background:rgba(15,20,34,0.82); padding:6px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.14);";
-    msg.textContent = getMySeatBadge() + ": " + txt;
-    const log = $("zfStageChatLog");
-    log.appendChild(msg);
-    log.scrollTop = log.scrollHeight;
-    inp.value = "";
+    $("zfChatBox").innerHTML = "";
   }
 
   document.addEventListener("click", (e) => {
-    const navBtn = e.target.closest("#zfBottomBar .zf-nav-btn");
-    if (navBtn) {
-      showMainTab(navBtn.dataset.zfTab);
-      return;
-    }
+    const nb = e.target.closest("#zfBottomBar .zf-nav-btn");
+    if (nb) return openTab(nb.dataset.zfTab);
 
-    const closePanelBtn = e.target.closest("[data-zf-close-panel]");
-    if (closePanelBtn) {
-      showMainTab(closePanelBtn.dataset.zfClosePanel || "home");
-      return;
-    }
+    const cl = e.target.closest("[data-zf-close]");
+    if (cl) return openTab(cl.dataset.zfClose || "home");
 
     if (e.target.closest("#zfVcHubFab")) {
-      activeVcTab = "Random";
-      document.querySelectorAll("#zfVcCategoryTabs .zf-tab").forEach((t) => t.classList.toggle("active", t.dataset.vctab === "Random"));
-      renderVcSectionList();
+      curTab = "Random";
+      document.querySelectorAll("#zfVcTabs .zf-tab").forEach((t) => t.classList.toggle("active", t.dataset.vctab === "Random"));
+      renderRooms();
       $("zfVcSectionPanel").classList.add("open");
       return;
     }
+    if (e.target.closest("#zfCloseVcSection")) return $("zfVcSectionPanel").classList.remove("open");
 
-    if (e.target.closest("#zfCloseVcSectionBtn")) {
-      $("zfVcSectionPanel").classList.remove("open");
+    const vt = e.target.closest("#zfVcTabs .zf-tab");
+    if (vt) {
+      curTab = vt.dataset.vctab;
+      document.querySelectorAll("#zfVcTabs .zf-tab").forEach((t) => t.classList.toggle("active", t === vt));
+      return renderRooms();
+    }
+
+    if (e.target.closest("#zfOpenCreateVc")) {
+      draftCat = "Normal"; draftDp = BG1;
+      $("zfNewTitle").value = ""; $("zfNewDpPrev").src = draftDp;
+      document.querySelectorAll("#zfCreateCats .zf-tab").forEach((c) => c.classList.toggle("active", c.dataset.ccat === "Normal"));
+      return $("zfCreateModal").classList.add("open");
+    }
+    if (e.target.closest("#zfCancelCreate")) return $("zfCreateModal").classList.remove("open");
+
+    const cc = e.target.closest("#zfCreateCats .zf-tab");
+    if (cc) {
+      draftCat = cc.dataset.ccat;
+      document.querySelectorAll("#zfCreateCats .zf-tab").forEach((c) => c.classList.toggle("active", c === cc));
       return;
     }
 
-    const vcTab = e.target.closest("#zfVcCategoryTabs .zf-tab");
-    if (vcTab) {
-      activeVcTab = vcTab.dataset.vctab;
-      document.querySelectorAll("#zfVcCategoryTabs .zf-tab").forEach((t) => t.classList.toggle("active", t === vcTab));
-      renderVcSectionList();
-      return;
-    }
-
-    if (e.target.closest("#zfOpenCreateRoomBtn")) {
-      draftCreateCat = "Normal";
-      draftCreateDp = DEFAULT_DP;
-      $("zfNewVcTitle").value = "";
-      $("zfNewVcDpPreview").src = draftCreateDp;
-      document.querySelectorAll("#zfCreateCatChips .zf-tab").forEach((c) => c.classList.toggle("active", c.dataset.ccat === "Normal"));
-      $("zfCreateVcModal").classList.add("open");
-      return;
-    }
-
-    if (e.target.closest("#zfCancelNewVc")) {
-      $("zfCreateVcModal").classList.remove("open");
-      return;
-    }
-
-    const cChip = e.target.closest("#zfCreateCatChips .zf-tab");
-    if (cChip) {
-      draftCreateCat = cChip.dataset.ccat;
-      document.querySelectorAll("#zfCreateCatChips .zf-tab").forEach((c) => c.classList.toggle("active", c === cChip));
-      return;
-    }
-
-    if (e.target.closest("#zfConfirmNewVc")) {
-      const title = ($("zfNewVcTitle").value || "").trim() || "My Voice Room";
-      const created = {
-        id: "user_room_" + Date.now(),
-        title,
-        category: draftCreateCat || "Normal",
-        dp: draftCreateDp || DEFAULT_DP,
-        bg: BG_CHILL,
-        announcement: "Welcome to " + title + "!",
-        banChat: false,
-        passwordEnabled: false,
-        password: "",
-        partnerDisabled: false
+    if (e.target.closest("#zfStartCreate")) {
+      const r = {
+        id: "u_" + Date.now(),
+        title: ($("zfNewTitle").value || "").trim() || "Voice Room",
+        category: draftCat || "Normal",
+        dp: draftDp || BG1,
+        bg: BG1,
+        notice: "Welcome to room",
+        banChat: false, passOn: false, pass: "", partnerOff: false
       };
-      userRooms.unshift(created);
-      $("zfCreateVcModal").classList.remove("open");
-      renderVcSectionList();
-      enterRoom(created);
+      customRooms.unshift(r);
+      $("zfCreateModal").classList.remove("open");
+      renderRooms();
+      return enterVc(r);
+    }
+
+    const jb = e.target.closest("[data-join]");
+    if (jb) return enterVc([...customRooms, ...sampleRooms].find((x) => x.id === jb.dataset.join));
+
+    const st = e.target.closest(".zf-seat");
+    if (st && activeRoom) {
+      const k = st.dataset.seat;
+      if (k === "t2" && activeRoom.partnerOff) { $("zfSeatMsg").textContent = "Partner seat disabled"; return; }
+      const me = myTag();
+      if (seats[k] && seats[k] !== me) { $("zfSeatMsg").textContent = "Seat taken by " + seats[k]; return; }
+      if (seats[k] === me) { delete seats[k]; $("zfSeatMsg").textContent = "Left seat"; return renderSeats(); }
+      const moved = Object.keys(seats).some((x) => seats[x] === me);
+      Object.keys(seats).forEach((x) => { if (seats[x] === me) delete seats[x]; });
+      seats[k] = me;
+      $("zfSeatMsg").textContent = moved ? "Switched seat (" + me + ")" : "Seated (" + me + ")";
+      return renderSeats();
+    }
+
+    if (e.target.closest("#zfMinBtn") && activeRoom) {
+      $("zfRoomStage").classList.remove("open");
+      $("zfBubblePic").src = activeRoom.dp || BG1;
+      $("zfBubble").classList.add("open");
+      $("zfBubbleExit").classList.add("open");
+      return syncBubbleX();
+    }
+    if (e.target.closest("#zfBubbleExit")) return exitVc();
+
+    if (e.target.closest("#zfMenuBtn") && activeRoom) {
+      editMode = activeRoom.category; editBg = activeRoom.bg || BG1;
+      $("zfSetTitle").value = activeRoom.title;
+      $("zfSetNotice").value = activeRoom.notice || "";
+      $("zfSetBan").checked = !!activeRoom.banChat;
+      $("zfSetPassOn").checked = !!activeRoom.passOn;
+      $("zfSetPassVal").style.display = activeRoom.passOn ? "block" : "none";
+      $("zfSetPassVal").value = activeRoom.pass || "";
+      $("zfSetPartnerOff").checked = !!activeRoom.partnerOff;
+      document.querySelectorAll("#zfSetModes .zf-tab").forEach((b) => b.classList.toggle("active", b.dataset.emode === editMode));
+      document.querySelectorAll("#zfSetBgs .zf-bg-tile").forEach((t) => t.classList.toggle("active", t.dataset.rbg === editBg));
+      return $("zfSetModal").classList.add("open");
+    }
+
+    const em = e.target.closest("#zfSetModes .zf-tab");
+    if (em) { editMode = em.dataset.emode; document.querySelectorAll("#zfSetModes .zf-tab").forEach((b) => b.classList.toggle("active", b === em)); return; }
+
+    const eb = e.target.closest("#zfSetBgs .zf-bg-tile");
+    if (eb) { editBg = eb.dataset.rbg; document.querySelectorAll("#zfSetBgs .zf-bg-tile").forEach((t) => t.classList.toggle("active", t === eb)); return; }
+
+    if (e.target.closest("#zfCloseSet")) return $("zfSetModal").classList.remove("open");
+
+    if (e.target.closest("#zfSaveSet") && activeRoom) {
+      activeRoom.title = ($("zfSetTitle").value || "").trim() || activeRoom.title;
+      activeRoom.notice = ($("zfSetNotice").value || "").trim();
+      activeRoom.category = editMode;
+      activeRoom.banChat = $("zfSetBan").checked;
+      activeRoom.passOn = $("zfSetPassOn").checked;
+      activeRoom.pass = $("zfSetPassVal").value || "";
+      activeRoom.partnerOff = $("zfSetPartnerOff").checked;
+      activeRoom.bg = editBg;
+      $("zfSetModal").classList.remove("open");
+      renderStage(); renderRooms();
       return;
     }
 
-    const joinBtn = e.target.closest("[data-join-room]");
-    if (joinBtn) {
-      const id = joinBtn.dataset.joinRoom;
-      const room = [...userRooms, ...randomRooms].find((r) => r.id === id);
-      enterRoom(room);
+    if (e.target.closest("#zfExitRoom")) return exitVc();
+
+    if (e.target.closest("#zfChatSend") && activeRoom && !activeRoom.banChat) {
+      const txt = ($("zfChatIn").value || "").trim();
+      if (!txt) return;
+      const m = document.createElement("div");
+      m.style.cssText = "background:rgba(15,20,34,0.8);padding:5px 9px;border-radius:8px;";
+      m.textContent = myTag() + ": " + txt;
+      $("zfChatBox").appendChild(m);
+      $("zfChatBox").scrollTop = $("zfChatBox").scrollHeight;
+      $("zfChatIn").value = "";
       return;
     }
 
-    const seatEl = e.target.closest(".zf-seat");
-    if (seatEl && seatEl.dataset.seatKey) {
-      handleSeatTap(seatEl.dataset.seatKey);
+    if (e.target.closest("#zfPickProfDp") || e.target.closest("#zfFullChangeDpBtn")) return $("zfProfDpFile").click();
+    if (e.target.closest("#zfProfDp")) {
+      syncFullProfModal();
+      return $("zfFullProfModal").classList.add("open");
+    }
+    if (e.target.closest("#zfCloseFullProf")) return $("zfFullProfModal").classList.remove("open");
+    if (e.target.closest("#zfCopyUser")) {
+      if (navigator.clipboard) navigator.clipboard.writeText(prof.username).catch(() => {});
+      $("zfCopyUser").textContent = "Copied";
+      setTimeout(() => { if ($("zfCopyUser")) $("zfCopyUser").textContent = "Copy"; }, 1000);
       return;
     }
-
-    if (e.target.closest("#zfStageMinBtn")) {
-      minimizeRoomToBubble();
-      return;
-    }
-
-    if (e.target.closest("#zfBubbleExit")) {
-      exitRoomCompletely();
-      return;
-    }
-
-    if (e.target.closest("#zfStageMenuBtn") && currentRoom) {
-      editModeVal = currentRoom.category;
-      editBgVal = currentRoom.bg || BG_CHILL;
-      $("zfEditRoomTitle").value = currentRoom.title;
-      $("zfEditRoomNotice").value = currentRoom.announcement || "";
-      $("zfEditBanChat").checked = !!currentRoom.banChat;
-      $("zfEditPassEnable").checked = !!currentRoom.passwordEnabled;
-      $("zfEditPassBox").style.display = currentRoom.passwordEnabled ? "block" : "none";
-      $("zfEditPassVal").value = currentRoom.password || "";
-      $("zfEditPartnerOff").checked = !!currentRoom.partnerDisabled;
-      document.querySelectorAll("#zfEditModeChips .zf-tab").forEach((b) => b.classList.toggle("active", b.dataset.emode === editModeVal));
-      document.querySelectorAll("#zfEditBgGrid .zf-bg-tile").forEach((t) => t.classList.toggle("active", t.dataset.rbg === editBgVal));
-      $("zfRoomSettingsModal").classList.add("open");
-      return;
-    }
-
-    const eModeChip = e.target.closest("#zfEditModeChips .zf-tab");
-    if (eModeChip) {
-      editModeVal = eModeChip.dataset.emode;
-      document.querySelectorAll("#zfEditModeChips .zf-tab").forEach((b) => b.classList.toggle("active", b === eModeChip));
-      return;
-    }
-
-    const eBgTile = e.target.closest("#zfEditBgGrid .zf-bg-tile");
-    if (eBgTile) {
-      editBgVal = eBgTile.dataset.rbg;
-      document.querySelectorAll("#zfEditBgGrid .zf-bg-tile").forEach((t) => t.classList.toggle("active", t === eBgTile));
-      return;
-    }
-
-    if (e.target.closest("#zfCancelRoomSettings")) {
-      $("zfRoomSettingsModal").classList.remove("open");
-      return;
-    }
-
-    if (e.target.closest("#zfSaveRoomSettings") && currentRoom) {
-      currentRoom.title = ($("zfEditRoomTitle").value || "").trim() || currentRoom.title;
-      currentRoom.announcement = ($("zfEditRoomNotice").value || "").trim();
-      currentRoom.category = editModeVal;
-      currentRoom.banChat = $("zfEditBanChat").checked;
-      currentRoom.passwordEnabled = $("zfEditPassEnable").checked;
-      currentRoom.password = $("zfEditPassVal").value || "";
-      currentRoom.partnerDisabled = $("zfEditPartnerOff").checked;
-      currentRoom.bg = editBgVal;
-      $("zfRoomSettingsModal").classList.remove("open");
-      renderCurrentRoomStage();
-      renderVcSectionList();
-      return;
-    }
-
-    if (e.target.closest("#zfFullExitVcBtn")) {
-      exitRoomCompletely();
-      return;
-    }
-
-    if (e.target.closest("#zfStageChatSend")) {
-      sendStageChat();
-      return;
-    }
-
-    // Profile actions
-    if (e.target.closest("#zfPickDpBtn")) {
-      $("zfProfDpInput").click();
-      return;
-    }
-
-    if (e.target.closest("#zfProfDpImg")) {
-      $("zfFullProfDp").src = profileState.dp || DEFAULT_DP;
-      $("zfFullProfName").textContent = profileState.name;
-      $("zfFullProfUser").textContent = profileState.username;
-      $("zfFullProfBio").textContent = profileState.bio;
-      $("zfFullProfModal").classList.add("open");
-      return;
-    }
-
-    if (e.target.closest("#zfCloseFullProfBtn")) {
-      $("zfFullProfModal").classList.remove("open");
-      return;
-    }
-
-    if (e.target.closest("#zfCopyUserBtn")) {
-      const txt = profileState.username;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => {});
+    if (e.target.closest("#zfSaveProf")) {
+      const nn = ($("zfProfNameIn").value || "").trim();
+      if (nn) prof.name = nn;
+      prof.bio = ($("zfProfBioIn").value || "").trim();
+      if (!prof.locked) {
+        const nu = ($("zfProfUserIn").value || "").trim().replace(/^@+/, "");
+        if (nu) { prof.username = nu; prof.locked = true; }
       }
-      $("zfCopyUserBtn").textContent = "Copied";
-      setTimeout(() => { if ($("zfCopyUserBtn")) $("zfCopyUserBtn").textContent = "Copy"; }, 1200);
-      return;
-    }
-
-    if (e.target.closest("#zfSaveProfBtn")) {
-      const nextName = ($("zfProfNameInput").value || "").trim();
-      const nextBio = ($("zfProfBioInput").value || "").trim();
-      if (nextName) profileState.name = nextName;
-      profileState.bio = nextBio;
-
-      if (!profileState.usernameLocked) {
-        const nextUser = ($("zfProfUserInput").value || "").trim().replace(/^@+/, "");
-        if (nextUser) {
-          profileState.username = nextUser;
-          profileState.usernameLocked = true;
-        }
-      }
-      renderProfileUI();
-      renderRoomSeats();
+      renderProf(); renderSeats();
     }
   }, true);
 
   document.addEventListener("change", (e) => {
-    if (e.target && e.target.id === "zfProfDpInput") {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+    if (!e.target) return;
+    if (e.target.id === "zfProfDpFile" && e.target.files[0]) {
       const r = new FileReader();
-      r.onload = () => {
-        profileState.dp = String(r.result || DEFAULT_DP);
-        renderProfileUI();
-      };
-      r.readAsDataURL(f);
-    } else if (e.target && e.target.id === "zfNewVcDpFile") {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      r.onload = () => { prof.dp = String(r.result || BG1); renderProf(); };
+      r.readAsDataURL(e.target.files[0]);
+    } else if (e.target.id === "zfNewDpFile" && e.target.files[0]) {
       const r = new FileReader();
-      r.onload = () => {
-        draftCreateDp = String(r.result || DEFAULT_DP);
-        $("zfNewVcDpPreview").src = draftCreateDp;
-      };
-      r.readAsDataURL(f);
-    } else if (e.target && e.target.id === "zfEditPassEnable") {
-      $("zfEditPassBox").style.display = e.target.checked ? "block" : "none";
+      r.onload = () => { draftDp = String(r.result || BG1); $("zfNewDpPrev").src = draftDp; };
+      r.readAsDataURL(e.target.files[0]);
+    } else if (e.target.id === "zfSetPassOn") {
+      $("zfSetPassVal").style.display = e.target.checked ? "block" : "none";
     }
   }, true);
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target && e.target.id === "zfStageChatInput") {
-      sendStageChat();
-    }
-  }, true);
-
-  // Draggable + tappable floating VC bubble
-  let bDrag = false, bMoved = false, sx = 0, sy = 0, ol = 0, ot = 0;
+  let drag = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
   document.addEventListener("pointerdown", (e) => {
-    const b = $("zfBubble");
-    if (!b || !e.target.closest("#zfBubble")) return;
-    bDrag = true;
-    bMoved = false;
-    const rect = b.getBoundingClientRect();
-    sx = e.clientX;
-    sy = e.clientY;
-    ol = rect.left;
-    ot = rect.top;
-    try { b.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!e.target.closest("#zfBubble")) return;
+    drag = true; moved = false;
+    const rect = $("zfBubble").getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY; ol = rect.left; ot = rect.top;
+    try { $("zfBubble").setPointerCapture(e.pointerId); } catch (_) {}
   }, true);
 
   document.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
     const b = $("zfBubble");
-    if (!bDrag || !b) return;
-    const dx = e.clientX - sx;
-    const dy = e.clientY - sy;
-    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) bMoved = true;
-    const maxX = window.innerWidth - b.offsetWidth - 8;
-    const maxY = window.innerHeight - b.offsetHeight - 8;
-    b.style.left = Math.max(8, Math.min(maxX, ol + dx)) + "px";
-    b.style.top = Math.max(8, Math.min(maxY, ot + dy)) + "px";
-    b.style.right = "auto";
-    b.style.bottom = "auto";
-    syncBubbleCloseButton();
+    b.style.left = Math.max(8, Math.min(window.innerWidth - b.offsetWidth - 8, ol + dx)) + "px";
+    b.style.top = Math.max(8, Math.min(window.innerHeight - b.offsetHeight - 8, ot + dy)) + "px";
+    b.style.right = "auto"; b.style.bottom = "auto";
+    syncBubbleX();
   }, true);
 
   document.addEventListener("pointerup", (e) => {
-    if (!bDrag) return;
-    bDrag = false;
-    if (!bMoved && e.target.closest("#zfBubble") && currentRoom) {
+    if (!drag) return;
+    drag = false;
+    if (!moved && e.target.closest("#zfBubble") && activeRoom) {
       $("zfBubble").classList.remove("open");
       $("zfBubbleExit").classList.remove("open");
-      renderCurrentRoomStage();
+      renderStage();
       $("zfRoomStage").classList.add("open");
     }
   }, true);
 
-  renderProfileUI();
-  renderVcSectionList();
+  renderProf();
+  renderRooms();
 })();
+</script>
+  
 </script>
           
 </script>
