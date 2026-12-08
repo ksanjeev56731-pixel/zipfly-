@@ -7996,6 +7996,26 @@ document.addEventListener("DOMContentLoaded", function () {
   }, true);
 })();
 </script>
+
+<script>
+(() => {
+  const v = document.getElementById("zfSavedTitlesVault");
+  if (!v) return;
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  if (!desc?.set) return;
+  let ok = false, snap = v.innerHTML;
+  Object.defineProperty(v, "innerHTML", {
+    configurable: true,
+    get: () => desc.get.call(v),
+    set(val) { if (!ok && snap && val !== snap) return; snap = val; return desc.set.call(v, val); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#zfTitleEditorSection")) return;
+    ok = true;
+    setTimeout(() => { snap = desc.get.call(v); ok = false; }, 120);
+  }, true);
+})();
+</script>
   
 
 </body>
