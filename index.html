@@ -6023,6 +6023,311 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
            </script>
   
+<style>
+  .zf-create-title-panel {
+    margin-top: 10px;
+    padding: 11px;
+    border-radius: 12px;
+    background: rgba(10, 7, 20, 0.88);
+    border: 1px dashed rgba(250, 204, 21, 0.45);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zf-create-title-panel.open {
+    display: flex;
+  }
+  .zf-ct-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(196, 181, 253, 0.35);
+    background: rgba(23, 17, 43, 0.95);
+    color: #fff;
+    font-size: 12.5px;
+  }
+  .zf-ct-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+  .zf-ct-color-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .zf-ct-color-wrap input[type="color"] {
+    width: 34px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .zf-custom-title-shine::before {
+    content: "";
+    position: absolute;
+    top: -45%;
+    left: -70%;
+    width: 50%;
+    height: 190%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.72),
+      transparent
+    );
+    transform: rotate(22deg);
+    animation: zfCustomSweep 2.4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes zfCustomSweep {
+    0% { left: -70%; }
+    100% { left: 140%; }
+  }
+</style>
+
+<script>
+(function () {
+  const TITLE_KEY = "zipfly_title_state_v1";
+  const CUSTOM_LIST_KEY = "zipfly_custom_titles_v1";
+
+  function readJson(key, fb) {
+    try {
+      const r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : fb;
+    } catch (_) {
+      return fb;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function getCurrentState() {
+    const st = readJson(TITLE_KEY, null);
+    if (st && typeof st === "object") {
+      return Object.assign({ worn: true, titleName: "Official" }, st);
+    }
+    return { worn: true, titleName: "Official" };
+  }
+
+  function applyCustomStyleToBadge(el, st) {
+    if (!el) return;
+    const isCustom = Boolean(st.custom);
+    el.classList.toggle("zf-custom-title-shine", Boolean(isCustom && st.shine !== false));
+
+    if (!isCustom) {
+      el.style.background = "";
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+      el.style.color = "";
+      el.style.borderColor = "";
+      el.style.boxShadow = "";
+      return;
+    }
+
+    const c1 = st.color1 || "#2563eb";
+    const c2 = st.color2 || "#ec4899";
+    const mode = st.mode || "normal";
+    const imgUrl = (st.imageUrl || "").trim();
+
+    let bg = c1;
+    if (mode === "mix") {
+      bg = "linear-gradient(135deg, " + c1 + ", " + c2 + ")";
+    }
+    if (imgUrl) {
+      const safeUrl = imgUrl.replace(/"/g, "%22");
+      if (mode === "mix") {
+        bg = "linear-gradient(135deg, " + c1 + "b8, " + c2 + "b8), url(\"" + safeUrl + "\")";
+      } else {
+        bg = "linear-gradient(rgba(10, 7, 22, 0.42), rgba(10, 7, 22, 0.42)), url(\"" + safeUrl + "\")";
+      }
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+    } else {
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+    }
+
+    el.style.background = bg;
+    el.style.color = st.textColor || "#ffffff";
+    el.style.borderColor = c2;
+    el.style.boxShadow = st.shine !== false
+      ? "0 0 15px " + c1 + "99"
+      : "0 4px 12px rgba(0, 0, 0, 0.35)";
+  }
+
+  function refreshAllTitleViews() {
+    const st = getCurrentState();
+    const label = (st.titleName && st.titleName.trim()) ? st.titleName.trim() : "Official";
+
+    ["zfProfileTitleBadge", "zfPublicTitleBadge"].forEach((id) => {
+      const badge = document.getElementById(id);
+      if (!badge) return;
+      badge.textContent = label;
+      badge.style.display = st.worn ? "inline-flex" : "none";
+      applyCustomStyleToBadge(badge, st);
+    });
+
+    const statusEl = document.getElementById("zfTitleStatusText");
+    if (statusEl) {
+      statusEl.textContent = st.worn
+        ? 'Status: Wearing "' + label + '" on Profile'
+        : "Status: Title Removed (Hidden on Profile)";
+    }
+
+    const savedSelect = document.getElementById("zfSavedTitleSelect");
+    const savedList = readJson(CUSTOM_LIST_KEY, []);
+    if (savedSelect) {
+      savedSelect.innerHTML =
+        '<option value="__official__">Default: Official</option>' +
+        savedList.map((item, idx) =>
+          '<option value="' + idx + '">' + String(item.titleName || "Special").replace(/</g, "&lt;") + "</option>"
+        ).join("");
+    }
+  }
+
+  function enhanceTitleSection() {
+    const sec = document.getElementById("zfTitleEditorSection");
+    if (!sec) return;
+
+    const actionsRow = sec.querySelector(".zf-title-actions-row");
+    if (actionsRow && !document.getElementById("zfOpenCreateTitleBtn")) {
+      const createBtn = document.createElement("button");
+      createBtn.type = "button";
+      createBtn.id = "zfOpenCreateTitleBtn";
+      createBtn.className = "zfp-btn";
+      createBtn.style.cssText = "margin:0;padding:8px 12px;font-size:12px;background:linear-gradient(135deg,#eab308,#f97316);color:#111;";
+      createBtn.textContent = "✨ Create Title";
+      actionsRow.appendChild(createBtn);
+
+      const panel = document.createElement("div");
+      panel.id = "zfCreateTitlePanel";
+      panel.className = "zf-create-title-panel";
+      panel.innerHTML =
+        '<div style="font-size:12px;font-weight:800;color:#fde047;">Create Special Title</div>' +
+        '<input type="text" id="zfCustomTitleText" class="zf-ct-input" placeholder="Title naam likho (e.g. Specials, VIP)" maxlength="28">' +
+        '<div class="zf-ct-row">' +
+          '<label>Style Mode</label>' +
+          '<select id="zfCustomTitleMode" class="zf-ct-input" style="width:auto;padding:6px 9px;">' +
+            '<option value="normal">Normal Color</option>' +
+            '<option value="mix">Mix Gradient (2 Colors)</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="zf-ct-row">' +
+          '<div class="zf-ct-color-wrap">' +
+            '<span>Color 1</span><input type="color" id="zfCustomColor1" value="#2563eb">' +
+          '</div>' +
+          '<div class="zf-ct-color-wrap" id="zfColor2Wrap">' +
+            '<span>Color 2</span><input type="color" id="zfCustomColor2" value="#facc15">' +
+          '</div>' +
+          '<div class="zf-ct-color-wrap">' +
+            '<span>Text</span><input type="color" id="zfCustomTextColor" value="#ffffff">' +
+          '</div>' +
+        '</div>' +
+        '<input type="text" id="zfCustomImageUrl" class="zf-ct-input" placeholder="Title ke andar image URL (optional)">' +
+        '<div class="zf-ct-row">' +
+          '<label style="font-size:11.5px;color:#cbd5e1;">Ya gallery se image:</label>' +
+          '<input type="file" id="zfCustomImageFile" accept="image/*" style="max-width:175px;font-size:11px;">' +
+        '</div>' +
+        '<label class="zf-ct-row" style="justify-content:flex-start;gap:7px;">' +
+          '<input type="checkbox" id="zfCustomShineCheck" checked>' +
+          '<span>Shining effect on</span>' +
+        '</label>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" id="zfSaveAndWearCustomTitle" class="zfp-btn" style="margin:0;padding:8px 12px;font-size:12px;background:#16a34a;">Create & Wear</button>' +
+        '</div>' +
+        '<div class="zf-ct-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;">' +
+          '<select id="zfSavedTitleSelect" class="zf-ct-input" style="flex:1;padding:6px 8px;"></select>' +
+          '<button type="button" id="zfApplySavedTitleBtn" class="zf-ext-mini-btn pri">Use</button>' +
+        '</div>';
+
+      sec.appendChild(panel);
+
+      createBtn.addEventListener("click", function () {
+        panel.classList.toggle("open");
+      });
+
+      const fileInput = document.getElementById("zfCustomImageFile");
+      fileInput.addEventListener("change", function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const urlInput = document.getElementById("zfCustomImageUrl");
+          if (urlInput && ev.target && ev.target.result) {
+            urlInput.value = String(ev.target.result);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("zfSaveAndWearCustomTitle").addEventListener("click", function () {
+        const rawName = (document.getElementById("zfCustomTitleText").value || "").trim();
+        const titleName = rawName || "Specials";
+        const mode = document.getElementById("zfCustomTitleMode").value || "normal";
+        const color1 = document.getElementById("zfCustomColor1").value || "#2563eb";
+        const color2 = document.getElementById("zfCustomColor2").value || "#facc15";
+        const textColor = document.getElementById("zfCustomTextColor").value || "#ffffff";
+        const imageUrl = (document.getElementById("zfCustomImageUrl").value || "").trim();
+        const shine = Boolean(document.getElementById("zfCustomShineCheck").checked);
+
+        const customObj = {
+          custom: true,
+          worn: true,
+          titleName: titleName,
+          mode: mode,
+          color1: color1,
+          color2: color2,
+          textColor: textColor,
+          imageUrl: imageUrl,
+          shine: shine
+        };
+
+        const list = readJson(CUSTOM_LIST_KEY, []);
+        list.unshift(customObj);
+        writeJson(CUSTOM_LIST_KEY, list.slice(0, 20));
+        writeJson(TITLE_KEY, customObj);
+        refreshAllTitleViews();
+        panel.classList.remove("open");
+      });
+
+      document.getElementById("zfApplySavedTitleBtn").addEventListener("click", function () {
+        const sel = document.getElementById("zfSavedTitleSelect");
+        if (!sel) return;
+        if (sel.value === "__official__") {
+          writeJson(TITLE_KEY, { custom: false, worn: true, titleName: "Official" });
+        } else {
+          const list = readJson(CUSTOM_LIST_KEY, []);
+          const chosen = list[Number(sel.value)];
+          if (chosen) {
+            writeJson(TITLE_KEY, Object.assign({}, chosen, { worn: true }));
+          }
+        }
+        refreshAllTitleViews();
+      });
+    }
+
+    refreshAllTitleViews();
+  }
+
+  enhanceTitleSection();
+  setInterval(function () {
+    enhanceTitleSection();
+    refreshAllTitleViews();
+  }, 600);
+})();
+</script>
   
 </body>
 </html>
