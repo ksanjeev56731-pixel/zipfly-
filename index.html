@@ -8017,6 +8017,76 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
   
+<style id="zfFreezeTitleEditWords">
+  #zfTitleEditorSection,
+  #zfTitleEditorSection *,
+  #zfSavedTitlesVault,
+  #zfSavedTitlesVault * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+</style>
 
+<script id="zfLockTitleEditWordsScript">
+(() => {
+  if (window.__zfTitleEditLocked) return;
+  window.__zfTitleEditLocked = true;
+
+  const lockNode = (el) => {
+    if (!el || el.dataset.zfLocked === "1") return;
+    el.dataset.zfLocked = "1";
+    const desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    if (!desc?.set) return;
+
+    let allow = false;
+    let saved = desc.get.call(el);
+
+    Object.defineProperty(el, "innerHTML", {
+      configurable: true,
+      get: () => desc.get.call(el),
+      set(val) {
+        if (!allow && saved && val !== saved) return;
+        saved = val;
+        return desc.set.call(el, val);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#zfTitleEditorSection")) return;
+      allow = true;
+      setTimeout(() => {
+        saved = desc.get.call(el);
+        allow = false;
+      }, 150);
+    }, true);
+  };
+
+  const watch = () => {
+    lockNode(document.getElementById("zfSavedTitlesVault"));
+    const st = document.getElementById("zfTitleStatusText");
+    if (st && !st.dataset.zfTextLocked) {
+      st.dataset.zfTextLocked = "1";
+      let fixedText = st.textContent;
+      const tDesc = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+      if (tDesc?.set) {
+        Object.defineProperty(st, "textContent", {
+          configurable: true,
+          get: () => tDesc.get.call(st),
+          set(v) {
+            if (!fixedText) fixedText = v;
+            return tDesc.set.call(st, fixedText);
+          }
+        });
+      }
+    }
+  };
+
+  watch();
+  setInterval(watch, 250);
+})();
+</script>
+  
+  
 </body>
 </html>
