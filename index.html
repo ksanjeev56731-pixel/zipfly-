@@ -3852,6 +3852,21 @@ function playCustomAudio(cueName) {
 </script>
           
 </script>
-     
+
+<script>
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest("button, a, [role='tab'], [data-tab], [id*='post' i]");
+  if (!btn || btn.closest("#zfPostsView") || btn.closest("#zfPvComposer")) return;
+  const txt = (btn.textContent || "").replace(/🔒/g, "").trim().toLowerCase();
+  if (txt === "posts" || txt === "post") {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    const pv = document.getElementById("zfPostsView");
+    if (pv) pv.classList.add("zf-open");
+  }
+}, true);
+</script>
+  
 </body>
 </html>
