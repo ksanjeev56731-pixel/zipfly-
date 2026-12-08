@@ -3904,241 +3904,103 @@ document.addEventListener("click", function (e) {
 </script>
   
 <script>
+
+  
+ <script>
 (function () {
-  function hideOldNavPostsOnly() {
-    var quickBtn = document.getElementById("zfQuickPostsBtn");
-    if (quickBtn) {
-      quickBtn.style.setProperty("display", "flex", "important");
-      quickBtn.style.setProperty("visibility", "visible", "important");
-      quickBtn.style.setProperty("opacity", "1", "important");
-    }
+  var CURRENT_ID = "OFFICIAL ZIPFLY";
 
-    var navItems = document.querySelectorAll("nav a, nav button, footer a, footer button, [role='tab'], .bottom-nav a, .bottom-nav button");
-    for (var i = 0; i < navItems.length; i++) {
-      var el = navItems[i];
-      if (!el) continue;
-      if (el.id === "zfQuickPostsBtn" || el.closest("#zfQuickPostsBtn") || el.closest("#zfPostsView") || el.closest("#zfPvComposer")) continue;
-
-      var text = (el.textContent || "")
-        .replace(/🔒/g, "")
-        .replace(/[^\w\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
-
-      if (text === "posts" || text === "post") {
-        el.style.setProperty("display", "none", "important");
-      }
-    }
-  }
-
-  hideOldNavPostsOnly();
-  setTimeout(hideOldNavPostsOnly, 600);
-  setTimeout(hideOldNavPostsOnly, 1500);
-})();
-</script>
-  
-  
-  
- <style>
-  #zfPostsView,
-  #zfPostsView.zf-open {
-    background-image:
-      linear-gradient(180deg, rgba(10, 12, 24, 0.68) 0%, rgba(10, 12, 24, 0.88) 100%),
-      url("https://cdn.phototourl.com/anon/2026-12-08-b982e8ac-d3f2-461d-b531-b11ec26cebc0.jpg") !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-  }
- </style>
-<script>
-<script>
-(function () {
-  function getCurrentUserId() {
-    var candidates = [window.ZF_CURRENT_USER, window.currentUser, window.zfUser];
-    for (var i = 0; i < candidates.length; i++) {
-      var u = candidates[i];
-      if (u && (u.name || u.username || u.id)) {
-        return String(u.name || u.username || u.id).trim();
-      }
-    }
-    var bodyText = document.body ? document.body.innerText : "";
-    if (/official\s*zipfly/i.test(bodyText)) return "OFFICIAL ZIPFLY";
-    if (/\bZIPFLY\b/.test(bodyText)) return "ZIPFLY";
-    return "ZIPFLY";
-  }
-
-  function openAuthorProfile(authorName) {
-    var cleanName = String(authorName || getCurrentUserId()).trim();
-    var profileTriggers = document.querySelectorAll("[data-open-profile], .zf-profile-trigger, #openProfileBtn");
-    for (var i = 0; i < profileTriggers.length; i++) {
-      if (profileTriggers[i].offsetParent !== null) {
-        profileTriggers[i].click();
-        return;
-      }
-    }
-    var existingModal = document.getElementById("zfUploaderProfileModal");
-    if (!existingModal) {
-      existingModal = document.createElement("div");
-      existingModal.id = "zfUploaderProfileModal";
-      existingModal.style.cssText =
-        "position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,20,0.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;";
-      existingModal.innerHTML =
-        '<div style="width:100%;max-width:360px;background:#15182b;color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:20px;box-shadow:0 18px 45px rgba(0,0,0,0.5);">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
-            '<div style="font-size:16px;font-weight:700;">Creator Profile</div>' +
-            '<button type="button" id="zfCloseProfileModal" style="background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:999px;width:30px;height:30px;cursor:pointer;">✕</button>' +
+  function openProfileModal(name) {
+    var box = document.getElementById("zfCreatorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "zfCreatorBox";
+      box.style.cssText =
+        "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:16px;";
+      box.innerHTML =
+        '<div style="width:100%;max-width:340px;background:#16192c;color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:16px;padding:18px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+            '<span style="font-weight:700;font-size:15px;">Profile</span>' +
+            '<button type="button" id="zfCloseCreatorBox" style="background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;">✕</button>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:12px;">' +
-            '<img src="https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg" alt="Profile" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #a855f7;">' +
+            '<img src="https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">' +
             '<div>' +
-              '<div id="zfProfileModalName" style="font-size:15px;font-weight:700;"></div>' +
-              '<div style="font-size:12px;opacity:0.75;margin-top:2px;">Uploaded by this ID</div>' +
+              '<div id="zfCreatorBoxName" style="font-weight:700;font-size:14px;"></div>' +
+              '<div style="font-size:12px;opacity:0.75;">Uploaded by this ID</div>' +
             '</div>' +
           '</div>' +
         '</div>';
-      document.body.appendChild(existingModal);
-      existingModal.addEventListener("click", function (ev) {
-        if (ev.target === existingModal || (ev.target && ev.target.id === "zfCloseProfileModal")) {
-          existingModal.style.display = "none";
+      document.body.appendChild(box);
+      box.addEventListener("click", function (ev) {
+        if (ev.target === box || (ev.target && ev.target.id === "zfCloseCreatorBox")) {
+          box.style.display = "none";
         }
       });
     }
-    var nameEl = document.getElementById("zfProfileModalName");
-    if (nameEl) nameEl.textContent = cleanName;
-    existingModal.style.display = "flex";
+    var titleEl = document.getElementById("zfCreatorBoxName");
+    if (titleEl) titleEl.textContent = name || CURRENT_ID;
+    box.style.display = "flex";
   }
 
-  function removePostCard(card) {
-    if (!card) return;
-    var postId = card.getAttribute("data-post-id") || card.dataset.postId || "";
-    if (postId && typeof window.deletePost === "function") {
-      try { window.deletePost(postId); } catch (_) {}
-    }
-    try {
-      for (var k = 0; k < localStorage.length; k++) {
-        var key = localStorage.key(k);
-        if (key && /post|reel|zf/i.test(key) && postId) {
-          var rawVal = localStorage.getItem(key);
-          if (rawVal && rawVal.indexOf(postId) !== -1) {
-            var parsed = JSON.parse(rawVal);
-            if (Array.isArray(parsed)) {
-              var filtered = parsed.filter(function (item) {
-                return String((item && (item.id || item.postId)) || "") !== String(postId);
-              });
-              localStorage.setItem(key, JSON.stringify(filtered));
-            }
+  function applyPostBar() {
+    var view = document.getElementById("zfPostsView");
+    if (!view) return;
+
+    var mediaNodes = view.querySelectorAll("video, img");
+    for (var i = 0; i < mediaNodes.length; i++) {
+      var m = mediaNodes[i];
+      if (m.closest("#zfPvComposer") || m.closest("#zfCreatorBox")) continue;
+      if (m.src && m.src.indexOf("ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8") !== -1) continue;
+
+      var card = m.parentElement;
+      while (card && card.parentElement && card.parentElement !== view && card.children.length < 2) {
+        card = card.parentElement;
+      }
+      if (!card || card === view || card.id === "zfPvComposer") continue;
+      if (card.querySelector(".zf-post-top-bar")) continue;
+
+      var uploader = card.getAttribute("data-author") || CURRENT_ID;
+      var isMine = uploader.toLowerCase().indexOf("zipfly") !== -1 || card.getAttribute("data-owner") !== "false";
+
+      var bar = document.createElement("div");
+      bar.className = "zf-post-top-bar";
+      bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;";
+
+      var userBtn = document.createElement("button");
+      userBtn.type = "button";
+      userBtn.textContent = uploader;
+      userBtn.style.cssText =
+        "background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
+      userBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        openProfileModal(ev.currentTarget.textContent);
+      });
+
+      bar.appendChild(userBtn);
+
+      if (isMine) {
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Delete";
+        delBtn.style.cssText =
+          "background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
+        delBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var targetCard = ev.currentTarget.closest(".zf-post-top-bar");
+          if (targetCard && targetCard.parentElement) {
+            targetCard.parentElement.remove();
           }
-        }
-      }
-    } catch (_) {}
-    card.remove();
-  }
-
-  function findPostCards(postsView) {
-    var matched = postsView.querySelectorAll("article, .post-card, .reel-card, .zf-post-item, [data-post-id]");
-    if (matched.length > 0) return Array.prototype.slice.call(matched);
-
-    var feedContainer = postsView.querySelector("#zfPostsFeed, .zf-posts-list, .posts-list, .feed-list, main") || postsView;
-    var result = [];
-    for (var i = 0; i < feedContainer.children.length; i++) {
-      var child = feedContainer.children[i];
-      if (!child || child.id === "zfPvComposer") continue;
-      if (child.querySelector("video, img, .post-body, .reel-body, .zf-comment-btn") || child.getAttribute("data-author")) {
-        result.push(child);
-      }
-    }
-    return result;
-  }
-
-  function enhancePostsAndReels() {
-    var postsView = document.getElementById("zfPostsView");
-    if (!postsView) return;
-    var currentUser = getCurrentUserId().toLowerCase();
-    var cards = findPostCards(postsView);
-
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      if (!card || card.id === "zfPvComposer") continue;
-
-      var topRow = card.querySelector(".zf-injected-author");
-      if (!topRow) {
-        topRow = document.createElement("div");
-        topRow.className = "zf-injected-author";
-        topRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;";
-        card.insertBefore(topRow, card.firstChild);
+        });
+        bar.appendChild(delBtn);
       }
 
-      var existingAuthor = card.querySelector("[data-author], .post-author, .reel-author, .zf-author, .author-name");
-      var authorText = "";
-      if (existingAuthor && existingAuthor.textContent && existingAuthor.textContent.trim().length > 0 && existingAuthor.textContent.trim().length < 50) {
-        authorText = existingAuthor.textContent.trim();
-        existingAuthor.style.cursor = "pointer";
-        existingAuthor.setAttribute("data-zf-author-name", authorText);
-      } else {
-        authorText = getCurrentUserId();
-        var badge = topRow.querySelector(".zf-author-link");
-        if (!badge) {
-          badge = document.createElement("button");
-          badge.type = "button";
-          badge.className = "zf-author-link";
-          badge.style.cssText =
-            "background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
-          topRow.appendChild(badge);
-        }
-        badge.textContent = authorText;
-        badge.setAttribute("data-zf-author-name", authorText);
-      }
-
-      var isOwner =
-        authorText.toLowerCase() === currentUser ||
-        authorText.toLowerCase().indexOf("zipfly") !== -1 ||
-        card.getAttribute("data-owner") === "true";
-
-      var delBtn = topRow.querySelector(".zf-owner-delete-btn");
-      if (isOwner) {
-        if (!delBtn) {
-          delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "zf-owner-delete-btn";
-          delBtn.textContent = "Delete";
-          delBtn.style.cssText =
-            "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
-          delBtn.addEventListener("click", function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            var targetCard = ev.currentTarget.closest("article, .post-card, .reel-card, .zf-post-item, [data-post-id]") || ev.currentTarget.parentElement;
-            if (targetCard && targetCard.classList.contains("zf-injected-author")) {
-              targetCard = targetCard.parentElement;
-            }
-            removePostCard(targetCard);
-          });
-          topRow.appendChild(delBtn);
-        }
-        delBtn.style.display = "inline-flex";
-      } else if (delBtn) {
-        delBtn.style.display = "none";
-      }
+      card.insertBefore(bar, card.firstChild);
     }
   }
 
-  document.addEventListener("click", function (e) {
-    var target = e.target;
-    if (!target) return;
-    var authorHit = target.closest("[data-zf-author-name], .zf-author-link, [data-author], .post-author, .reel-author, .zf-author");
-    if (authorHit && authorHit.closest("#zfPostsView")) {
-      e.preventDefault();
-      e.stopPropagation();
-      var name = authorHit.getAttribute("data-zf-author-name") || authorHit.textContent || getCurrentUserId();
-      openAuthorProfile(name);
-    }
-  }, true);
-
-  enhancePostsAndReels();
-  setTimeout(enhancePostsAndReels, 500);
-  setTimeout(enhancePostsAndReels, 1500);
-  var obs = new MutationObserver(enhancePostsAndReels);
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  applyPostBar();
+  setInterval(applyPostBar, 800);
 })();
 </script>
   
