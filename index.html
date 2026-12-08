@@ -6328,6 +6328,273 @@ document.addEventListener("DOMContentLoaded", function () {
   }, 600);
 })();
 </script>
-  
+
+<script>
+(function () {
+  const TITLE_KEY = "zipfly_title_state_v1";
+  const CUSTOM_LIST_KEY = "zipfly_custom_titles_v1";
+
+  const OFFICIAL_PRESET = {
+    id: "__official__",
+    custom: false,
+    worn: true,
+    titleName: "Official",
+    mode: "normal",
+    color1: "#2563eb",
+    color2: "#0284c7",
+    textColor: "#e0f2fe",
+    imageUrl: "",
+    shine: true
+  };
+
+  function readJson(key, fb) {
+    try {
+      const r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : fb;
+    } catch (_) {
+      return fb;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function normalizeTitleItem(item) {
+    if (!item || item.id === "__official__" || (!item.custom && item.titleName === "Official")) {
+      return Object.assign({}, OFFICIAL_PRESET);
+    }
+    return {
+      id: item.id || ("ct_" + Math.random().toString(36).slice(2, 9)),
+      custom: true,
+      worn: Boolean(item.worn),
+      titleName: (item.titleName && String(item.titleName).trim()) || "Specials",
+      mode: item.mode === "mix" ? "mix" : "normal",
+      color1: item.color1 || "#2563eb",
+      color2: item.color2 || "#facc15",
+      textColor: item.textColor || "#ffffff",
+      imageUrl: item.imageUrl || "",
+      shine: item.shine !== false
+    };
+  }
+
+  function getAllSavedTitles() {
+    const rawList = readJson(CUSTOM_LIST_KEY, []);
+    const arr = Array.isArray(rawList) ? rawList : [];
+    const seenIds = new Set();
+    const cleaned = [];
+
+    for (const entry of arr) {
+      const norm = normalizeTitleItem(entry);
+      if (norm.id === "__official__") continue;
+      if (!seenIds.has(norm.id)) {
+        seenIds.add(norm.id);
+        cleaned.push(norm);
+      }
+    }
+
+    // Always keep Official saved first
+    const fullList = [Object.assign({}, OFFICIAL_PRESET), ...cleaned];
+    writeJson(CUSTOM_LIST_KEY, cleaned);
+    return fullList;
+  }
+
+  function getActiveTitleState() {
+    const st = readJson(TITLE_KEY, null);
+    if (st && typeof st === "object") {
+      const base = normalizeTitleItem(st);
+      base.worn = st.worn !== false;
+      return base;
+    }
+    return Object.assign({}, OFFICIAL_PRESET);
+  }
+
+  function applyBadgeVisuals(el, st) {
+    if (!el) return;
+    const isCustom = Boolean(st.custom);
+    el.classList.toggle("zf-custom-title-shine", Boolean(isCustom && st.shine !== false));
+
+    if (!isCustom) {
+      el.style.background = "";
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+      el.style.color = "";
+      el.style.borderColor = "";
+      el.style.boxShadow = "";
+      return;
+    }
+
+    const c1 = st.color1 || "#2563eb";
+    const c2 = st.color2 || "#facc15";
+    const mode = st.mode || "normal";
+    const imgUrl = (st.imageUrl || "").trim();
+
+    let bg = c1;
+    if (mode === "mix") {
+      bg = "linear-gradient(135deg, " + c1 + ", " + c2 + ")";
+    }
+    if (imgUrl) {
+      const safeUrl = imgUrl.replace(/"/g, "%22");
+      if (mode === "mix") {
+        bg = "linear-gradient(135deg, " + c1 + "b8, " + c2 + "b8), url(\"" + safeUrl + "\")";
+      } else {
+        bg = "linear-gradient(rgba(10, 7, 22, 0.42), rgba(10, 7, 22, 0.42)), url(\"" + safeUrl + "\")";
+      }
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+    } else {
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+    }
+
+    el.style.background = bg;
+    el.style.color = st.textColor || "#ffffff";
+    el.style.borderColor = c2;
+    el.style.boxShadow = st.shine !== false
+      ? "0 0 15px " + c1 + "99"
+      : "0 4px 12px rgba(0, 0, 0, 0.35)";
+  }
+
+  function renderSavedTitlesVault() {
+    const sec = document.getElementById("zfTitleEditorSection");
+    if (!sec) return;
+
+    let vault = document.getElementById("zfSavedTitlesVault");
+    if (!vault) {
+      vault = document.createElement("div");
+      vault.id = "zfSavedTitlesVault";
+      vault.style.cssText =
+        "margin-top:10px;padding:9px;border-radius:10px;" +
+        "background:rgba(15,11,29,0.9);border:1px solid rgba(196,181,253,0.22);" +
+        "display:flex;flex-direction:column;gap:6px;";
+      const panel = document.getElementById("zfCreateTitlePanel");
+      if (panel) {
+        sec.insertBefore(vault, panel);
+      } else {
+        sec.appendChild(vault);
+      }
+    }
+
+    const allTitles = getAllSavedTitles();
+    const active = getActiveTitleState();
+
+    vault.innerHTML =
+      '<div style="font-size:11.5px;font-weight:800;color:#fde047;">Saved Titles (' + allTitles.length + ')</div>' +
+      allTitles.map((t) => {
+        const isCurrent = active.worn && (
+          (t.id === "__official__" && !active.custom) ||
+          (t.id !== "__official__" && active.id === t.id)
+        );
+        const safeName = String(t.titleName).replace(/</g, "&lt;");
+        return (
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);">' +
+            '<span style="font-size:12px;font-weight:700;color:' + (isCurrent ? "#fde047" : "#f8fafc") + ';">' +
+              safeName + (isCurrent ? " • Active" : "") +
+            '</span>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button type="button" class="zf-ext-mini-btn pri" data-wear-title-id="' + t.id + '" style="padding:4px 8px;font-size:11px;">Wear</button>' +
+              (t.id !== "__official__"
+                ? '<button type="button" class="zf-ext-mini-btn danger" data-del-title-id="' + t.id + '" style="padding:4px 8px;font-size:11px;">Delete</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+  }
+
+  function syncKeepAllTitles() {
+    const allTitles = getAllSavedTitles();
+    const active = getActiveTitleState();
+    const label = (active.titleName && active.titleName.trim()) ? active.titleName.trim() : "Official";
+
+    ["zfProfileTitleBadge", "zfPublicTitleBadge"].forEach((id) => {
+      const badge = document.getElementById(id);
+      if (!badge) return;
+      badge.textContent = label;
+      badge.style.display = active.worn ? "inline-flex" : "none";
+      applyBadgeVisuals(badge, active);
+    });
+
+    const statusEl = document.getElementById("zfTitleStatusText");
+    if (statusEl) {
+      statusEl.textContent = active.worn
+        ? 'Status: Wearing "' + label + '" on Profile'
+        : "Status: Title Removed (Hidden on Profile)";
+    }
+
+    const sel = document.getElementById("zfSavedTitleSelect");
+    if (sel) {
+      sel.innerHTML = allTitles.map((t) =>
+        '<option value="' + t.id + '">' + String(t.titleName).replace(/</g, "&lt;") + "</option>"
+      ).join("");
+      sel.value = active.custom ? active.id : "__official__";
+    }
+
+    renderSavedTitlesVault();
+  }
+
+  document.addEventListener("click", function (e) {
+    const wearBtn = e.target.closest("[data-wear-title-id]");
+    if (wearBtn) {
+      const targetId = wearBtn.getAttribute("data-wear-title-id");
+      const found = getAllSavedTitles().find((x) => x.id === targetId);
+      if (found) {
+        const nextState = Object.assign({}, found, { worn: true });
+        writeJson(TITLE_KEY, nextState);
+        syncKeepAllTitles();
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-del-title-id]");
+    if (delBtn) {
+      const delId = delBtn.getAttribute("data-del-title-id");
+      const currentCustom = getAllSavedTitles().filter((x) => x.id !== "__official__" && x.id !== delId);
+      writeJson(CUSTOM_LIST_KEY, currentCustom);
+
+      const active = getActiveTitleState();
+      if (active.id === delId) {
+        writeJson(TITLE_KEY, Object.assign({}, OFFICIAL_PRESET, { worn: false }));
+      }
+      syncKeepAllTitles();
+      return;
+    }
+
+    // Hook "Create & Wear" so it appends without wiping existing saved titles
+    if (e.target && e.target.id === "zfSaveAndWearCustomTitle") {
+      setTimeout(function () {
+        const active = getActiveTitleState();
+        const existingCustom = getAllSavedTitles().filter((x) => x.id !== "__official__");
+        if (active.custom) {
+          const newItem = normalizeTitleItem(Object.assign({}, active, { worn: false }));
+          const merged = [newItem, ...existingCustom.filter((x) => x.id !== newItem.id)];
+          writeJson(CUSTOM_LIST_KEY, merged.slice(0, 25));
+          writeJson(TITLE_KEY, Object.assign({}, newItem, { worn: true }));
+        }
+        syncKeepAllTitles();
+      }, 30);
+    }
+
+    // Hook "Use" button on dropdown if clicked
+    if (e.target && e.target.id === "zfApplySavedTitleBtn") {
+      setTimeout(function () {
+        const sel = document.getElementById("zfSavedTitleSelect");
+        if (!sel) return;
+        const found = getAllSavedTitles().find((x) => x.id === sel.value);
+        if (found) {
+          writeJson(TITLE_KEY, Object.assign({}, found, { worn: true }));
+          syncKeepAllTitles();
+        }
+      }, 30);
+    }
+  }, true);
+
+  syncKeepAllTitles();
+  setInterval(syncKeepAllTitles, 700);
+})();
+</script>
+
 </body>
 </html>
