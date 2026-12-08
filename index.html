@@ -4268,6 +4268,126 @@ document.addEventListener("click", function (e) {
   });
 })();
 </script>
+
+<style>
+#nav-profile.locked{opacity:1!important}
+#zfProfileView{display:none;min-height:100vh;padding:16px 14px 100px;background:#090612;color:white}
+.zfp-card{max-width:520px;margin:12px auto;background:#17112b;border:1px solid #594276;border-radius:18px;overflow:hidden}
+.zfp-cover{height:145px;background:linear-gradient(130deg,#5b21b6,#db2777);background-size:cover;background-position:center}
+.zfp-info{padding:16px;text-align:center}
+.zfp-dp{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #facc15;margin-top:-60px;background:#29203d;cursor:pointer}
+.zfp-name{font-size:23px;font-weight:900;margin:8px 0 2px;background:linear-gradient(90deg,#fff1a6,#d69b25,#fff4b0,#b7791f);background-size:250%;color:transparent;background-clip:text;-webkit-background-clip:text;animation:zfpGold 3s linear infinite}
+@keyframes zfpGold{to{background-position:250% center}}
+.zfp-user{font-size:12px;color:#b9a8d6}
+.zfp-btn{background:#7c3aed;color:white;border:0;border-radius:10px;padding:10px 15px;font-weight:700;margin:8px 4px;cursor:pointer}
+.zfp-input{width:100%;padding:11px;margin:6px 0;background:#0e0a1b;color:white;border:1px solid #594276;border-radius:10px}
+.zfp-edit{display:none;position:fixed;inset:0;background:#080510ed;z-index:99999;overflow:auto;padding:20px}
+.zfp-edit-box{max-width:420px;margin:25px auto;background:#19132b;padding:18px;border-radius:16px}
+</style><div id="zfProfileView">
+  <div style="max-width:520px;margin:auto;display:flex;justify-content:space-between">
+    <button class="zfp-btn" onclick="zfProfileBack()">← Back</button>
+    <b style="padding:12px">MY PROFILE</b>
+  </div>
+  <div class="zfp-card">
+    <div class="zfp-cover" id="zfpCover"></div>
+    <div class="zfp-info">
+      <img id="zfpDP" class="zfp-dp" onclick="zfOpenEdit()">
+      <div id="zfpName" class="zfp-name">ZIPFLY Member</div>
+      <div class="zfp-user">@zipflyofficial</div>
+      <p id="zfpBio" style="color:#d5c9e9">Hey! Welcome to my profile.</p>
+      <p style="color:#b9a8d6;font-size:12px">👀 No Visitors</p>
+      <div id="zfpInterests" style="margin:12px"></div>
+      <button class="zfp-btn" onclick="zfOpenEdit()">✏️ Edit Profile</button>
+    </div>
+  </div>
+</div><div class="zfp-edit" id="zfpEditor">
+  <div class="zfp-edit-box">
+    <h2>Edit Profile</h2>
+    <input class="zfp-input" id="zfpNameInput" placeholder="Display name">
+    <textarea class="zfp-input" id="zfpBioInput" placeholder="Your bio"></textarea>
+    <p>Profile picture</p>
+    <input class="zfp-input" type="file" accept="image/*" id="zfpDPInput">
+    <p>Cover photo</p>
+    <input class="zfp-input" type="file" accept="image/*" id="zfpCoverInput">
+    <p>Interests (comma separated)</p>
+    <input class="zfp-input" id="zfpInterestInput" placeholder="Music, Gaming, Movies, Travel">
+    <button class="zfp-btn" onclick="zfSaveProfile()">Save Changes</button>
+    <button class="zfp-btn" style="background:#444" onclick="document.getElementById('zfpEditor').style.display='none'">Cancel</button>
+  </div>
+</div><script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const KEY="zipfly_profile_v1";
+  let profile=JSON.parse(localStorage.getItem(KEY)||"{}");
+
+  function render(){
+    $("zfpName").textContent=profile.name||"ZIPFLY Member";
+    $("zfpBio").textContent=profile.bio||"Hey! Welcome to my profile.";
+    $("zfpDP").src=profile.dp||"https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg";
+    $("zfpCover").style.backgroundImage=profile.cover?'url("'+profile.cover+'")':'linear-gradient(130deg,#5b21b6,#db2777)';
+    $("zfpInterests").textContent=(profile.interests||[]).map(x=>"• "+x).join("   ");
+  }
+
+  window.zfOpenEdit=function(){
+    $("zfpNameInput").value=profile.name||"";
+    $("zfpBioInput").value=profile.bio||"";
+    $("zfpInterestInput").value=(profile.interests||[]).join(", ");
+    $("zfpEditor").style.display="block";
+  };
+
+  function readFile(input){
+    return new Promise(resolve=>{
+      const file=input.files[0];
+      if(!file)return resolve(null);
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.zfSaveProfile=async function(){
+    const dp=await readFile($("zfpDPInput"));
+    const cover=await readFile($("zfpCoverInput"));
+    profile.name=$("zfpNameInput").value.trim()||"ZIPFLY Member";
+    profile.bio=$("zfpBioInput").value.trim();
+    profile.interests=$("zfpInterestInput").value.split(",").map(x=>x.trim()).filter(Boolean);
+    if(dp)profile.dp=dp;
+    if(cover)profile.cover=cover;
+    try{
+      localStorage.setItem(KEY,JSON.stringify(profile));
+      render();
+      $("zfpEditor").style.display="none";
+      alert("Profile saved!");
+    }catch(e){alert("Image too large. Please choose a smaller image.");}
+  };
+
+  window.zfProfileBack=function(){
+    $("zfProfileView").style.display="none";
+    if(typeof showOnlyView==="function")showOnlyView("view-home");
+  };
+
+  function openProfile(){
+    if(typeof closePostsSection==="function")closePostsSection();
+    if(typeof ALL_VIEWS!=="undefined"){
+      if(!ALL_VIEWS.includes("zfProfileView"))ALL_VIEWS.push("zfProfileView");
+      if(typeof showOnlyView==="function")showOnlyView("zfProfileView");
+    }
+    $("zfProfileView").style.display="block";
+    document.querySelectorAll(".nav-tab").forEach(x=>x.classList.remove("active"));
+    $("nav-profile").classList.add("active");
+    render();
+  }
+
+  const tab=$("nav-profile");
+  if(tab){
+    tab.classList.remove("locked");
+    tab.removeAttribute("onclick");
+    tab.innerHTML='<span class="nav-icon">👤</span><span>Profile</span>';
+    tab.addEventListener("click",openProfile);
+  }
+  render();
+})();
+</script>
   
 </body>
 </html>
