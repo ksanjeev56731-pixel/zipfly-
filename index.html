@@ -3952,13 +3952,10 @@ document.addEventListener("click", function (e) {
   }
  </style>
 <script>
+<script>
 (function () {
   function getCurrentUserId() {
-    var candidates = [
-      window.ZF_CURRENT_USER,
-      window.currentUser,
-      window.zfUser
-    ];
+    var candidates = [window.ZF_CURRENT_USER, window.currentUser, window.zfUser];
     for (var i = 0; i < candidates.length; i++) {
       var u = candidates[i];
       if (u && (u.name || u.username || u.id)) {
@@ -4012,51 +4009,115 @@ document.addEventListener("click", function (e) {
     existingModal.style.display = "flex";
   }
 
+  function removePostCard(card) {
+    if (!card) return;
+    var postId = card.getAttribute("data-post-id") || card.dataset.postId || "";
+    if (postId && typeof window.deletePost === "function") {
+      try { window.deletePost(postId); } catch (_) {}
+    }
+    try {
+      for (var k = 0; k < localStorage.length; k++) {
+        var key = localStorage.key(k);
+        if (key && /post|reel|zf/i.test(key) && postId) {
+          var rawVal = localStorage.getItem(key);
+          if (rawVal && rawVal.indexOf(postId) !== -1) {
+            var parsed = JSON.parse(rawVal);
+            if (Array.isArray(parsed)) {
+              var filtered = parsed.filter(function (item) {
+                return String((item && (item.id || item.postId)) || "") !== String(postId);
+              });
+              localStorage.setItem(key, JSON.stringify(filtered));
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    card.remove();
+  }
+
+  function findPostCards(postsView) {
+    var matched = postsView.querySelectorAll("article, .post-card, .reel-card, .zf-post-item, [data-post-id]");
+    if (matched.length > 0) return Array.prototype.slice.call(matched);
+
+    var feedContainer = postsView.querySelector("#zfPostsFeed, .zf-posts-list, .posts-list, .feed-list, main") || postsView;
+    var result = [];
+    for (var i = 0; i < feedContainer.children.length; i++) {
+      var child = feedContainer.children[i];
+      if (!child || child.id === "zfPvComposer") continue;
+      if (child.querySelector("video, img, .post-body, .reel-body, .zf-comment-btn") || child.getAttribute("data-author")) {
+        result.push(child);
+      }
+    }
+    return result;
+  }
+
   function enhancePostsAndReels() {
     var postsView = document.getElementById("zfPostsView");
     if (!postsView) return;
     var currentUser = getCurrentUserId().toLowerCase();
+    var cards = findPostCards(postsView);
 
-    var cards = postsView.querySelectorAll("article, .post-card, .reel-card, .zf-post-item, [data-post-id]");
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       if (!card || card.id === "zfPvComposer") continue;
 
-      var authorEl = card.querySelector("[data-author], .post-author, .reel-author, .zf-author, .author-name, strong, h4");
+      var topRow = card.querySelector(".zf-injected-author");
+      if (!topRow) {
+        topRow = document.createElement("div");
+        topRow.className = "zf-injected-author";
+        topRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;";
+        card.insertBefore(topRow, card.firstChild);
+      }
+
+      var existingAuthor = card.querySelector("[data-author], .post-author, .reel-author, .zf-author, .author-name");
       var authorText = "";
-      if (authorEl && authorEl.textContent && authorEl.textContent.trim().length > 0 && authorEl.textContent.trim().length < 50) {
-        authorText = authorEl.textContent.trim();
+      if (existingAuthor && existingAuthor.textContent && existingAuthor.textContent.trim().length > 0 && existingAuthor.textContent.trim().length < 50) {
+        authorText = existingAuthor.textContent.trim();
+        existingAuthor.style.cursor = "pointer";
+        existingAuthor.setAttribute("data-zf-author-name", authorText);
       } else {
         authorText = getCurrentUserId();
-        if (!card.querySelector(".zf-injected-author")) {
-          var topRow = document.createElement("div");
-          topRow.className = "zf-injected-author";
-          topRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;";
-          var badge = document.createElement("button");
+        var badge = topRow.querySelector(".zf-author-link");
+        if (!badge) {
+          badge = document.createElement("button");
           badge.type = "button";
           badge.className = "zf-author-link";
-          badge.textContent = authorText;
           badge.style.cssText =
             "background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
           topRow.appendChild(badge);
-          card.insertBefore(topRow, card.firstChild);
-          authorEl = badge;
         }
+        badge.textContent = authorText;
+        badge.setAttribute("data-zf-author-name", authorText);
       }
 
-      if (authorEl) {
-        authorEl.style.cursor = "pointer";
-        authorEl.setAttribute("data-zf-author-name", authorText);
-      }
+      var isOwner =
+        authorText.toLowerCase() === currentUser ||
+        authorText.toLowerCase().indexOf("zipfly") !== -1 ||
+        card.getAttribute("data-owner") === "true";
 
-      var isOwner = authorText.toLowerCase() === currentUser || card.getAttribute("data-owner") === "true";
-      var deleteBtns = card.querySelectorAll("[data-delete-post], .delete-post-btn, .zf-delete-btn, button");
-      for (var j = 0; j < deleteBtns.length; j++) {
-        var dBtn = deleteBtns[j];
-        var dLabel = (dBtn.textContent || "").trim().toLowerCase();
-        if (dLabel === "delete" || dLabel.indexOf("delete") !== -1 || dBtn.hasAttribute("data-delete-post") || dBtn.classList.contains("zf-delete-btn")) {
-          dBtn.style.setProperty("display", isOwner ? "inline-flex" : "none", "important");
+      var delBtn = topRow.querySelector(".zf-owner-delete-btn");
+      if (isOwner) {
+        if (!delBtn) {
+          delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "zf-owner-delete-btn";
+          delBtn.textContent = "Delete";
+          delBtn.style.cssText =
+            "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;";
+          delBtn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var targetCard = ev.currentTarget.closest("article, .post-card, .reel-card, .zf-post-item, [data-post-id]") || ev.currentTarget.parentElement;
+            if (targetCard && targetCard.classList.contains("zf-injected-author")) {
+              targetCard = targetCard.parentElement;
+            }
+            removePostCard(targetCard);
+          });
+          topRow.appendChild(delBtn);
         }
+        delBtn.style.display = "inline-flex";
+      } else if (delBtn) {
+        delBtn.style.display = "none";
       }
     }
   }
