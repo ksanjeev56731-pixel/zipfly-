@@ -5710,6 +5710,319 @@ document.addEventListener("DOMContentLoaded", function () {
   }, 700);
 })();
 </script>
+
+<style>
+  .zf-subpage-overlay {
+    display: none;
+    position: fixed;
+    inset: 0 0 60px 0;
+    z-index: 2147483350;
+    overflow-y: auto;
+    padding: 14px 14px 30px;
+    box-sizing: border-box;
+    background:
+      linear-gradient(180deg, rgba(12, 8, 26, 0.88) 0%, rgba(9, 6, 18, 0.96) 100%),
+      #090612;
+    color: #f5f3ff;
+  }
+  .zf-subpage-overlay.open {
+    display: block;
+  }
+  .zf-subpage-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zf-subpage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: rgba(23, 17, 43, 0.92);
+    border: 1px solid rgba(196, 181, 253, 0.25);
+  }
+  .zf-subpage-back {
+    background: #7c3aed;
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .zf-subpage-card {
+    background: rgba(23, 17, 43, 0.9);
+    border: 1px solid rgba(196, 181, 253, 0.22);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .zf-fullpost-card {
+    background: rgba(14, 10, 27, 0.88);
+    border: 1px solid rgba(196, 181, 253, 0.22);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zf-fullpost-media img,
+  .zf-fullpost-media video {
+    width: 100%;
+    max-height: 310px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+  }
+  .zf-fullpost-reel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .zf-fullpost-reel-grid img {
+    height: 170px;
+  }
+</style>
+
+<!-- 1. MATCH HISTORY PAGE -->
+<section id="zfPageMatchHistory" class="zf-subpage-overlay" aria-label="Match History Page">
+  <div class="zf-subpage-wrap">
+    <div class="zf-subpage-bar">
+      <button type="button" class="zf-subpage-back" onclick="zfCloseAllSubPages()">← Back</button>
+      <strong style="font-size:15px;">🎮 Match History</strong>
+      <button type="button" class="zf-ext-mini-btn danger" onclick="zfClearMatchHistory()">Clear</button>
+    </div>
+    <div class="zf-subpage-card">
+      <div class="zf-mh-list" id="zfPageMatchHistoryList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ALL POST PAGE -->
+<section id="zfPageAllPost" class="zf-subpage-overlay" aria-label="All Post Page">
+  <div class="zf-subpage-wrap">
+    <div class="zf-subpage-bar">
+      <button type="button" class="zf-subpage-back" onclick="zfCloseAllSubPages()">← Back</button>
+      <strong style="font-size:15px;">🖼️ All Post</strong>
+      <button type="button" class="zf-ext-mini-btn pri" onclick="zfOpenPostFromProfile()">+ Upload</button>
+    </div>
+    <div id="zfPageAllPostList"></div>
+  </div>
+</section>
+
+<!-- 3. SETTING PAGE -->
+<section id="zfPageSetting" class="zf-subpage-overlay" aria-label="Setting Page">
+  <div class="zf-subpage-wrap">
+    <div class="zf-subpage-bar">
+      <button type="button" class="zf-subpage-back" onclick="zfCloseAllSubPages()">← Back</button>
+      <strong style="font-size:15px;">⚙️ Setting</strong>
+      <span class="zf-ext-pill">Support</span>
+    </div>
+    <div class="zf-subpage-card">
+      <div class="zf-support-box">
+        <div style="font-size:13px;font-weight:800;color:#7dd3fc;">📩 Support</div>
+        <div style="font-size:13px;color:#f8fafc;word-break:break-all;">
+          Mail: <strong>gaganwinoneday</strong>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" class="zf-ext-mini-btn pri" onclick="zfCopySupportMail()">Copy Mail</button>
+          <a href="mailto:gaganwinoneday" class="zf-ext-mini-btn" style="text-decoration:none;display:inline-flex;align-items:center;">Send Mail</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. BLOCKLIST PAGE -->
+<section id="zfPageBlocklist" class="zf-subpage-overlay" aria-label="Blocklist Page">
+  <div class="zf-subpage-wrap">
+    <div class="zf-subpage-bar">
+      <button type="button" class="zf-subpage-back" onclick="zfCloseAllSubPages()">← Back</button>
+      <strong style="font-size:15px;">🚫 Blocklist</strong>
+      <span class="zf-ext-pill" id="zfPageBlockPill">No one</span>
+    </div>
+    <div class="zf-subpage-card">
+      <div id="zfPageBlocklistContent" style="font-size:13px;color:#cbd5e1;">No one</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const PAGE_MAP = {
+    zfCardMatchHistory: "zfPageMatchHistory",
+    zfCardAllPost: "zfPageAllPost",
+    zfCardSetting: "zfPageSetting",
+    zfCardBlocklist: "zfPageBlocklist"
+  };
+
+  function safeRead(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  window.zfCloseAllSubPages = function () {
+    Object.values(PAGE_MAP).forEach((pid) => {
+      const el = document.getElementById(pid);
+      if (el) el.classList.remove("open");
+    });
+  };
+
+  function renderFullMatchHistoryPage() {
+    const list = safeRead("zipfly_match_history_v1", []);
+    const box = document.getElementById("zfPageMatchHistoryList");
+    if (!box) return;
+
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:12.5px;color:#b9a8d6;padding:8px 2px;">Abhi tak koi match nahi khela gaya.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map((m) =>
+      '<div class="zf-mh-row">' +
+        '<div class="zf-mh-top">' +
+          '<span>' + esc(m.game || "Game") + '</span>' +
+          '<span style="color:#fde047;">' + esc(m.result || "") + '</span>' +
+        '</div>' +
+        '<div class="zf-mh-meta">' +
+          'When: ' + esc(m.when || "") +
+          ' • Duration: ' + esc(m.duration || "0s") +
+          (m.detail ? ' • ' + esc(m.detail) : '') +
+        '</div>' +
+      '</div>'
+    ).join("");
+  }
+
+  function renderFullAllPostPage() {
+    const posts = safeRead("zf_posts_reels_v1", []);
+    const hidden = safeRead("zf_hidden_posts", []);
+    const priv = safeRead("zf_private_posts", []);
+    const visible = posts.filter((p) => !hidden.includes(p.id));
+    const box = document.getElementById("zfPageAllPostList");
+    if (!box) return;
+
+    if (!visible.length) {
+      box.innerHTML =
+        '<div class="zf-subpage-card" style="text-align:center;padding:24px 14px;">' +
+          '<div style="font-size:14px;font-weight:700;">Abhi koi post upload nahi hai</div>' +
+          '<div style="font-size:12px;color:#b9a8d6;margin-top:4px;">Upar + Upload par tap karke post ya reel daalo.</div>' +
+        '</div>';
+      return;
+    }
+
+    box.innerHTML = visible.map((p) => {
+      const isOnlyMe = priv.includes(p.id);
+      let mediaHtml = "";
+      if (Array.isArray(p.media) && p.media.length) {
+        if (p.kind === "reel" && p.media.length > 1) {
+          mediaHtml =
+            '<div class="zf-fullpost-media zf-fullpost-reel-grid">' +
+            p.media.map((m) =>
+              m.isVideo
+                ? '<video src="' + m.url + '" controls playsinline muted loop></video>'
+                : '<img src="' + m.url + '" alt="Reel media">'
+            ).join("") +
+            "</div>";
+        } else {
+          const m = p.media[0];
+          mediaHtml =
+            '<div class="zf-fullpost-media">' +
+            (m.isVideo
+              ? '<video src="' + m.url + '" controls playsinline muted loop></video>'
+              : '<img src="' + m.url + '" alt="Post media">') +
+            "</div>";
+        }
+      }
+
+      return (
+        '<article class="zf-fullpost-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<span style="font-size:11px;color:#a8b3d4;">' + (p.kind === "reel" ? "🎬 Reel" : "🖼️ Post") + ' • ' + esc(p.timeLabel || "Just now") + '</span>' +
+            '<span class="zf-ext-pill">' + (isOnlyMe ? "🔒 Only Me" : "🌍 Everyone") + '</span>' +
+          '</div>' +
+          (p.title ? '<div style="font-size:14.5px;font-weight:800;">' + esc(p.title) + '</div>' : '') +
+          (p.caption ? '<div style="font-size:13px;line-height:1.45;color:#e6ebfc;white-space:pre-line;">' + esc(p.caption) + '</div>' : '') +
+          (p.tags ? '<div style="font-size:12px;color:#8ab4ff;font-weight:600;">' + esc(p.tags) + '</div>' : '') +
+          mediaHtml +
+          '<div class="zf-allpost-acts">' +
+            '<button type="button" class="zf-ext-mini-btn danger" onclick="zfProfilePostAction(\'' + p.id + '\', \'delete\')">🗑️ Delete</button>' +
+            '<button type="button" class="zf-ext-mini-btn" onclick="zfProfilePostAction(\'' + p.id + '\', \'hide\')">🙈 Hide</button>' +
+            '<button type="button" class="zf-ext-mini-btn" onclick="zfProfilePostAction(\'' + p.id + '\', \'private\')">🔒 Only Me</button>' +
+            '<button type="button" class="zf-ext-mini-btn" onclick="zfProfilePostAction(\'' + p.id + '\', \'public\')">🌍 Everyone</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+  }
+
+  function renderFullBlocklistPage() {
+    const list = safeRead("zipfly_blocklist_v1", []);
+    const pill = document.getElementById("zfPageBlockPill");
+    const box = document.getElementById("zfPageBlocklistContent");
+    if (!list.length) {
+      if (pill) pill.textContent = "No one";
+      if (box) box.textContent = "No one";
+      return;
+    }
+    if (pill) pill.textContent = String(list.length);
+    if (box) {
+      box.innerHTML = list.map((u) => '<div style="padding:5px 0;">• ' + esc(u) + '</div>').join("");
+    }
+  }
+
+  function openOverlayPage(pageId) {
+    zfCloseAllSubPages();
+    renderFullMatchHistoryPage();
+    renderFullAllPostPage();
+    renderFullBlocklistPage();
+    const target = document.getElementById(pageId);
+    if (target) target.classList.add("open");
+  }
+
+  // Intercept clicks on the 4 profile extra cards to open full pages instead of inline accordion
+  document.addEventListener("click", function (e) {
+    const head = e.target.closest("#zfProfileExtrasWrap .zf-ext-head");
+    if (!head) return;
+    const card = head.closest(".zf-ext-card");
+    if (!card || !PAGE_MAP[card.id]) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+    card.classList.remove("open");
+    openOverlayPage(PAGE_MAP[card.id]);
+  }, true);
+
+  setInterval(function () {
+    if (document.getElementById("zfPageMatchHistory")?.classList.contains("open")) {
+      renderFullMatchHistoryPage();
+    }
+    if (document.getElementById("zfPageAllPost")?.classList.contains("open")) {
+      renderFullAllPostPage();
+    }
+    if (document.getElementById("zfPageBlocklist")?.classList.contains("open")) {
+      renderFullBlocklistPage();
+    }
+  }, 700);
+})();
+           </script>
+  
   
 </body>
 </html>
