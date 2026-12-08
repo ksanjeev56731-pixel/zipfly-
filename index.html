@@ -3903,6 +3903,34 @@ document.addEventListener("click", function (e) {
 })();
 </script>
   
+<style>
+  html, body {
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+</style>
+<script>
+(function () {
+  function hidePostsTab() {
+    var nodes = document.querySelectorAll("button, a, div, span, [role='tab']");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.id === "zfQuickPostsBtn" || el.closest("#zfPostsView") || el.closest("#zfPvComposer")) continue;
+      if (el.children.length > 3) continue;
+      var txt = (el.textContent || "").replace(/🔒/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (txt === "posts" || txt === "post") {
+        var target = el.closest("button, a, [role='tab']") || el;
+        target.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+  hidePostsTab();
+  setTimeout(hidePostsTab, 500);
+  setTimeout(hidePostsTab, 1500);
+  var obs = new MutationObserver(hidePostsTab);
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
   
 </body>
 </html>
