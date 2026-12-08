@@ -4055,7 +4055,73 @@ document.addEventListener("click", function (e) {
   setInterval(runAll, 700);
 })();
 </script>
-  
+
+<style>
+  /* Unlock Posts tab */
+  #nav-posts {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  #nav-posts.locked {
+    filter: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Remove old floating Posts button */
+  #zfQuickPostsBtn {
+    display: none !important;
+  }
+</style><script>
+(function () {
+  function unlockPostsTab() {
+    const postsTab = document.getElementById("nav-posts");
+    const floatingBtn = document.getElementById("zfQuickPostsBtn");
+
+    if (postsTab) {
+      postsTab.classList.remove("locked");
+      postsTab.removeAttribute("onclick");
+
+      const labels = postsTab.querySelectorAll("span");
+      if (labels.length > 1) {
+        labels[1].textContent = "Posts";
+      }
+
+      postsTab.style.setProperty("display", "flex", "important");
+      postsTab.style.setProperty("visibility", "visible", "important");
+    }
+
+    if (floatingBtn) {
+      floatingBtn.style.setProperty("display", "none", "important");
+    }
+  }
+
+  unlockPostsTab();
+
+  // Keep Posts tab visible if old scripts try hiding it
+  setInterval(unlockPostsTab, 500);
+
+  // Open existing Posts section when bottom Posts tab is clicked
+  document.addEventListener("click", function (e) {
+    const tab = e.target.closest("#nav-posts");
+
+    if (tab) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      const postsView = document.getElementById("zfPostsView");
+
+      if (postsView) {
+        postsView.classList.add("zf-open");
+      }
+    }
+  }, true);
+
+})();
+</script>
   
 </body>
 </html>
