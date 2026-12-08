@@ -3905,7 +3905,7 @@ document.addEventListener("click", function (e) {
   
 <script>
 (function () {
-  function fixPostsButtonOnly() {
+  function keepMainTabsAndHideOnlyLockedPosts() {
     var qBtn = document.getElementById("zfQuickPostsBtn");
     if (qBtn) {
       qBtn.style.setProperty("display", "flex", "important");
@@ -3913,26 +3913,27 @@ document.addEventListener("click", function (e) {
       qBtn.style.setProperty("opacity", "1", "important");
     }
 
-    var all = document.querySelectorAll("button, a, div, span");
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (!el || el.id === "zfQuickPostsBtn" || el.closest("#zfQuickPostsBtn") || el.closest("#zfPostsView") || el.closest("#zfPvComposer")) continue;
-      if (el.textContent && el.textContent.indexOf("🔒") !== -1 && /posts?/i.test(el.textContent)) {
-        var row = el.closest("button, a, [role='tab']") || el;
-        if (row && row.id !== "zfQuickPostsBtn" && !row.closest("#zfQuickPostsBtn")) {
-          row.style.setProperty("display", "none", "important");
-        }
+    var candidates = document.querySelectorAll("nav button, nav a, footer button, footer a, [role='tab'], .bottom-nav button, .bottom-nav a");
+    for (var i = 0; i < candidates.length; i++) {
+      var item = candidates[i];
+      if (!item || item.id === "zfQuickPostsBtn" || item.closest("#zfQuickPostsBtn") || item.closest("#zfPostsView") || item.closest("#zfPvComposer")) continue;
+      var raw = (item.textContent || "").trim().toLowerCase();
+      var clean = raw.replace(/🔒/g, "").replace(/\s+/g, " ").trim();
+      if ((clean === "posts" || clean === "post") && raw.indexOf("🔒") !== -1) {
+        item.style.setProperty("display", "none", "important");
+      } else {
+        if (item.style.display === "none") item.style.removeProperty("display");
       }
     }
   }
 
-  fixPostsButtonOnly();
-  setTimeout(fixPostsButtonOnly, 400);
-  setTimeout(fixPostsButtonOnly, 1200);
-  var obs = new MutationObserver(fixPostsButtonOnly);
+  keepMainTabsAndHideOnlyLockedPosts();
+  setTimeout(keepMainTabsAndHideOnlyLockedPosts, 500);
+  var obs = new MutationObserver(keepMainTabsAndHideOnlyLockedPosts);
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  
   
  <style>
   #zfPostsView,
