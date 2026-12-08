@@ -8137,6 +8137,45 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
   
+<style id="zfHideCreatePanelDefaultGlitch">
+  /* Stop any oversized/floating Default: Official glitch while Create Title panel is open */
+  #zfCreateTitlePanel.open ~ .zf-official-title-badge,
+  #zfTitleEditorSection:has(#zfCreateTitlePanel.open) > .zf-official-title-badge,
+  #zfTitleEditorSection:has(#zfCreateTitlePanel.open) [class*="default"] {
+    display: none !important;
+  }
+</style>
+
+<script id="zfLockDefaultOfficialGlitch">
+(() => {
+  if (window.__zfDefaultOfficialGlitchFixed) return;
+  window.__zfDefaultOfficialGlitchFixed = true;
+
+  const cleanGlitchBadge = () => {
+    const panel = document.getElementById("zfCreateTitlePanel");
+    const panelOpen = !!(panel && (panel.classList.contains("open") || getComputedStyle(panel).display !== "none"));
+
+    document.querySelectorAll("div, span, button, label").forEach((el) => {
+      if (el.closest("#zfSteadyProfWrap") || el.closest("#zfSteadyPubWrap") || el.closest("#zfSavedTitlesVault") || el.id === "zfSavedTitleSelect") {
+        return;
+      }
+      const txt = (el.textContent || "").trim();
+      if (txt === "Default: Official") {
+        const rect = el.getBoundingClientRect();
+        if (panelOpen || rect.height > 36 || rect.width > 180) {
+          el.style.display = "none";
+          el.style.visibility = "hidden";
+          el.style.pointerEvents = "none";
+        }
+      }
+    });
+  };
+
+  cleanGlitchBadge();
+  setInterval(cleanGlitchBadge, 180);
+})();
+</script>
+  
   
 </body>
 </html>
