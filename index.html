@@ -6596,5 +6596,325 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 
+<style>
+  .zf-worn-titles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    max-width: 460px;
+    margin: 8px auto 6px;
+    padding: 0 4px;
+    box-sizing: border-box;
+  }
+  .zf-worn-titles-grid .zf-official-title-badge {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 6px;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .zf-worn-titles-grid .zf-official-title-badge::after {
+    font-size: 10.5px;
+  }
+</style>
+
+<script>
+(function () {
+  const TITLE_KEY = "zipfly_title_state_v1";
+  const CUSTOM_LIST_KEY = "zipfly_custom_titles_v1";
+  const WORN_IDS_KEY = "zipfly_worn_title_ids_v1";
+
+  const OFFICIAL_BASE = {
+    id: "__official__",
+    custom: false,
+    worn: true,
+    titleName: "Official",
+    mode: "normal",
+    color1: "#2563eb",
+    color2: "#0284c7",
+    textColor: "#e0f2fe",
+    imageUrl: "",
+    shine: true
+  };
+
+  function readJson(key, fb) {
+    try {
+      const r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : fb;
+    } catch (_) {
+      return fb;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function getCatalog() {
+    const raw = readJson(CUSTOM_LIST_KEY, []);
+    const customList = Array.isArray(raw) ? raw.filter((x) => x && x.id !== "__official__") : [];
+    const seen = new Set();
+    const cleanCustom = [];
+    for (const item of customList) {
+      const id = item.id || ("ct_" + Math.random().toString(36).slice(2, 9));
+      if (seen.has(id)) continue;
+      seen.add(id);
+      cleanCustom.push(Object.assign({}, item, { id: id, custom: true }));
+    }
+    return [Object.assign({}, OFFICIAL_BASE), ...cleanCustom];
+  }
+
+  function getWornIds(catalog) {
+    const validIds = new Set(catalog.map((t) => t.id));
+    let wornIds = readJson(WORN_IDS_KEY, null);
+
+    if (!Array.isArray(wornIds)) {
+      const st = readJson(TITLE_KEY, null);
+      if (st && st.worn === false) {
+        wornIds = [];
+      } else if (st && st.custom && st.id) {
+        wornIds = [st.id];
+      } else {
+        wornIds = ["__official__"];
+      }
+    }
+
+    const filtered = [];
+    const seen = new Set();
+    for (const id of wornIds) {
+      if (validIds.has(id) && !seen.has(id)) {
+        seen.add(id);
+        filtered.push(id);
+      }
+    }
+    writeJson(WORN_IDS_KEY, filtered);
+    return filtered;
+  }
+
+  function styleBadgeElement(el, t) {
+    el.className = "zf-official-title-badge";
+    el.textContent = (t.titleName && String(t.titleName).trim()) || "Official";
+
+    const isCustom = Boolean(t.custom && t.id !== "__official__");
+    el.classList.toggle("zf-custom-title-shine", Boolean(isCustom && t.shine !== false));
+
+    if (!isCustom) {
+      el.style.background = "";
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+      el.style.color = "";
+      el.style.borderColor = "";
+      el.style.boxShadow = "";
+      return;
+    }
+
+    const c1 = t.color1 || "#2563eb";
+    const c2 = t.color2 || "#facc15";
+    const mode = t.mode || "normal";
+    const imgUrl = (t.imageUrl || "").trim();
+
+    let bg = c1;
+    if (mode === "mix") {
+      bg = "linear-gradient(135deg, " + c1 + ", " + c2 + ")";
+    }
+    if (imgUrl) {
+      const safeUrl = imgUrl.replace(/"/g, "%22");
+      if (mode === "mix") {
+        bg = "linear-gradient(135deg, " + c1 + "b8, " + c2 + "b8), url(\"" + safeUrl + "\")";
+      } else {
+        bg = "linear-gradient(rgba(10, 7, 22, 0.42), rgba(10, 7, 22, 0.42)), url(\"" + safeUrl + "\")";
+      }
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+    } else {
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+    }
+
+    el.style.background = bg;
+    el.style.color = t.textColor || "#ffffff";
+    el.style.borderColor = c2;
+    el.style.boxShadow = t.shine !== false
+      ? "0 0 15px " + c1 + "99"
+      : "0 4px 12px rgba(0, 0, 0, 0.35)";
+  }
+
+  function ensureGridContainer(gridId, anchorEl, fallbackParent) {
+    let grid = document.getElementById(gridId);
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.id = gridId;
+      grid.className = "zf-worn-titles-grid";
+    }
+    if (anchorEl && anchorEl.parentElement) {
+      if (grid.previousElementSibling !== anchorEl) {
+        anchorEl.insertAdjacentElement("afterend", grid);
+      }
+    } else if (fallbackParent && grid.parentElement !== fallbackParent) {
+      fallbackParent.prepend(grid);
+    }
+    return grid;
+  }
+
+  function renderMultiWornGrids(wornTitles) {
+    const profUser = document.querySelector("#zfProfileView .zfp-user");
+    const profGrid = ensureGridContainer("zfProfileWornTitlesGrid", profUser, document.getElementById("zfProfileView"));
+
+    const pubName = document.getElementById("zfpPublicName");
+    const pubAnchor = (pubName && pubName.nextElementSibling) ? pubName.nextElementSibling : pubName;
+    const pubGrid = ensureGridContainer("zfPublicWornTitlesGrid", pubAnchor, document.querySelector("#zfPublicProfile .zf-public-info"));
+
+    [profGrid, pubGrid].forEach((grid, gIdx) => {
+      if (!grid) return;
+      if (!wornTitles.length) {
+        grid.style.display = "none";
+        grid.innerHTML = "";
+        return;
+      }
+      grid.style.display = "grid";
+      grid.innerHTML = "";
+      wornTitles.forEach((t, tIdx) => {
+        const badge = document.createElement("div");
+        badge.id = (gIdx === 0 ? "zfProfWornBadge_" : "zfPubWornBadge_") + tIdx;
+        styleBadgeElement(badge, t);
+        grid.appendChild(badge);
+      });
+    });
+
+    // Hide legacy single badge if present so no duplicate appears
+    ["zfProfileTitleBadge", "zfPublicTitleBadge"].forEach((id) => {
+      const oldBadge = document.getElementById(id);
+      if (oldBadge) oldBadge.style.display = "none";
+    });
+  }
+
+  function syncMultiWearVaultAndGrids() {
+    const catalog = getCatalog();
+    const wornIds = getWornIds(catalog);
+    const wornSet = new Set(wornIds);
+    const wornTitles = catalog.filter((t) => wornSet.has(t.id));
+
+    renderMultiWornGrids(wornTitles);
+
+    const statusEl = document.getElementById("zfTitleStatusText");
+    if (statusEl) {
+      if (!wornTitles.length) {
+        statusEl.textContent = "Status: No title currently worn";
+      } else {
+        const names = wornTitles.map((x) => x.titleName).join(", ");
+        statusEl.textContent = "Wearing (" + wornTitles.length + "): " + names;
+      }
+    }
+
+    const vault = document.getElementById("zfSavedTitlesVault");
+    if (vault) {
+      vault.innerHTML =
+        '<div style="font-size:11.5px;font-weight:800;color:#fde047;">Saved Titles (' + catalog.length + ') • Worn: ' + wornTitles.length + '</div>' +
+        catalog.map((t) => {
+          const isWorn = wornSet.has(t.id);
+          const safeName = String(t.titleName || "Official").replace(/</g, "&lt;");
+          return (
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);">' +
+              '<span style="font-size:12px;font-weight:700;color:' + (isWorn ? "#fde047" : "#f8fafc") + ';">' +
+                safeName + (isWorn ? " • Worn" : "") +
+              '</span>' +
+              '<div style="display:flex;gap:5px;">' +
+                '<button type="button" class="zf-ext-mini-btn ' + (isWorn ? "" : "pri") + '" data-multi-toggle-id="' + t.id + '" style="padding:4px 8px;font-size:11px;">' +
+                  (isWorn ? "Unwear" : "Wear") +
+                '</button>' +
+                (t.id !== "__official__"
+                  ? '<button type="button" class="zf-ext-mini-btn danger" data-multi-del-id="' + t.id + '" style="padding:4px 8px;font-size:11px;">Delete</button>'
+                  : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const toggleBtn = e.target.closest("[data-multi-toggle-id]");
+    if (toggleBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+      const id = toggleBtn.getAttribute("data-multi-toggle-id");
+      const catalog = getCatalog();
+      let wornIds = getWornIds(catalog);
+      if (wornIds.includes(id)) {
+        wornIds = wornIds.filter((x) => x !== id);
+      } else {
+        wornIds = [...wornIds, id];
+      }
+      writeJson(WORN_IDS_KEY, wornIds);
+      writeJson(TITLE_KEY, Object.assign({}, catalog.find((x) => wornIds.includes(x.id)) || OFFICIAL_BASE, { worn: wornIds.length > 0 }));
+      syncMultiWearVaultAndGrids();
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-multi-del-id]");
+    if (delBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+      const delId = delBtn.getAttribute("data-multi-del-id");
+      const nextCustom = getCatalog().filter((x) => x.id !== "__official__" && x.id !== delId);
+      writeJson(CUSTOM_LIST_KEY, nextCustom);
+      const nextWorn = getWornIds([Object.assign({}, OFFICIAL_BASE), ...nextCustom]).filter((x) => x !== delId);
+      writeJson(WORN_IDS_KEY, nextWorn);
+      syncMultiWearVaultAndGrids();
+      return;
+    }
+
+    // Auto-add newly created custom title to worn list without removing previous worn titles
+    if (e.target && e.target.id === "zfSaveAndWearCustomTitle") {
+      setTimeout(function () {
+        const catalog = getCatalog();
+        const latestCustom = catalog.find((x) => x.id !== "__official__");
+        const wornIds = getWornIds(catalog);
+        if (latestCustom && !wornIds.includes(latestCustom.id)) {
+          wornIds.push(latestCustom.id);
+          writeJson(WORN_IDS_KEY, wornIds);
+        }
+        syncMultiWearVaultAndGrids();
+      }, 60);
+    }
+
+    if (e.target && e.target.id === "zfRemoveTitleBtn") {
+      setTimeout(function () {
+        writeJson(WORN_IDS_KEY, []);
+        syncMultiWearVaultAndGrids();
+      }, 30);
+    }
+
+    if (e.target && e.target.id === "zfWearTitleBtn") {
+      setTimeout(function () {
+        const catalog = getCatalog();
+        const wornIds = getWornIds(catalog);
+        if (!wornIds.length) {
+          writeJson(WORN_IDS_KEY, ["__official__"]);
+        }
+        syncMultiWearVaultAndGrids();
+      }, 30);
+    }
+  }, true);
+
+  syncMultiWearVaultAndGrids();
+  setInterval(syncMultiWearVaultAndGrids, 700);
+})();
+        </script>
+  
+
 </body>
 </html>
