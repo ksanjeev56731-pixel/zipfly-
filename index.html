@@ -4122,6 +4122,152 @@ document.addEventListener("click", function (e) {
 
 })();
 </script>
+
+<style>
+.zf-post-menu-wrap {
+  position: relative;
+  margin-left: auto;
+}
+.zf-post-menu-btn {
+  background: rgba(255,255,255,.12);
+  color: white;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 9px;
+  padding: 5px 11px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.zf-post-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 38px;
+  z-index: 99999;
+  min-width: 145px;
+  background: #20243a;
+  border: 1px solid #555;
+  border-radius: 12px;
+  padding: 6px;
+}
+.zf-post-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  color: white;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.zf-post-menu button:active {
+  background: #414665;
+}
+</style>
+
+<script>
+(function () {
+  const KEY = "zf_posts_reels_v1";
+  const HIDDEN = "zf_hidden_posts";
+  const PRIVATE = "zf_private_posts";
+
+  function getList(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+    catch(e) { return []; }
+  }
+
+  function saveList(key, list) {
+    localStorage.setItem(key, JSON.stringify(list));
+  }
+
+  function setupPosts() {
+    document.querySelectorAll("#zfPvFeed .zf-pv-post").forEach(card => {
+      const id = card.getAttribute("data-id");
+      if (!id || card.dataset.menuReady) return;
+
+      card.dataset.menuReady = "yes";
+
+      const author = card.querySelector(".zf-pv-post-head .zf-pv-author");
+      if (author) {
+        const name = author.querySelector("div div");
+        if (name) name.textContent = "ZIPFLY";
+      }
+
+      const head = card.querySelector(".zf-pv-post-head");
+      if (!head) return;
+
+      const wrap = document.createElement("div");
+      wrap.className = "zf-post-menu-wrap";
+      wrap.innerHTML = `
+        <button class="zf-post-menu-btn" type="button">⋮</button>
+        <div class="zf-post-menu">
+          <button data-action="delete">🗑️ Delete</button>
+          <button data-action="hide">🙈 Hide for me</button>
+          <button data-action="private">🔒 Only Me</button>
+          <button data-action="public">🌍 Everyone</button>
+        </div>
+      `;
+      head.appendChild(wrap);
+
+      wrap.querySelector(".zf-post-menu-btn").onclick = function(e) {
+        e.stopPropagation();
+        const menu = wrap.querySelector(".zf-post-menu");
+        menu.style.display = menu.style.display === "block" ? "none" : "block";
+      };
+
+      wrap.querySelectorAll("[data-action]").forEach(btn => {
+        btn.onclick = function() {
+          const action = btn.dataset.action;
+          let items = getList(KEY);
+          const hidden = getList(HIDDEN);
+          const privatePosts = getList(PRIVATE);
+
+          if (action === "delete") {
+            if (!confirm("Delete this post?")) return;
+            saveList(KEY, items.filter(x => x.id !== id));
+            card.remove();
+            location.reload();
+          }
+
+          if (action === "hide") {
+            if (!hidden.includes(id)) hidden.push(id);
+            saveList(HIDDEN, hidden);
+            card.remove();
+          }
+
+          if (action === "private") {
+            if (!privatePosts.includes(id)) privatePosts.push(id);
+            saveList(PRIVATE, privatePosts);
+            alert("Post set to Only Me.");
+            wrap.querySelector(".zf-post-menu").style.display = "none";
+          }
+
+          if (action === "public") {
+            saveList(PRIVATE, privatePosts.filter(x => x !== id));
+            alert("Post is visible to everyone.");
+            wrap.querySelector(".zf-post-menu").style.display = "none";
+          }
+        };
+      });
+
+      if (getList(HIDDEN).includes(id)) card.remove();
+    });
+  }
+
+  setupPosts();
+
+  new MutationObserver(setupPosts).observe(
+    document.getElementById("zfPvFeed") || document.body,
+    { childList: true, subtree: true }
+  );
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest(".zf-post-menu-wrap")) {
+      document.querySelectorAll(".zf-post-menu").forEach(m => m.style.display = "none");
+    }
+  });
+})();
+</script>
   
 </body>
 </html>
