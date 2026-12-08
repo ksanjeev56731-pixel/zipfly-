@@ -7506,7 +7506,358 @@ document.addEventListener("DOMContentLoaded", function () {
   setInterval(renderSteadyAll, 650);
 })();
 </script>
-  
+
+<style id="zfLockSteadyTitlesStyle">
+  .zf-steady-badge,
+  .zf-steady-badge::before,
+  .zf-steady-badge::after,
+  .zf-titles-block-wrap,
+  .zf-worn-titles-grid {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Hide older duplicate wrappers so only ONE clean TITLES block shows */
+  #zfProfileTitlesBlock,
+  #zfPublicTitlesBlock,
+  #zfProfileWornTitlesGrid,
+  #zfPublicWornTitlesGrid,
+  #zfProfileTitleBadge,
+  #zfPublicTitleBadge {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Keep only the first steady wrap per profile view if anything ever duplicates */
+  #zfProfileView #zfSteadyProfWrap ~ #zfSteadyProfWrap,
+  #zfPublicProfile #zfSteadyPubWrap ~ #zfSteadyPubWrap {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__zfSteadyLockInstalled) return;
+  window.__zfSteadyLockInstalled = true;
+
+  // Clear older intervals if stored anywhere, and stop older loops from clobbering
+  const CUSTOM_LIST_KEY = "zipfly_custom_titles_v1";
+  const WORN_IDS_KEY = "zipfly_worn_title_ids_v1";
+  const DELETED_OFFICIAL_KEY = "zipfly_official_deleted_v1";
+
+  const OFFICIAL_YWB = {
+    id: "__official__",
+    custom: false,
+    titleName: "Official",
+    mode: "mix",
+    color1: "#facc15",
+    color2: "#111827",
+    textColor: "#09090b",
+    imageUrl: "",
+    shine: true,
+    isOfficialPreset: true
+  };
+
+  let lastRenderedSig = "";
+  let lastVaultSig = "";
+
+  function readJson(key, fb) {
+    try {
+      const r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : fb;
+    } catch (_) {
+      return fb;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function buildCatalog() {
+    const officialDeleted = Boolean(readJson(DELETED_OFFICIAL_KEY, false));
+    const rawCustom = readJson(CUSTOM_LIST_KEY, []);
+    const list = Array.isArray(rawCustom) ? rawCustom : [];
+    const seen = new Set();
+    const cleanCustom = [];
+
+    for (const item of list) {
+      if (!item) continue;
+      const id = item.id || ("ct_" + Math.random().toString(36).slice(2, 9));
+      if (id === "__official__" || seen.has(id)) continue;
+      seen.add(id);
+      cleanCustom.push({
+        id: id,
+        custom: true,
+        titleName: (item.titleName && String(item.titleName).trim()) || "Specials",
+        mode: item.mode === "mix" ? "mix" : "normal",
+        color1: item.color1 || "#2563eb",
+        color2: item.color2 || "#facc15",
+        textColor: item.textColor || "#ffffff",
+        imageUrl: item.imageUrl || "",
+        shine: item.shine !== false,
+        isOfficialPreset: false
+      });
+    }
+
+    return officialDeleted ? cleanCustom : [Object.assign({}, OFFICIAL_YWB), ...cleanCustom];
+  }
+
+  function buildWornIds(catalog) {
+    const valid = new Set(catalog.map((x) => x.id));
+    let worn = readJson(WORN_IDS_KEY, null);
+    if (!Array.isArray(worn)) {
+      worn = catalog.length ? [catalog[0].id] : [];
+    }
+    const clean = [];
+    for (const id of worn) {
+      if (valid.has(id) && !clean.includes(id)) clean.push(id);
+    }
+    writeJson(WORN_IDS_KEY, clean);
+    return clean;
+  }
+
+  function styleBadge(el, t) {
+    el.className = "zf-steady-badge" + (t.shine !== false ? " zf-shine-on" : "");
+    el.textContent = (t.titleName && String(t.titleName).trim()) || "Title";
+    el.style.background = "";
+    el.style.backgroundImage = "";
+    el.style.backgroundSize = "";
+    el.style.backgroundPosition = "";
+    el.style.color = "";
+    el.style.borderColor = "";
+    el.style.textShadow = "";
+
+    if (t.isOfficialPreset || t.id === "__official__") {
+      el.classList.add("zf-official-ywb");
+      if (t.imageUrl && t.imageUrl.trim()) {
+        const safeUrl = t.imageUrl.trim().replace(/"/g, "%22");
+        el.style.backgroundImage =
+          'linear-gradient(135deg, rgba(250,204,21,0.72), rgba(255,255,255,0.68), rgba(17,24,39,0.78)), url("' + safeUrl + '")';
+        el.style.backgroundSize = "cover";
+        el.style.backgroundPosition = "center";
+      }
+      return;
+    }
+
+    const c1 = t.color1 || "#2563eb";
+    const c2 = t.color2 || "#ec4899";
+    const mode = t.mode || "normal";
+    const imgUrl = (t.imageUrl || "").trim();
+
+    let bg = c1;
+    if (mode === "mix") {
+      bg = "linear-gradient(135deg, " + c1 + ", " + c2 + ")";
+    }
+    if (imgUrl) {
+      const safeUrl = imgUrl.replace(/"/g, "%22");
+      bg = mode === "mix"
+        ? 'linear-gradient(135deg, ' + c1 + 'b8, ' + c2 + 'b8), url("' + safeUrl + '")'
+        : 'linear-gradient(rgba(10, 7, 22, 0.45), rgba(10, 7, 22, 0.45)), url("' + safeUrl + '")';
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+    }
+
+    el.style.background = bg;
+    el.style.color = t.textColor || "#ffffff";
+    el.style.borderColor = mode === "mix" ? c2 : c1;
+  }
+
+  function ensureBlock(wrapId, gridId, headingId, anchorEl, fallbackParent) {
+    let wrap = document.getElementById(wrapId);
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = wrapId;
+      wrap.className = "zf-titles-block-wrap";
+
+      const h = document.createElement("div");
+      h.id = headingId;
+      h.className = "zf-titles-heading-label";
+      h.textContent = "Titles";
+
+      const g = document.createElement("div");
+      g.id = gridId;
+      g.className = "zf-worn-titles-grid";
+
+      wrap.appendChild(h);
+      wrap.appendChild(g);
+    }
+
+    if (anchorEl && anchorEl.parentElement && wrap.previousElementSibling !== anchorEl) {
+      anchorEl.insertAdjacentElement("afterend", wrap);
+    } else if (!anchorEl && fallbackParent && wrap.parentElement !== fallbackParent) {
+      fallbackParent.prepend(wrap);
+    }
+
+    return { wrap: wrap, grid: document.getElementById(gridId) };
+  }
+
+  function syncSteadyWithoutFlicker(force) {
+    const catalog = buildCatalog();
+    const wornIds = buildWornIds(catalog);
+    const wornSet = new Set(wornIds);
+    const wornTitles = catalog.filter((t) => wornSet.has(t.id));
+
+    const profUser = document.querySelector("#zfProfileView .zfp-user");
+    const profBox = ensureBlock(
+      "zfSteadyProfWrap",
+      "zfSteadyProfGrid",
+      "zfSteadyProfHeading",
+      profUser,
+      document.getElementById("zfProfileView")
+    );
+
+    const pubName = document.getElementById("zfpPublicName");
+    const pubAnchor = (pubName && pubName.nextElementSibling) ? pubName.nextElementSibling : pubName;
+    const pubParent = document.querySelector("#zfPublicProfile .zf-public-info") || document.getElementById("zfPublicProfile");
+    const pubBox = ensureBlock(
+      "zfSteadyPubWrap",
+      "zfSteadyPubGrid",
+      "zfSteadyPubHeading",
+      pubAnchor,
+      pubParent
+    );
+
+    const sig = JSON.stringify(wornTitles) + "|" +
+      (profBox.grid ? profBox.grid.children.length : 0) + "|" +
+      (pubBox.grid ? pubBox.grid.children.length : 0);
+
+    if (force || sig !== lastRenderedSig) {
+      lastRenderedSig = sig;
+      [profBox, pubBox].forEach((box) => {
+        if (!box || !box.wrap || !box.grid) return;
+        if (!wornTitles.length) {
+          box.wrap.style.display = "none";
+          box.grid.innerHTML = "";
+          return;
+        }
+        box.wrap.style.display = "flex";
+        const frag = document.createDocumentFragment();
+        wornTitles.forEach((t) => {
+          const b = document.createElement("div");
+          styleBadge(b, t);
+          frag.appendChild(b);
+        });
+        box.grid.replaceChildren(frag);
+      });
+    }
+
+    const vault = document.getElementById("zfSavedTitlesVault");
+    const vaultSig = JSON.stringify(catalog) + "|" + JSON.stringify(wornIds);
+    if (vault && (force || vaultSig !== lastVaultSig)) {
+      lastVaultSig = vaultSig;
+      vault.innerHTML =
+        '<div style="font-size:11.5px;font-weight:800;color:#fde047;">Saved Titles (' + catalog.length + ') • Worn: ' + wornTitles.length + '</div>' +
+        (catalog.length
+          ? catalog.map((t) => {
+              const isWorn = wornSet.has(t.id);
+              const safeName = String(t.titleName || "Title").replace(/</g, "&lt;");
+              return (
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);">' +
+                  '<span style="font-size:12px;font-weight:700;color:' + (isWorn ? "#fde047" : "#f8fafc") + ';">' +
+                    safeName + (isWorn ? " • Worn" : "") +
+                  '</span>' +
+                  '<div style="display:flex;gap:5px;">' +
+                    '<button type="button" class="zf-ext-mini-btn ' + (isWorn ? "" : "pri") + '" data-steady-toggle="' + t.id + '" style="padding:4px 8px;font-size:11px;">' +
+                      (isWorn ? "Unwear" : "Wear") +
+                    '</button>' +
+                    '<button type="button" class="zf-ext-mini-btn danger" data-steady-del="' + t.id + '" style="padding:4px 8px;font-size:11px;">Delete</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("")
+          : '<div style="font-size:11.5px;color:#cbd5e1;">Koi title nahi bacha. "+ Create Title" se naya bana lo.</div>');
+    }
+
+    const statusEl = document.getElementById("zfTitleStatusText");
+    if (statusEl) {
+      const nextText = wornTitles.length
+        ? "Wearing (" + wornTitles.length + "): " + wornTitles.map((x) => x.titleName).join(", ")
+        : "Status: No title currently worn";
+      if (statusEl.textContent !== nextText) statusEl.textContent = nextText;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const tBtn = e.target.closest("[data-steady-toggle]");
+    if (tBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+      const id = tBtn.getAttribute("data-steady-toggle");
+      const catalog = buildCatalog();
+      let worn = buildWornIds(catalog);
+      worn = worn.includes(id) ? worn.filter((x) => x !== id) : [...worn, id];
+      writeJson(WORN_IDS_KEY, worn);
+      syncSteadyWithoutFlicker(true);
+      return;
+    }
+
+    const dBtn = e.target.closest("[data-steady-del]");
+    if (dBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+      const delId = dBtn.getAttribute("data-steady-del");
+      if (delId === "__official__") {
+        writeJson(DELETED_OFFICIAL_KEY, true);
+      } else {
+        const nextCustom = buildCatalog().filter((x) => x.id !== "__official__" && x.id !== delId);
+        writeJson(CUSTOM_LIST_KEY, nextCustom);
+      }
+      const nextCatalog = buildCatalog();
+      const nextWorn = buildWornIds(nextCatalog).filter((x) => x !== delId);
+      writeJson(WORN_IDS_KEY, nextWorn);
+      syncSteadyWithoutFlicker(true);
+      return;
+    }
+
+    if (e.target && e.target.id === "zfSaveAndWearCustomTitle") {
+      setTimeout(function () {
+        const rawName = (document.getElementById("zfCustomTitleText")?.value || "").trim() || "Specials";
+        const mode = document.getElementById("zfCustomTitleMode")?.value || "normal";
+        const color1 = document.getElementById("zfCustomColor1")?.value || "#2563eb";
+        const color2 = document.getElementById("zfCustomColor2")?.value || "#facc15";
+        const textColor = document.getElementById("zfCustomTextColor")?.value || "#ffffff";
+        const imageUrl = (document.getElementById("zfCustomImageUrl")?.value || "").trim();
+        const shine = Boolean(document.getElementById("zfCustomShineCheck")?.checked);
+
+        const newId = "ct_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const created = {
+          id: newId,
+          custom: true,
+          titleName: rawName,
+          mode: mode,
+          color1: color1,
+          color2: color2,
+          textColor: textColor,
+          imageUrl: imageUrl,
+          shine: shine,
+          isOfficialPreset: false
+        };
+
+        const existingCustom = buildCatalog().filter((x) => x.id !== "__official__");
+        writeJson(CUSTOM_LIST_KEY, [created, ...existingCustom].slice(0, 30));
+
+        const catalog = buildCatalog();
+        const worn = buildWornIds(catalog);
+        if (!worn.includes(newId)) worn.push(newId);
+        writeJson(WORN_IDS_KEY, worn);
+        syncSteadyWithoutFlicker(true);
+      }, 40);
+    }
+  }, true);
+
+  syncSteadyWithoutFlicker(true);
+  setInterval(function () {
+    syncSteadyWithoutFlicker(false);
+  }, 1500);
+})();
+</script>
   
 </body>
 </html>
