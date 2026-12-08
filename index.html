@@ -4903,6 +4903,501 @@ document.addEventListener("DOMContentLoaded", function () {
   setInterval(runAddonSync, 500);
 })();
       </script>
+
+<style>
+  #zfProfileExtrasWrap {
+    max-width: 520px;
+    margin: 12px auto 24px;
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+    padding: 0 2px;
+  }
+  .zf-ext-card {
+    background: #17112b;
+    border: 1px solid rgba(196, 181, 253, 0.25);
+    border-radius: 16px;
+    padding: 13px 14px;
+    color: #f5f3ff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+  .zf-ext-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .zf-ext-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zf-ext-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, 0.28);
+    color: #e9d5ff;
+    border: 1px solid rgba(196, 181, 253, 0.3);
+  }
+  .zf-ext-body {
+    display: none;
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .zf-ext-card.open .zf-ext-body {
+    display: block;
+  }
+  .zf-mh-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zf-mh-row {
+    background: rgba(11, 8, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .zf-mh-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+  }
+  .zf-mh-meta {
+    font-size: 11px;
+    color: #c4b5fd;
+  }
+  .zf-ext-mini-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(124, 58, 237, 0.3);
+    color: #fff;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .zf-ext-mini-btn.pri {
+    background: linear-gradient(135deg, #00d084, #00a878);
+    color: #061318;
+    border: 0;
+  }
+  .zf-ext-mini-btn.danger {
+    background: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  .zf-allpost-item {
+    background: rgba(11, 8, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .zf-allpost-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .zf-allpost-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .zf-support-box {
+    background: rgba(11, 8, 22, 0.82);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+</style>
+
+<div id="zfProfileExtrasWrap">
+  <!-- 1. MATCH HISTORY -->
+  <div class="zf-ext-card" id="zfCardMatchHistory">
+    <div class="zf-ext-head" onclick="zfToggleExtCard('zfCardMatchHistory')">
+      <div class="zf-ext-title">🎮 Match History</div>
+      <span class="zf-ext-pill" id="zfMhCountPill">0 Matches</span>
+    </div>
+    <div class="zf-ext-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;color:#cbd5e1;">UNO & Ludo session logs</span>
+        <button type="button" class="zf-ext-mini-btn danger" onclick="zfClearMatchHistory()">Clear</button>
+      </div>
+      <div class="zf-mh-list" id="zfMatchHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- 2. ALL POST -->
+  <div class="zf-ext-card" id="zfCardAllPost">
+    <div class="zf-ext-head" onclick="zfToggleExtCard('zfCardAllPost')">
+      <div class="zf-ext-title">🖼️ All Post</div>
+      <span class="zf-ext-pill" id="zfAllPostCountPill">0 Posts</span>
+    </div>
+    <div class="zf-ext-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <span style="font-size:11.5px;color:#cbd5e1;">Your uploaded posts & controls</span>
+        <button type="button" class="zf-ext-mini-btn pri" onclick="zfOpenPostFromProfile()">+ Upload Post</button>
+      </div>
+      <div id="zfProfileAllPostList"></div>
+    </div>
+  </div>
+
+  <!-- 3. SETTING -> SUPPORT (gaganwinoneday) -->
+  <div class="zf-ext-card" id="zfCardSetting">
+    <div class="zf-ext-head" onclick="zfToggleExtCard('zfCardSetting')">
+      <div class="zf-ext-title">⚙️ Setting</div>
+      <span class="zf-ext-pill">Support</span>
+    </div>
+    <div class="zf-ext-body">
+      <div class="zf-support-box">
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;">📩 Support</div>
+        <div style="font-size:12.5px;color:#f8fafc;word-break:break-all;">
+          Mail: <strong id="zfSupportMailText">gaganwinoneday</strong>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="zf-ext-mini-btn pri" onclick="zfCopySupportMail()">Copy Mail</button>
+          <a href="mailto:gaganwinoneday" class="zf-ext-mini-btn" style="text-decoration:none;display:inline-flex;align-items:center;">Send Mail</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. BLOCKLIST (DEFAULT: NO ONE) -->
+  <div class="zf-ext-card" id="zfCardBlocklist">
+    <div class="zf-ext-head" onclick="zfToggleExtCard('zfCardBlocklist')">
+      <div class="zf-ext-title">🚫 Blocklist</div>
+      <span class="zf-ext-pill" id="zfBlockCountPill">No one</span>
+    </div>
+    <div class="zf-ext-body">
+      <div id="zfBlocklistContent" style="font-size:12.5px;color:#cbd5e1;">No one</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MH_KEY = "zipfly_match_history_v1";
+  const POSTS_KEY = "zf_posts_reels_v1";
+  const HIDDEN_KEY = "zf_hidden_posts";
+  const PRIVATE_KEY = "zf_private_posts";
+  const BLOCK_KEY = "zipfly_blocklist_v1";
+
+  let activeMatchSession = null;
+
+  function safeRead(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function safeWrite(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function formatDuration(ms) {
+    const sec = Math.max(1, Math.round(Number(ms || 0) / 1000));
+    if (sec < 60) return sec + "s";
+    const mins = Math.floor(sec / 60);
+    const rem = sec % 60;
+    return mins + "m " + rem + "s";
+  }
+
+  function formatDateTime(ts) {
+    const d = new Date(ts || Date.now());
+    const dateStr = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const timeStr = d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    return dateStr + " • " + timeStr;
+  }
+
+  function recordMatchEntry(entry) {
+    const list = safeRead(MH_KEY, []);
+    list.unshift(entry);
+    safeWrite(MH_KEY, list.slice(0, 60));
+    renderMatchHistory();
+  }
+
+  function beginMatch(gameName, prizeOrStake) {
+    if (activeMatchSession && !activeMatchSession.finished) {
+      recordMatchEntry({
+        id: activeMatchSession.id,
+        game: activeMatchSession.game,
+        result: "Half Played / Left",
+        duration: formatDuration(Date.now() - activeMatchSession.startedAt),
+        when: formatDateTime(activeMatchSession.startedAt),
+        detail: activeMatchSession.detail || ""
+      });
+    }
+    activeMatchSession = {
+      id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      game: gameName,
+      startedAt: Date.now(),
+      finished: false,
+      detail: prizeOrStake ? "Prize: " + prizeOrStake + " Gold" : ""
+    };
+  }
+
+  function finishMatch(gameName, resultLabel, extraDetail) {
+    const now = Date.now();
+    if (activeMatchSession && !activeMatchSession.finished) {
+      activeMatchSession.finished = true;
+      recordMatchEntry({
+        id: activeMatchSession.id,
+        game: gameName || activeMatchSession.game,
+        result: resultLabel,
+        duration: formatDuration(now - activeMatchSession.startedAt),
+        when: formatDateTime(activeMatchSession.startedAt),
+        detail: extraDetail || activeMatchSession.detail || ""
+      });
+      activeMatchSession = null;
+    } else {
+      recordMatchEntry({
+        id: "m_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        game: gameName,
+        result: resultLabel,
+        duration: "0s",
+        when: formatDateTime(now),
+        detail: extraDetail || ""
+      });
+    }
+  }
+
+  // Hook Ludo & UNO starts/finishes automatically without altering original functions
+  const origStartLudo = window.startNewLudo;
+  if (typeof origStartLudo === "function" && !origStartLudo._mhWrapped) {
+    const wrappedLudo = function (...args) {
+      const res = origStartLudo.apply(this, args);
+      const prize = (window.ludoState && window.ludoState.prize) || "";
+      beginMatch("Royal Ludo", prize);
+      return res;
+    };
+    wrappedLudo._mhWrapped = true;
+    window.startNewLudo = wrappedLudo;
+  }
+
+  const origStartUno = window.startNewUno;
+  if (typeof origStartUno === "function" && !origStartUno._mhWrapped) {
+    const wrappedUno = function (...args) {
+      const res = origStartUno.apply(this, args);
+      const prize = (window.unoState && window.unoState.prize) || "";
+      beginMatch("Beach UNO", prize);
+      return res;
+    };
+    wrappedUno._mhWrapped = true;
+    window.startNewUno = wrappedUno;
+  }
+
+  const origBackToHome = window.backToHome;
+  if (typeof origBackToHome === "function" && !origBackToHome._mhWrapped) {
+    const wrappedBack = function (...args) {
+      if (activeMatchSession && !activeMatchSession.finished) {
+        finishMatch(activeMatchSession.game, "Half Played / Left", activeMatchSession.detail);
+      }
+      return origBackToHome.apply(this, args);
+    };
+    wrappedBack._mhWrapped = true;
+    window.backToHome = wrappedBack;
+  }
+
+  // Watch UI banners/labels for win/end states
+  setInterval(function () {
+    if (activeMatchSession && !activeMatchSession.finished) {
+      const ludoStatus = (document.getElementById("ludo-status-text")?.textContent || "").toLowerCase();
+      const unoBanner = (document.getElementById("uno-action-banner")?.textContent || "").toLowerCase();
+
+      if (activeMatchSession.game === "Royal Ludo" && window.ludoState && window.ludoState.gameOver) {
+        const won = ludoStatus.includes("you") || ludoStatus.includes("player 1") || ludoStatus.includes("jeet");
+        finishMatch("Royal Ludo", won ? "Won" : "Not Won", activeMatchSession.detail);
+      } else if (activeMatchSession.game === "Beach UNO" && window.unoState && window.unoState.gameOver) {
+        const won = unoBanner.includes("you") || unoBanner.includes("player 1") || unoBanner.includes("won");
+        finishMatch("Beach UNO", won ? "Won" : "Not Won", activeMatchSession.detail);
+      }
+    }
+  }, 450);
+
+  window.zfToggleExtCard = function (id) {
+    const card = document.getElementById(id);
+    if (card) card.classList.toggle("open");
+  };
+
+  window.zfClearMatchHistory = function () {
+    safeWrite(MH_KEY, []);
+    renderMatchHistory();
+  };
+
+  function renderMatchHistory() {
+    const list = safeRead(MH_KEY, []);
+    const pill = document.getElementById("zfMhCountPill");
+    const box = document.getElementById("zfMatchHistoryList");
+    if (pill) pill.textContent = list.length + (list.length === 1 ? " Match" : " Matches");
+    if (!box) return;
+
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#b9a8d6;padding:6px 2px;">Abhi tak koi match nahi khela gaya.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map((m) =>
+      '<div class="zf-mh-row">' +
+        '<div class="zf-mh-top">' +
+          '<span>' + String(m.game || "Game").replace(/</g, "&lt;") + '</span>' +
+          '<span style="color:#fde047;">' + String(m.result || "").replace(/</g, "&lt;") + '</span>' +
+        '</div>' +
+        '<div class="zf-mh-meta">' +
+          'When: ' + String(m.when || "").replace(/</g, "&lt;") +
+          ' • Duration: ' + String(m.duration || "0s").replace(/</g, "&lt;") +
+          (m.detail ? ' • ' + String(m.detail).replace(/</g, "&lt;") : '') +
+        '</div>' +
+      '</div>'
+    ).join("");
+  }
+
+  window.zfOpenPostFromProfile = function () {
+    const pv = document.getElementById("zfPostsView");
+    if (pv) pv.classList.add("zf-open");
+    const openBtn = document.getElementById("zfOpenPostComposer");
+    if (openBtn) openBtn.click();
+  };
+
+  window.zfProfilePostAction = function (id, action) {
+    let posts = safeRead(POSTS_KEY, []);
+    let hidden = safeRead(HIDDEN_KEY, []);
+    let priv = safeRead(PRIVATE_KEY, []);
+
+    if (action === "delete") {
+      if (!confirm("Delete this post?")) return;
+      posts = posts.filter((p) => p.id !== id);
+      safeWrite(POSTS_KEY, posts);
+      hidden = hidden.filter((x) => x !== id);
+      priv = priv.filter((x) => x !== id);
+      safeWrite(HIDDEN_KEY, hidden);
+      safeWrite(PRIVATE_KEY, priv);
+    } else if (action === "hide") {
+      if (!hidden.includes(id)) hidden.push(id);
+      safeWrite(HIDDEN_KEY, hidden);
+    } else if (action === "private") {
+      if (!priv.includes(id)) priv.push(id);
+      safeWrite(PRIVATE_KEY, priv);
+    } else if (action === "public") {
+      priv = priv.filter((x) => x !== id);
+      safeWrite(PRIVATE_KEY, priv);
+    }
+
+    renderProfileAllPosts();
+    if (typeof window.renderFeed === "function") {
+      try { window.renderFeed(); } catch (_) {}
+    }
+  };
+
+  function renderProfileAllPosts() {
+    const posts = safeRead(POSTS_KEY, []);
+    const hidden = safeRead(HIDDEN_KEY, []);
+    const priv = safeRead(PRIVATE_KEY, []);
+    const visible = posts.filter((p) => !hidden.includes(p.id));
+
+    const pill = document.getElementById("zfAllPostCountPill");
+    const box = document.getElementById("zfProfileAllPostList");
+    if (pill) pill.textContent = visible.length + (visible.length === 1 ? " Post" : " Posts");
+    if (!box) return;
+
+    if (!visible.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#b9a8d6;padding:6px 2px;">Abhi koi post upload nahi hai.</div>';
+      return;
+    }
+
+    box.innerHTML = visible.map((p) => {
+      const isOnlyMe = priv.includes(p.id);
+      const labelText = (p.title || p.caption || (p.kind === "reel" ? "Reel" : "Photo Post")).slice(0, 65);
+      return (
+        '<div class="zf-allpost-item">' +
+          '<div class="zf-allpost-head">' +
+            '<strong style="font-size:12.5px;">' + String(labelText).replace(/</g, "&lt;") + '</strong>' +
+            '<span class="zf-ext-pill">' + (isOnlyMe ? "🔒 Only Me" : "🌍 Everyone") + '</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#a8b3d4;">' + String(p.timeLabel || "Just now").replace(/</g, "&lt;") + '</div>' +
+          '<div class="zf-allpost-acts">' +
+            '<button type="button" class="zf-ext-mini-btn danger" onclick="zfProfilePostAction(\'' + p.id + '\', \'delete\')">🗑️ Delete</button>' +
+            '<button type="button" class="zf-ext-mini-btn" onclick="zfProfilePostAction(\'' + p.id + '\', \'hide\')">🙈 Hide</button>' +
+            '<button type="button" class="zf-ext-mini-btn" onclick="zfProfilePostAction(\'' + p.id + '\', \'private\')">🔒 Only Me</button>' +
+            '<button type="button" class="zf-ext-mini-btn" onclick="zfProfilePostAction(\'' + p.id + '\', \'public\')">🌍 Everyone</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  window.zfCopySupportMail = function () {
+    const mail = "gaganwinoneday";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mail).catch(() => {});
+    }
+    alert("Support mail copied: " + mail);
+  };
+
+  function renderBlocklist() {
+    const list = safeRead(BLOCK_KEY, []);
+    const pill = document.getElementById("zfBlockCountPill");
+    const box = document.getElementById("zfBlocklistContent");
+    if (!list.length) {
+      if (pill) pill.textContent = "No one";
+      if (box) box.textContent = "No one";
+      return;
+    }
+    if (pill) pill.textContent = String(list.length);
+    if (box) {
+      box.innerHTML = list.map((u) => '<div style="padding:4px 0;">• ' + String(u).replace(/</g, "&lt;") + '</div>').join("");
+    }
+  }
+
+  function mountProfileExtras() {
+    const profView = document.getElementById("zfProfileView");
+    const wrap = document.getElementById("zfProfileExtrasWrap");
+    if (!profView || !wrap) return;
+
+    const card = profView.querySelector(".zfp-card");
+    if (card && wrap.previousElementSibling !== card) {
+      card.insertAdjacentElement("afterend", wrap);
+    }
+
+    const visible = window.getComputedStyle(profView).display !== "none";
+    wrap.style.display = visible ? "flex" : "none";
+  }
+
+  function syncExtras() {
+    mountProfileExtras();
+    renderMatchHistory();
+    renderProfileAllPosts();
+    renderBlocklist();
+  }
+
+  syncExtras();
+  setInterval(syncExtras, 700);
+})();
+        </script>  
   
 </body>
 </html>
