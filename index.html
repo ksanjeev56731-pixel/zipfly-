@@ -3867,6 +3867,16 @@ document.addEventListener("click", function (e) {
   }
 }, true);
 </script>
+
+  <button type="button" id="zfQuickPostsBtn" style="position:fixed;right:14px;bottom:74px;z-index:2147483100;border:none;border-radius:999px;padding:9px 14px;background:linear-gradient(135deg,#ff4d79,#7b5cff);color:#fff;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.4);">Posts</button>
+<script>
+document.addEventListener("click", function (e) {
+  if (e.target && e.target.id === "zfQuickPostsBtn") {
+    const pv = document.getElementById("zfPostsView");
+    if (pv) pv.classList.add("zf-open");
+  }
+}, true);
+</script>
   
 </body>
 </html>
