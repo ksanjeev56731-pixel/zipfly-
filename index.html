@@ -6914,6 +6914,211 @@ document.addEventListener("DOMContentLoaded", function () {
   setInterval(syncMultiWearVaultAndGrids, 700);
 })();
         </script>
+
+  <style>
+  .zf-titles-block-wrap {
+    width: 100%;
+    max-width: 460px;
+    margin: 8px auto 6px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .zf-titles-heading-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    text-align: center;
+  }
+  .zf-titles-block-wrap .zf-worn-titles-grid {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+</style>
+
+<script>
+(function () {
+  function getWornListFromStorage() {
+    try {
+      const rawCustom = JSON.parse(localStorage.getItem("zipfly_custom_titles_v1") || "[]");
+      const rawWorn = JSON.parse(localStorage.getItem("zipfly_worn_title_ids_v1") || "null");
+
+      const catalog = [
+        {
+          id: "__official__",
+          custom: false,
+          titleName: "Official",
+          mode: "normal",
+          color1: "#2563eb",
+          color2: "#0284c7",
+          textColor: "#e0f2fe",
+          imageUrl: "",
+          shine: true
+        },
+        ...(Array.isArray(rawCustom) ? rawCustom.filter((x) => x && x.id !== "__official__") : [])
+      ];
+
+      let ids = Array.isArray(rawWorn) ? rawWorn : ["__official__"];
+      const valid = new Set(catalog.map((x) => x.id));
+      ids = ids.filter((id, idx) => valid.has(id) && ids.indexOf(id) === idx);
+      return catalog.filter((t) => ids.includes(t.id));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function applyBadgeLook(el, t) {
+    el.className = "zf-official-title-badge";
+    el.textContent = (t.titleName && String(t.titleName).trim()) || "Official";
+
+    const isCustom = Boolean(t.custom && t.id !== "__official__");
+    el.classList.toggle("zf-custom-title-shine", Boolean(isCustom && t.shine !== false));
+
+    if (!isCustom) {
+      el.style.background = "";
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+      el.style.color = "";
+      el.style.borderColor = "";
+      el.style.boxShadow = "";
+      return;
+    }
+
+    const c1 = t.color1 || "#2563eb";
+    const c2 = t.color2 || "#facc15";
+    const mode = t.mode || "normal";
+    const imgUrl = (t.imageUrl || "").trim();
+
+    let bg = c1;
+    if (mode === "mix") {
+      bg = "linear-gradient(135deg, " + c1 + ", " + c2 + ")";
+    }
+    if (imgUrl) {
+      const safeUrl = imgUrl.replace(/"/g, "%22");
+      if (mode === "mix") {
+        bg = "linear-gradient(135deg, " + c1 + "b8, " + c2 + "b8), url(\"" + safeUrl + "\")";
+      } else {
+        bg = "linear-gradient(rgba(10, 7, 22, 0.42), rgba(10, 7, 22, 0.42)), url(\"" + safeUrl + "\")";
+      }
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+    } else {
+      el.style.backgroundSize = "";
+      el.style.backgroundPosition = "";
+    }
+
+    el.style.background = bg;
+    el.style.color = t.textColor || "#ffffff";
+    el.style.borderColor = c2;
+    el.style.boxShadow = t.shine !== false
+      ? "0 0 15px " + c1 + "99"
+      : "0 4px 12px rgba(0, 0, 0, 0.35)";
+  }
+
+  function ensureTitlesBlock(wrapId, gridId, labelId, anchorEl, fallbackParent) {
+    let wrap = document.getElementById(wrapId);
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = wrapId;
+      wrap.className = "zf-titles-block-wrap";
+
+      const lbl = document.createElement("div");
+      lbl.id = labelId;
+      lbl.className = "zf-titles-heading-label";
+      lbl.textContent = "Titles";
+
+      const grid = document.createElement("div");
+      grid.id = gridId;
+      grid.className = "zf-worn-titles-grid";
+
+      wrap.appendChild(lbl);
+      wrap.appendChild(grid);
+    }
+
+    if (anchorEl && anchorEl.parentElement) {
+      if (wrap.previousElementSibling !== anchorEl) {
+        anchorEl.insertAdjacentElement("afterend", wrap);
+      }
+    } else if (fallbackParent && wrap.parentElement !== fallbackParent) {
+      fallbackParent.prepend(wrap);
+    }
+
+    return {
+      wrap: wrap,
+      label: document.getElementById(labelId),
+      grid: document.getElementById(gridId)
+    };
+  }
+
+  function syncTitlesHeadingAndLists() {
+    const wornTitles = getWornListFromStorage();
+
+    const profUser = document.querySelector("#zfProfileView .zfp-user");
+    const profBox = ensureTitlesBlock(
+      "zfProfileTitlesBlock",
+      "zfProfileTitlesGridList",
+      "zfProfileTitlesHeading",
+      profUser,
+      document.getElementById("zfProfileView")
+    );
+
+    const pubName = document.getElementById("zfpPublicName");
+    const pubAnchor = (pubName && pubName.nextElementSibling) ? pubName.nextElementSibling : pubName;
+    const pubInfoParent = document.querySelector("#zfPublicProfile .zf-public-info") || document.getElementById("zfPublicProfile");
+    const pubBox = ensureTitlesBlock(
+      "zfPublicTitlesBlock",
+      "zfPublicTitlesGridList",
+      "zfPublicTitlesHeading",
+      pubAnchor,
+      pubInfoParent
+    );
+
+    [profBox, pubBox].forEach((box, bIdx) => {
+      if (!box || !box.wrap || !box.grid) return;
+      if (!wornTitles.length) {
+        box.wrap.style.display = "none";
+        box.grid.innerHTML = "";
+        return;
+      }
+      box.wrap.style.display = "flex";
+      if (box.label) box.label.textContent = "Titles";
+      box.grid.innerHTML = "";
+      wornTitles.forEach((t, tIdx) => {
+        const badge = document.createElement("div");
+        badge.id = (bIdx === 0 ? "zfProfListTitle_" : "zfPubListTitle_") + tIdx;
+        applyBadgeLook(badge, t);
+        box.grid.appendChild(badge);
+      });
+    });
+
+    // Avoid duplicate grids if an earlier grid exists
+    ["zfProfileWornTitlesGrid", "zfPublicWornTitlesGrid", "zfProfileTitleBadge", "zfPublicTitleBadge"].forEach((id) => {
+      const oldEl = document.getElementById(id);
+      if (oldEl) oldEl.style.display = "none";
+    });
+  }
+
+  // Also ensure tapping DP opens public profile cleanly with all titles synced
+  document.addEventListener("click", function (e) {
+    const dp = e.target.closest("#zfpDP");
+    if (!dp) return;
+    setTimeout(function () {
+      const pubModal = document.getElementById("zfPublicProfile");
+      if (pubModal) pubModal.style.display = "block";
+      syncTitlesHeadingAndLists();
+    }, 30);
+  }, true);
+
+  syncTitlesHeadingAndLists();
+  setInterval(syncTitlesHeadingAndLists, 600);
+})();
+</script>
   
 
 </body>
