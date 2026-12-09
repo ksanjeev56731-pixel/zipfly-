@@ -9756,6 +9756,305 @@ window.addEventListener("click",function(e){
 })();
 </script>
 
+<style id="zf-room-gift-panel-style">
+  #view-room .row:has(#gift-item-select) { display:none !important; }
+  .zf-gift-launch-row{display:flex;align-items:center;gap:9px;margin-top:10px;padding:9px 11px;border-radius:14px;background:rgba(10,8,22,.88);border:1px solid rgba(196,181,253,.25)}
+  .zf-gift-open{border:0;border-radius:12px;padding:10px 15px;background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;font-weight:900;cursor:pointer}
+  .zf-gift-target{flex:1;min-width:0;background:rgba(18,14,31,.92);border:1px solid #49366e;border-radius:10px;color:#fff;padding:9px;font-size:12px}
+  .zf-gift-sheet{position:fixed;z-index:950;left:0;right:0;bottom:0;margin:auto;width:min(100%,520px);height:min(68vh,590px);display:none;flex-direction:column;background:linear-gradient(180deg,#211329,#100b19 75%);border:1px solid rgba(244,114,182,.5);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -15px 45px #0009;overflow:hidden}
+  .zf-gift-sheet.open{display:flex}
+  .zf-gift-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 15px 8px}
+  .zf-gift-sheet-title{font-size:15px;font-weight:900;color:#fff}
+  .zf-gift-close{border:0;background:#392342;color:#fff;border-radius:50%;width:30px;height:30px;font-size:18px}
+  .zf-gift-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 10px}
+  .zf-gift-tab{border:1px solid #62416c;background:#21172c;color:#d9c9e8;border-radius:9px;padding:8px 3px;font-size:11px;font-weight:800}
+  .zf-gift-tab.active{background:linear-gradient(135deg,#a855f7,#ec4899);border-color:#f9a8d4;color:#fff}
+  .zf-gift-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 12px 12px;align-content:start}
+  .zf-gift-card{position:relative;min-width:0;min-height:104px;border:1px solid rgba(196,181,253,.17);border-radius:12px;background:rgba(255,255,255,.045);color:#fff;padding:7px 4px 6px;text-align:center}
+  .zf-gift-card.selected{border:1.5px solid #f9a8d4;background:rgba(219,39,119,.18);box-shadow:0 0 0 1px #ec489966}
+  .zf-gift-thumb{height:49px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+  .zf-gift-thumb img,.zf-gift-thumb svg{width:48px;height:48px;object-fit:contain}
+  .zf-gift-name{font-size:10px;font-weight:800;line-height:1.2;min-height:24px;overflow-wrap:anywhere}
+  .zf-gift-cost{font-size:10px;color:#ffd65a;font-weight:900;margin-top:3px}
+  .zf-gift-sheet-foot{padding:9px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(8,6,15,.97);border-top:1px solid #ffffff1a}
+  .zf-gift-foot-row{display:flex;align-items:center;gap:8px}
+  .zf-gift-gold{font-size:12px;font-weight:900;color:#ffd65a;white-space:nowrap}
+  .zf-gift-qty{display:flex;align-items:center;gap:8px;background:#21172c;border:1px solid #584066;border-radius:9px;padding:5px 8px;color:#fff;font-size:12px}
+  .zf-gift-qty button{border:0;background:transparent;color:#fff;font-size:17px;font-weight:900;padding:0 3px}
+  .zf-gift-send{margin-left:auto;border:0;border-radius:11px;padding:10px 18px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;font-weight:900}
+  .zf-gift-combo{position:fixed;z-index:940;right:16px;bottom:94px;display:none;border:2px solid #7df7c5;border-radius:999px;padding:9px 15px;background:linear-gradient(135deg,#087e70,#20c997);color:#fff;font-weight:1000;box-shadow:0 0 20px #34d39999;animation:zfComboPulse .75s infinite alternate}
+  .zf-gift-combo.visible{display:block}
+  .zf-gift-combo small{display:block;font-size:9px;opacity:.9;text-align:center}
+  @keyframes zfComboPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .zf-gift-backdrop{position:fixed;inset:0;z-index:949;background:#05030ab8;display:none}
+  .zf-gift-backdrop.open{display:block}
+  @media(max-width:390px){.zf-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.zf-gift-sheet{height:70vh}}
+</style>
+
+<div class="zf-gift-backdrop" id="zfGiftBackdrop"></div>
+
+<section class="zf-gift-sheet" id="zfGiftSheet" aria-label="Room gifts">
+  <div class="zf-gift-sheet-head">
+    <div class="zf-gift-sheet-title">🎁 Send a Gift</div>
+    <button class="zf-gift-close" id="zfGiftClose" type="button">×</button>
+  </div>
+
+  <div class="zf-gift-tabs" id="zfGiftTabs">
+    <button class="zf-gift-tab active" data-tab="package">Package</button>
+    <button class="zf-gift-tab" data-tab="gift">Gift</button>
+    <button class="zf-gift-tab" data-tab="special">Special</button>
+    <button class="zf-gift-tab" data-tab="vip">VIP</button>
+  </div>
+
+  <div class="zf-gift-grid" id="zfGiftGrid"></div>
+
+  <div class="zf-gift-sheet-foot">
+    <div class="zf-gift-foot-row">
+      <div class="zf-gift-gold">🪙 <span id="zfGiftGoldValue">—</span></div>
+      <div class="zf-gift-qty">
+        <button id="zfGiftQtyMinus" type="button">−</button>
+        <b id="zfGiftQtyValue">1</b>
+        <button id="zfGiftQtyPlus" type="button">+</button>
+      </div>
+      <button class="zf-gift-send" id="zfGiftSend" type="button">Send</button>
+    </div>
+  </div>
+</section>
+
+<button class="zf-gift-combo" id="zfGiftCombo" type="button">
+  ⚡ COMBO <span id="zfGiftComboCount">x1</span>
+  <small>TAP TO SEND AGAIN</small>
+</button>
+
+<script id="zfRoomGiftPanelScript">
+(() => {
+  if (window.__zfRoomGiftPanelInstalled) return;
+  window.__zfRoomGiftPanelInstalled = true;
+
+  const $ = id => document.getElementById(id);
+
+  let activeTab = "package";
+  let selectedKey = null;
+  let quantity = 1;
+  let comboCount = 0;
+  let lastGiftKey = null;
+  let lastReceiver = "Seat 2";
+
+  const category = cost =>
+    cost <= 100 ? "package" :
+    cost <= 500 ? "gift" :
+    cost <= 1500 ? "special" : "vip";
+
+  function getGiftMap() {
+    try { return GIFTS; }
+    catch(e) { return window.GIFTS || {}; }
+  }
+
+  function updateGold() {
+    let amount = "—";
+    try {
+      amount = Number(getState().gold || 0).toLocaleString("en-IN");
+    } catch(e) {}
+    $("zfGiftGoldValue").textContent = amount;
+  }
+
+  function open() {
+    if (!window.GIFTS && typeof GIFTS === "undefined") return;
+    $("zfGiftSheet").classList.add("open");
+    $("zfGiftBackdrop").classList.add("open");
+    renderGrid();
+    updateGold();
+  }
+
+  function close() {
+    $("zfGiftSheet").classList.remove("open");
+    $("zfGiftBackdrop").classList.remove("open");
+  }
+
+  function renderGrid() {
+    const gifts = getGiftMap();
+    const entries = Object.entries(gifts).filter(
+      ([k,g]) => category(Number(g.cost) || 0) === activeTab
+    );
+
+    if (!selectedKey || !gifts[selectedKey] ||
+        category(gifts[selectedKey].cost) !== activeTab) {
+      selectedKey = entries[0]?.[0] || null;
+    }
+
+    $("zfGiftGrid").innerHTML = entries.map(([key,g]) => {
+      const media = g.imgUrl
+        ? `<img src="${g.imgUrl}" alt="">`
+        : (g.svg || `<span style="font-size:32px">🎁</span>`);
+
+      return `<button type="button"
+        class="zf-gift-card ${key===selectedKey?'selected':''}"
+        data-gift-key="${key}">
+        <div class="zf-gift-thumb">${media}</div>
+        <div class="zf-gift-name">${g.name}</div>
+        <div class="zf-gift-cost">🪙 ${Number(g.cost).toLocaleString("en-IN")}</div>
+      </button>`;
+    }).join("") ||
+    '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#c4b5fd">No gifts in this section.</div>';
+
+    $("zfGiftTabs").querySelectorAll(".zf-gift-tab").forEach(b =>
+      b.classList.toggle("active", b.dataset.tab === activeTab)
+    );
+  }
+
+  function sendSelected() {
+    const gifts = getGiftMap();
+    const gift = gifts[selectedKey];
+    if (!gift) return;
+
+    let currentGold = 0;
+    try { currentGold = Number(getState().gold || 0); } catch(e) {}
+
+    if (currentGold < Number(gift.cost) * quantity) {
+      alert("Not enough Gold for this gift quantity.");
+      updateGold();
+      return;
+    }
+
+    const target = $("gift-to-input");
+    if (target) target.value = lastReceiver;
+
+    const select = $("gift-item-select");
+    if (!select) return;
+
+    select.value = selectedKey;
+
+    if (select.value !== selectedKey) {
+      const opt = document.createElement("option");
+      opt.value = selectedKey;
+      opt.textContent = gift.name;
+      select.appendChild(opt);
+      select.value = selectedKey;
+    }
+
+    if (lastGiftKey !== selectedKey) comboCount = 0;
+
+    for (let i = 0; i < quantity; i++) {
+      try { sendGiftWithAnimation(); }
+      catch(e) {
+        console.error("ZIPFLY gift send failed", e);
+        break;
+      }
+    }
+
+    lastGiftKey = selectedKey;
+    comboCount += quantity;
+
+    $("zfGiftComboCount").textContent = "x" + comboCount;
+    $("zfGiftCombo").classList.add("visible");
+
+    quantity = 1;
+    $("zfGiftQtyValue").textContent = "1";
+    updateGold();
+    close();
+  }
+
+  $("zfGiftGrid").addEventListener("click", e => {
+    const card = e.target.closest("[data-gift-key]");
+    if (!card) return;
+    selectedKey = card.dataset.giftKey;
+    renderGrid();
+  });
+
+  $("zfGiftTabs").addEventListener("click", e => {
+    const tab = e.target.closest("[data-tab]");
+    if (!tab) return;
+    activeTab = tab.dataset.tab;
+    renderGrid();
+  });
+
+  $("zfGiftSend").addEventListener("click", sendSelected);
+  $("zfGiftClose").addEventListener("click", close);
+  $("zfGiftBackdrop").addEventListener("click", close);
+
+  $("zfGiftQtyMinus").addEventListener("click", () => {
+    quantity = Math.max(1, quantity - 1);
+    $("zfGiftQtyValue").textContent = quantity;
+  });
+
+  $("zfGiftQtyPlus").addEventListener("click", () => {
+    quantity = Math.min(99, quantity + 1);
+    $("zfGiftQtyValue").textContent = quantity;
+  });
+
+  $("zfGiftCombo").addEventListener("click", () => {
+    if (!lastGiftKey) return;
+
+    selectedKey = lastGiftKey;
+    activeTab = category(getGiftMap()[lastGiftKey].cost);
+
+    const t = $("gift-to-input");
+    if (t) t.value = lastReceiver;
+
+    const sel = $("gift-item-select");
+    if (sel) sel.value = lastGiftKey;
+
+    let currentGold = 0;
+    try { currentGold = Number(getState().gold || 0); } catch(e) {}
+
+    const gift = getGiftMap()[lastGiftKey];
+    if (!gift || currentGold < Number(gift.cost)) {
+      updateGold();
+      return;
+    }
+
+    try {
+      sendGiftWithAnimation();
+      comboCount++;
+      $("zfGiftComboCount").textContent = "x" + comboCount;
+      updateGold();
+    } catch(e) {
+      console.error("ZIPFLY combo send failed", e);
+    }
+  });
+
+  function mount() {
+    const room = document.querySelector("#view-room .room-stage");
+    if (!room || $("zfGiftLaunchRow")) return;
+
+    const chatRow = $("chat-input")?.closest(".row");
+    if (!chatRow) return;
+
+    const bar = document.createElement("div");
+    bar.id = "zfGiftLaunchRow";
+    bar.className = "zf-gift-launch-row";
+
+    bar.innerHTML =
+      '<button type="button" class="zf-gift-open" id="zfGiftOpen">🎁 Gift</button>' +
+      '<input class="zf-gift-target" id="zfGiftReceiver" value="Seat 2" placeholder="Receiver / Seat">';
+
+    chatRow.insertAdjacentElement("afterend", bar);
+
+    $("zfGiftOpen").addEventListener("click", () => {
+      lastReceiver = $("zfGiftReceiver").value.trim() || "Seat 2";
+      open();
+    });
+
+    $("zfGiftReceiver").addEventListener("input", () => {
+      lastReceiver = $("zfGiftReceiver").value.trim() || "Seat 2";
+    });
+  }
+
+  const observer = new MutationObserver(mount);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+
+  setInterval(mount, 900);
+})();
+</script>
   
 </body>
 </html>
