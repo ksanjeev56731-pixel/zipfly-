@@ -8219,7 +8219,175 @@ document.addEventListener("DOMContentLoaded", function () {
     color: #fde047;
   }
 </style>
-  
+
+<style id="zfPremiumTitleFixStyle">
+#zfPremiumPalette{
+  width:100%;padding:12px;margin:12px 0;
+  border-radius:14px;background:#100b20;
+  border:1px solid #7654a5;
+}
+#zfPremiumPalette select{
+  width:100%;padding:12px;border-radius:10px;
+  color:white;background:#211735;
+  border:1px solid #7654a5;margin:8px 0;
+}
+.zf-palette-preview{
+  height:38px;border-radius:10px;margin-top:8px;
+  border:1px solid #ffffff55;
+  box-shadow:0 0 14px #8b5cf655;
+}
+.zf-premium-note{color:#c9b8e8;font-size:11px}
+</style><script id="zfPremiumTitleFinalFix">
+(function(){
+
+if(window.__zfPremiumTitleFinalFix)return;
+window.__zfPremiumTitleFinalFix=true;
+
+const CUSTOM_KEY="zipfly_custom_titles_v1";
+const WORN_KEY="zipfly_worn_title_ids_v1";
+const STATE_KEY="zipfly_title_state_v1";
+const $=id=>document.getElementById(id);
+
+function read(key,fallback){
+  try{
+    const v=JSON.parse(localStorage.getItem(key));
+    return v===null?fallback:v;
+  }catch(e){return fallback;}
+}
+function save(key,value){
+  localStorage.setItem(key,JSON.stringify(value));
+}
+
+const palettes={
+ "Black & Blue":["#020617","#168BFF","#E0F2FE"],
+ "Royal Gold":["#4A2600","#FFD700","#FFF5C2"],
+ "Neon Purple":["#240046","#9D4EDD","#F3D5FF"],
+ "Diamond Ice":["#164E63","#67E8F9","#FFFFFF"],
+ "Rose Luxury":["#831843","#F472B6","#FFF1F2"],
+ "Emerald King":["#064E3B","#10B981","#D1FAE5"],
+ "Red Royal":["#450A0A","#EF4444","#FEE2E2"],
+ "Galaxy Mix":["#1E1B4B","#9333EA","#67E8F9"],
+ "Pink Diamond":["#9D174D","#F9A8D4","#FFFFFF"],
+ "Sunset Fire":["#7C2D12","#F97316","#FDE68A"],
+ "Ocean VIP":["#082F49","#0284C7","#A5F3FC"],
+ "Rainbow Premium":["#EF4444","#8B5CF6","#22D3EE"]
+};
+
+function addPalettePicker(){
+ const panel=$("zfCreateTitlePanel");
+ if(!panel||$("zfPremiumPalette"))return;
+
+ const box=document.createElement("div");
+ box.id="zfPremiumPalette";
+ box.innerHTML=`
+  <b style="color:#f0d6ff">✨ Premium Colour Collection</b>
+  <select id="zfPremiumPaletteSelect">
+   ${Object.keys(palettes).map(n=>`<option value="${n}">${n}</option>`).join("")}
+   <option value="custom">Custom Colours</option>
+  </select>
+  <div class="zf-palette-preview" id="zfPremiumPalettePreview"></div>
+  <div class="zf-premium-note">Preset choose karo ya apne custom colours select karo.</div>
+ `;
+
+ const row=panel.querySelector(".zf-ct-row");
+ if(row)row.insertAdjacentElement("afterend",box);
+ else panel.prepend(box);
+
+ $("zfPremiumPaletteSelect").addEventListener("change",()=>{
+  const name=$("zfPremiumPaletteSelect").value;
+  if(name==="custom")return;
+  const c=palettes[name];
+
+  if($("zfCustomTitleMode"))$("zfCustomTitleMode").value="mix";
+  if($("zfCustomColor1"))$("zfCustomColor1").value=c[0];
+  if($("zfCustomColor2"))$("zfCustomColor2").value=c[1];
+  if($("zfCustomTextColor"))$("zfCustomTextColor").value=c[2];
+
+  $("zfPremiumPalettePreview").style.background=
+    `linear-gradient(100deg,${c.join(",")})`;
+ });
+
+ $("zfPremiumPaletteSelect").dispatchEvent(new Event("change"));
+}
+
+new MutationObserver(addPalettePicker).observe(document.body,{
+ childList:true,subtree:true
+});
+addPalettePicker();
+
+/* ONE CLICK CREATES ONE TITLE */
+window.addEventListener("click",function(e){
+
+ const button=e.target.closest("#zfSaveAndWearCustomTitle");
+ if(!button)return;
+
+ e.preventDefault();
+ e.stopPropagation();
+ e.stopImmediatePropagation();
+
+ if(button.dataset.creating==="1")return;
+ button.dataset.creating="1";
+
+ try{
+  const name=($("zfCustomTitleText")?.value||"").trim();
+
+  if(!name){
+   alert("Pehle title ka naam likho.");
+   button.dataset.creating="0";
+   return;
+  }
+
+  const list=read(CUSTOM_KEY,[]);
+  const safeList=Array.isArray(list)?list:[];
+  const id="ct_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+
+  const title={
+   id,
+   custom:true,
+   titleName:name,
+   mode:$("zfCustomTitleMode")?.value||"mix",
+   color1:$("zfCustomColor1")?.value||"#2563eb",
+   color2:$("zfCustomColor2")?.value||"#facc15",
+   textColor:$("zfCustomTextColor")?.value||"#ffffff",
+   imageUrl:($("zfCustomImageUrl")?.value||"").trim(),
+   shine:$("zfCustomShineCheck")?.checked!==false,
+   isOfficialPreset:false
+  };
+
+  const unique=safeList.filter((item,index,array)=>
+   item&&item.id&&array.findIndex(x=>x&&x.id===item.id)===index
+  );
+
+  unique.unshift(title);
+  save(CUSTOM_KEY,unique.slice(0,30));
+
+  let worn=read(WORN_KEY,[]);
+  if(!Array.isArray(worn))worn=[];
+  worn=[...new Set([...worn,id])];
+  save(WORN_KEY,worn);
+
+  save(STATE_KEY,{...title,worn:true});
+
+  $("zfCreateTitlePanel")?.classList.remove("open");
+
+  button.textContent="✓ Created & Wearing";
+  setTimeout(()=>{
+   button.textContent="Create & Wear";
+   button.dataset.creating="0";
+  },1200);
+
+  document.dispatchEvent(new Event("zfTitlesUpdated"));
+
+ }catch(error){
+  console.error("ZIPFLY title error:",error);
+  alert("Title save nahi ho paya. Storage space check karo.");
+  button.dataset.creating="0";
+ }
+
+},true);
+
+})();
+</script>
   
 </body>
 </html>
