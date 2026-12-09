@@ -10092,6 +10092,374 @@ window.addEventListener("click",function(e){
 
 })();
 </script>
+
+
+<style>
+/* ZIPFLY VIDEO ROOM ADD-ON */
+#zfVideoHomeCard {
+  margin:14px 0;
+  padding:16px;
+  border-radius:19px;
+  color:white;
+  background:linear-gradient(120deg,#21143d,#46205f,#15152e);
+  border:1px solid #bd83e8;
+  box-shadow:0 8px 25px #0005;
+  cursor:pointer;
+}
+#zfVideoHomeCard .zfvh-title{font-size:18px;font-weight:900}
+#zfVideoHomeCard .zfvh-sub{font-size:11px;color:#e9d5ff;margin-top:5px}
+#zfVideoHomeCard .zfvh-pill{font-size:10px;background:#8b5cf6;padding:5px 9px;border-radius:20px}
+
+#zfVideoRoom {
+  display:none;position:fixed;inset:0;z-index:2147483000;
+  overflow-y:auto;color:white;
+  background:#100b20 center/cover no-repeat;
+  font-family:inherit;padding:12px 12px 35px;
+}
+#zfVideoRoom.open{display:block}
+.zfvr-wrap{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.zfvr-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zfvr-back,.zfvr-action{
+  border:1px solid #ffffff35;background:#21172dcc;color:white;
+  padding:9px 12px;border-radius:11px;font-weight:800;
+}
+.zfvr-title{font-size:17px;font-weight:900;overflow-wrap:anywhere}
+.zfvr-id{font-size:10px;color:#ddd6fe;margin-top:3px}
+.zfvr-card{
+  background:#110d20d9;border:1px solid #ffffff25;
+  border-radius:17px;padding:12px;backdrop-filter:blur(10px);
+}
+.zfvr-player{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.zfvr-player iframe{width:100%;height:100%;border:0}
+.zfvr-video-input{display:flex;gap:7px;margin-top:9px}
+.zfvr-video-input input,.zfvr-field{
+  min-width:0;flex:1;background:#21172c;color:white;
+  border:1px solid #65477d;border-radius:10px;padding:10px;
+}
+.zfvr-seats-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.zfvr-seat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 5px}
+.zfvr-seat{min-width:0;border:0;background:transparent;color:white;text-align:center;padding:2px;cursor:pointer}
+.zfvr-avatar{
+  width:clamp(43px,13vw,58px);height:clamp(43px,13vw,58px);
+  max-width:100%;margin:auto;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#49316d,#21172f);
+  border:2px solid #c4a2ed;font-size:21px;
+  box-shadow:0 0 12px #a855f755;
+}
+.zfvr-seat.occupied .zfvr-avatar{border-color:#f9a8d4;background:linear-gradient(145deg,#9d376e,#38204c)}
+.zfvr-seat-name{font-size:10px;display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zfvr-bottom-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.zfvr-action{font-size:12px;padding:12px 3px}
+.zfvr-chat-box{height:120px;overflow:auto;background:#09071388;border-radius:10px;padding:9px;font-size:12px}
+.zfvr-chat-row{display:flex;gap:7px;margin-top:8px}
+.zfvr-chat-row input{flex:1;min-width:0;background:#21172c;color:white;border:1px solid #65477d;border-radius:10px;padding:10px}
+.zfvr-bg-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.zfvr-bg-option{border:2px solid transparent;border-radius:10px;overflow:hidden;background:#21172c;color:white;font-size:10px;font-weight:800}
+.zfvr-bg-option.active{border-color:#f9a8d4}
+.zfvr-bg-option img{width:100%;height:53px;object-fit:cover;display:block}
+.zfvr-modal{display:none;position:fixed;inset:0;z-index:2147483500;background:#000b;align-items:center;justify-content:center;padding:16px}
+.zfvr-modal.open{display:flex}
+.zfvr-modal-inner{width:100%;max-width:420px;background:#1b1229;border:1px solid #a78bfa;border-radius:18px;padding:17px;max-height:85vh;overflow:auto}
+.zfvr-modal-inner label{display:block;font-size:12px;margin:12px 0 5px;color:#e9d5ff}
+.zfvr-modal-inner input{width:100%;box-sizing:border-box}
+@media(max-width:370px){.zfvr-seat-grid{gap:9px 2px}.zfvr-seat-name{font-size:9px}}
+</style>
+
+<!-- VIDEO ROOM HOME CARD -->
+<div id="zfVideoHomeCard">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div class="zfvh-title">▶ ZIPFLY Video Rooms</div>
+      <div class="zfvh-sub">Watch together • 25 Seats • Gifts & Chat</div>
+    </div>
+    <span class="zfvh-pill">NEW</span>
+  </div>
+</div>
+
+<!-- VIDEO ROOM SCREEN -->
+<div id="zfVideoRoom">
+  <div class="zfvr-wrap">
+
+    <div class="zfvr-top">
+      <button class="zfvr-back" id="zfvrBack">← Back</button>
+      <div style="font-size:12px;font-weight:900">ZIPFLY ▶ VIDEO</div>
+      <button class="zfvr-back" id="zfvrSettings">⋮</button>
+    </div>
+
+    <div class="zfvr-card">
+      <div class="zfvr-title" id="zfvrRoomName">ZIPFLY Watch Party</div>
+      <div class="zfvr-id" id="zfvrRoomInfo">Video Room ID: ZF25001 • Owner: You</div>
+    </div>
+
+    <div class="zfvr-card">
+      <div class="zfvr-player" id="zfvrPlayer">
+        <div style="height:100%;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px">
+          Paste a YouTube link below
+        </div>
+      </div>
+      <div class="zfvr-video-input">
+        <input id="zfvrYoutubeLink" placeholder="Paste YouTube video link">
+        <button class="zfvr-action" id="zfvrLoadVideo">▶ Play</button>
+      </div>
+      <div style="font-size:10px;color:#c4b5fd;margin-top:7px">
+        YouTube videos must allow embedding.
+      </div>
+    </div>
+
+    <div class="zfvr-card">
+      <div class="zfvr-seats-head">
+        <b>👥 Room Seats</b>
+        <span style="font-size:11px;color:#c4b5fd">25 Seats</span>
+      </div>
+      <div class="zfvr-seat-grid" id="zfvrSeatGrid"></div>
+    </div>
+
+    <div class="zfvr-card">
+      <b style="font-size:13px">💬 Room Chat</b>
+      <div class="zfvr-chat-box" id="zfvrChatMessages">
+        <div style="color:#c4b5fd">Welcome to ZIPFLY Video Room! 🎬</div>
+      </div>
+      <div class="zfvr-chat-row">
+        <input id="zfvrChatInput" placeholder="Type a message...">
+        <button class="zfvr-action" id="zfvrChatSend">Send</button>
+      </div>
+    </div>
+
+    <div class="zfvr-card">
+      <div class="zfvr-bottom-actions">
+        <button class="zfvr-action" id="zfvrGift">🎁 Gift</button>
+        <button class="zfvr-action" id="zfvrBackground">🖼️ Background</button>
+        <button class="zfvr-action" id="zfvrMembers">👥 Members</button>
+        <button class="zfvr-action" id="zfvrShare">🔗 Share</button>
+      </div>
+    </div>
+
+    <div class="zfvr-card" id="zfvrBackgroundPanel" style="display:none">
+      <b>🎨 Choose Room Background</b>
+      <div class="zfvr-bg-options" id="zfvrBgOptions"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ROOM SETTINGS -->
+<div class="zfvr-modal" id="zfvrSettingsModal">
+  <div class="zfvr-modal-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>⚙️ Video Room Settings</b>
+      <button class="zfvr-back" id="zfvrSettingsClose">✕</button>
+    </div>
+    <label>Room Name</label>
+    <input class="zfvr-field" id="zfvrNameInput" value="ZIPFLY Watch Party">
+    <label>YouTube Link</label>
+    <input class="zfvr-field" id="zfvrLinkInput" placeholder="YouTube URL">
+    <label>Room Background</label>
+    <div class="zfvr-bg-options" id="zfvrModalBgOptions"></div>
+    <button class="zfvr-action" style="width:100%;margin-top:15px" id="zfvrSaveSettings">Save Settings</button>
+  </div>
+</div>
+
+<script id="zfVideoRoomAddon">
+(() => {
+  if (window.__zfVideoRoomAddon) return;
+  window.__zfVideoRoomAddon = true;
+
+  const $ = id => document.getElementById(id);
+
+  const backgrounds = [
+    {name:"Official",url:"https://cdn.phototourl.com/anon/2026-12-09-0532e1a5-2956-405a-b92c-ff801eb6b0b8.jpg"},
+    {name:"Chill",url:"https://cdn.phototourl.com/anon/2026-12-09-8bb57476-8e80-4203-a44d-e7aa734e7ba3.jpg"},
+    {name:"Friends Party",url:"https://cdn.phototourl.com/anon/2026-12-09-4ae7150f-1f06-415c-ae83-2cffc57b2709.jpg"},
+    {name:"Sad Life",url:"https://cdn.phototourl.com/anon/2026-12-09-64b2162f-f40b-49dc-ad1c-b5b2ad9bd704.jpg"},
+    {name:"Gangster",url:"https://cdn.phototourl.com/anon/2026-12-09-ea3d1ba1-93fb-4fba-8634-8a75014b9518.jpg"}
+  ];
+
+  let currentBackground = backgrounds[0].url;
+  let currentVideo = "";
+  let selectedSeat = null;
+  let members = {};
+  let roomName = "ZIPFLY Watch Party";
+
+  function getVideoId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes("youtu.be")) return u.pathname.slice(1);
+      if (u.hostname.includes("youtube.com")) {
+        if (u.pathname.startsWith("/shorts/")) return u.pathname.split("/")[2];
+        if (u.pathname.startsWith("/embed/")) return u.pathname.split("/")[2];
+        return u.searchParams.get("v");
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  function loadVideo(url) {
+    const id = getVideoId(url);
+    if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+      alert("Please enter a valid YouTube video link.");
+      return;
+    }
+    currentVideo = url;
+    $("zfvrPlayer").innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' +
+      encodeURIComponent(id) +
+      '?playsinline=1&rel=0" title="ZIPFLY YouTube Player" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    $("zfvrYoutubeLink").value = url;
+    $("zfvrLinkInput").value = url;
+  }
+
+  function renderSeats() {
+    $("zfvrSeatGrid").innerHTML = Array.from({length:25},(_,i) => {
+      const n = i+1;
+      const member = members[n];
+      return `<button class="zfvr-seat ${member?'occupied':''}" data-seat="${n}">
+        <span class="zfvr-avatar">${member ? "👤" : "+"}</span>
+        <span class="zfvr-seat-name">${member ? member : "Seat "+n}</span>
+      </button>`;
+    }).join("");
+  }
+
+  function renderBackgrounds(targetId) {
+    $(targetId).innerHTML = backgrounds.map(bg =>
+      `<button class="zfvr-bg-option ${bg.url===currentBackground?'active':''}" data-bg="${bg.url}">
+        <img src="${bg.url}" alt="">
+        <span>${bg.name}</span>
+      </button>`
+    ).join("");
+  }
+
+  function setBackground(url) {
+    if (!backgrounds.some(b => b.url===url)) return;
+    currentBackground = url;
+    $("zfVideoRoom").style.backgroundImage =
+      `linear-gradient(#100b2077,#100b20bb),url("${url}")`;
+    renderBackgrounds("zfvrBgOptions");
+    renderBackgrounds("zfvrModalBgOptions");
+  }
+
+  function openRoom() {
+    $("zfVideoRoom").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeRoom() {
+    $("zfVideoRoom").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function sendChat() {
+    const input = $("zfvrChatInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+    const line = document.createElement("div");
+    line.textContent = "You: " + msg;
+    line.style.marginTop = "7px";
+    $("zfvrChatMessages").appendChild(line);
+    $("zfvrChatMessages").scrollTop = $("zfvrChatMessages").scrollHeight;
+    input.value = "";
+  }
+
+  function joinSeat(n) {
+    if (members[n]) {
+      alert("This seat is occupied.");
+      return;
+    }
+    const name = prompt("Enter your display name:");
+    if (!name || !name.trim()) return;
+    members[n] = name.trim().slice(0,20);
+    renderSeats();
+  }
+
+  // Place Video Room card immediately below Official Voice Room.
+  function mountHomeCard() {
+    const voiceCard = document.querySelector("#view-home .voice-room-banner");
+    if (!voiceCard || $("zfVideoHomeCard").parentElement === voiceCard.parentElement) return;
+    voiceCard.insertAdjacentElement("afterend", $("zfVideoHomeCard"));
+  }
+
+  $("zfVideoHomeCard").addEventListener("click", openRoom);
+  $("zfvrBack").addEventListener("click", closeRoom);
+
+  $("zfvrLoadVideo").addEventListener("click", () =>
+    loadVideo($("zfvrYoutubeLink").value.trim())
+  );
+
+  $("zfvrYoutubeLink").addEventListener("keydown",e=>{
+    if(e.key==="Enter") loadVideo(e.target.value.trim());
+  });
+
+  $("zfvrSeatGrid").addEventListener("click",e=>{
+    const seat=e.target.closest("[data-seat]");
+    if(seat) joinSeat(Number(seat.dataset.seat));
+  });
+
+  $("zfvrChatSend").addEventListener("click",sendChat);
+  $("zfvrChatInput").addEventListener("keydown",e=>{
+    if(e.key==="Enter") sendChat();
+  });
+
+  $("zfvrBackground").addEventListener("click",()=>{
+    const p=$("zfvrBackgroundPanel");
+    p.style.display=p.style.display==="none"?"block":"none";
+  });
+
+  document.addEventListener("click",e=>{
+    const bg=e.target.closest("[data-bg]");
+    if(bg && $("zfVideoRoom").contains(bg)) setBackground(bg.dataset.bg);
+  });
+
+  $("zfvrSettings").addEventListener("click",()=>{
+    $("zfvrNameInput").value=roomName;
+    $("zfvrLinkInput").value=currentVideo;
+    $("zfvrSettingsModal").classList.add("open");
+  });
+
+  $("zfvrSettingsClose").addEventListener("click",()=>
+    $("zfvrSettingsModal").classList.remove("open")
+  );
+
+  $("zfvrSaveSettings").addEventListener("click",()=>{
+    roomName=$("zfvrNameInput").value.trim() || "ZIPFLY Watch Party";
+    $("zfvrRoomName").textContent=roomName;
+    $("zfvrRoomInfo").textContent="Video Room ID: ZF25001 • Owner: You";
+    const link=$("zfvrLinkInput").value.trim();
+    if(link) loadVideo(link);
+    $("zfvrSettingsModal").classList.remove("open");
+  });
+
+  $("zfvrGift").addEventListener("click",()=>{
+    const oldGiftButton=$("zfGiftOpen");
+    if(oldGiftButton) oldGiftButton.click();
+    else {
+      const oldGiftSelect=$("gift-item-select");
+      if(oldGiftSelect) oldGiftSelect.scrollIntoView({behavior:"smooth"});
+      else alert("Connect the existing ZIPFLY gift panel to use gifts here.");
+    }
+  });
+
+  $("zfvrMembers").addEventListener("click",()=>{
+    alert("Room members: " + Object.values(members).join(", "));
+  });
+
+  $("zfvrShare").addEventListener("click",()=>{
+    const shareText="Join my ZIPFLY Video Room: ZF25001";
+    if(navigator.share) navigator.share({title:"ZIPFLY Video Room",text:shareText});
+    else if(navigator.clipboard) navigator.clipboard.writeText(shareText).then(()=>alert("Room invite copied!"));
+    else alert(shareText);
+  });
+
+  renderSeats();
+  renderBackgrounds("zfvrBgOptions");
+  renderBackgrounds("zfvrModalBgOptions");
+  setBackground(currentBackground);
+  mountHomeCard();
+
+  new MutationObserver(mountHomeCard).observe(document.body,{
+    childList:true,subtree:true
+  });
+})();
+</script>
   
 </body>
 </html>
