@@ -9757,7 +9757,7 @@ window.addEventListener("click",function(e){
 </script>
 
 <!-- ============================================================
-     ZIPFLY VOICE ROOM SYSTEM V2 (NO FAKE 99 + VIDEO GIFT DRAWER + COMBO)
+     ZIPFLY VOICE ROOM SYSTEM V3 (NATIVE GIFTS IN VIDEO DRAWER + REAL COMBO)
      ============================================================ -->
 <style id="zfVoiceRoomSystemStyle">
   .bottom-nav-inner {
@@ -9767,6 +9767,14 @@ window.addEventListener("click",function(e){
   .bottom-nav-inner .nav-tab {
     font-size: 10.5px !important;
     padding: 6px 2px !important;
+  }
+
+  /* Hide old bottom native gift select bar inside room so Video Gift Drawer is clean */
+  #view-room .gift-send-row,
+  #view-room .gift-bar,
+  #view-room select[id*="gift" i],
+  #view-room select[id*="Gift" i] {
+    display: none !important;
   }
 
   /* Voice Room Lobby */
@@ -10121,7 +10129,7 @@ window.addEventListener("click",function(e){
   }
 
   /* ============================================================
-     VIDEO-STYLE GIFT DRAWER & CONTINUOUS COMBO BUTTON
+     VIDEO-STYLE GIFT DRAWER + CONTINUOUS COMBO BUTTON
      ============================================================ */
   #zfVideoGiftDrawerBackdrop {
     display: none;
@@ -10181,8 +10189,8 @@ window.addEventListener("click",function(e){
     background: #ffffff;
   }
   .zf-vg-help-btn {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: transparent;
@@ -10195,9 +10203,19 @@ window.addEventListener("click",function(e){
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 2px 14px 6px;
     font-size: 11.5px;
     color: #e5e7eb;
+  }
+  .zf-vg-seat-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fde68a;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
   }
   .zf-vg-banner-strip {
     margin: 0 12px 6px;
@@ -10232,9 +10250,7 @@ window.addEventListener("click",function(e){
     text-align: center;
     transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
   }
-  .zf-vg-item:hover {
-    background: rgba(255, 255, 255, 0.07);
-  }
+  .zf-vg-item:hover { background: rgba(255, 255, 255, 0.07); }
   .zf-vg-item.selected {
     border-color: #ef4444;
     background: rgba(239, 68, 68, 0.13);
@@ -10250,14 +10266,10 @@ window.addEventListener("click",function(e){
     border-radius: 6px;
     color: #fff;
     letter-spacing: 0.2px;
+    background: #ec4899;
   }
-  .zf-vg-badge.lottery { background: #8b5cf6; }
-  .zf-vg-badge.gala { background: #ec4899; }
-  .zf-vg-badge.event { background: #f59e0b; color: #111827; }
-  .zf-vg-badge.family { background: #06b6d4; color: #0f172a; }
-  .zf-vg-badge.gallery { background: #a855f7; }
-  .zf-vg-badge.new { background: #10b981; color: #052e16; }
-  .zf-vg-badge.hot { background: #ef4444; }
+  .zf-vg-badge.gold { background: #f59e0b; color: #111827; }
+  .zf-vg-badge.vip { background: #8b5cf6; }
 
   .zf-vg-icon-box {
     width: 44px;
@@ -10266,11 +10278,7 @@ window.addEventListener("click",function(e){
     align-items: center;
     justify-content: center;
     margin-bottom: 3px;
-  }
-  .zf-vg-icon-box img {
-    width: 42px;
-    height: 42px;
-    object-fit: contain;
+    font-size: 30px;
   }
   .zf-vg-name {
     font-size: 11px;
@@ -10307,7 +10315,6 @@ window.addEventListener("click",function(e){
     font-size: 13px;
     font-weight: 800;
     color: #fde047;
-    cursor: pointer;
   }
   .zf-vg-right-controls {
     display: flex;
@@ -10349,7 +10356,7 @@ window.addEventListener("click",function(e){
   }
   .zf-vg-send-btn:active { transform: scale(0.95); }
 
-  /* Floating Combo Button (Video 0:13 - 0:18) */
+  /* Floating Combo Button */
   #zfFloatingComboBtn {
     display: none;
     position: fixed;
@@ -10493,7 +10500,7 @@ window.addEventListener("click",function(e){
   </div>
 </div>
 
-<!-- VIDEO-STYLE GIFT DRAWER -->
+<!-- VIDEO-STYLE GIFT DRAWER (POPULATED WITH USER'S OWN ROOM GIFTS + CHARMS + EFFECTS) -->
 <div id="zfVideoGiftDrawerBackdrop" role="dialog" aria-modal="true">
   <div class="zf-vg-sheet" onclick="event.stopPropagation()">
     <div class="zf-vg-top-tabs">
@@ -10507,13 +10514,13 @@ window.addEventListener("click",function(e){
     </div>
 
     <div class="zf-vg-charm-strip">
-      <span>Charm +60, Gain up to 1500 Gold Coins</span>
-      <span style="color:#fbbf24;font-weight:800;" id="zfVgTargetLabel">To: Room / Seat</span>
+      <span id="zfVgCharmInfo">Sound + Shine + Return • Charms Active</span>
+      <span class="zf-vg-seat-pill" id="zfVgTargetLabel">Seat 2</span>
     </div>
 
     <div class="zf-vg-banner-strip">
-      <span style="font-size:11.5px;font-weight:800;color:#fde68a;">✨ GALA & Royal Gift Stage</span>
-      <span style="font-size:10.5px;color:#fca5a5;font-weight:700;">Tap Send → Combo</span>
+      <span style="font-size:11.5px;font-weight:800;color:#fde68a;">✨ Room Gifts • Sound + Shine + Return</span>
+      <span style="font-size:10.5px;color:#fca5a5;font-weight:700;">Send → Combo</span>
     </div>
 
     <div class="zf-vg-grid" id="zfVgGiftGrid"></div>
@@ -10521,17 +10528,17 @@ window.addEventListener("click",function(e){
     <div class="zf-vg-footer">
       <div class="zf-vg-wallet" id="zfVgWalletDisplay" title="Gold Balance">
         <span>🪙</span>
-        <span id="zfVgGoldAmount">35</span>
+        <span id="zfVgGoldAmount">0</span>
       </div>
 
       <div class="zf-vg-right-controls">
         <div class="zf-vg-qty-pill">
           <select id="zfVgQtySelect" class="zf-vg-qty-select" aria-label="Gift Quantity">
             <option value="1" selected>1v</option>
+            <option value="5">5</option>
             <option value="10">10</option>
             <option value="52">52</option>
             <option value="99">99</option>
-            <option value="520">520</option>
           </select>
         </div>
         <button type="button" id="zfVgSendBtn" class="zf-vg-send-btn">Send</button>
@@ -10540,7 +10547,7 @@ window.addEventListener("click",function(e){
   </div>
 </div>
 
-<!-- CONTINUOUS COMBO BUTTON (LIKE VIDEO 0:13 - 0:18) -->
+<!-- CONTINUOUS COMBO BUTTON -->
 <button type="button" id="zfFloatingComboBtn" aria-label="Combo Send Gift">
   <svg class="zf-combo-ring-svg" viewBox="0 0 76 76">
     <circle cx="38" cy="38" r="34" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.5"></circle>
@@ -10553,10 +10560,10 @@ window.addEventListener("click",function(e){
 
 <script id="zfVoiceRoomSystemScript">
 (() => {
-  if (window.__zfVoiceRoomSystemV2) return;
-  window.__zfVoiceRoomSystemV2 = true;
+  if (window.__zfVoiceRoomSystemV3) return;
+  window.__zfVoiceRoomSystemV3 = true;
 
-  const ROOMS_STORAGE_KEY = "zipfly_voice_rooms_catalog_v2";
+  const ROOMS_STORAGE_KEY = "zipfly_voice_rooms_catalog_v3";
   const DEFAULT_DP = "https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg";
 
   const ROOM_BG_PRESETS = [
@@ -10567,7 +10574,20 @@ window.addEventListener("click",function(e){
     { id: "gangster", label: "Gangster", url: "https://cdn.phototourl.com/anon/2026-12-09-ea3d1ba1-93fb-4fba-8634-8a75014b9518.jpg" }
   ];
 
-  // Clean seed rooms — NO fake 99 count
+  // User's own room gifts from video (0:02 & 0:04) with Sound + Shine + Return + Charms
+  const USER_ROOM_GIFTS = [
+    { id: "zippy_penguin", name: "Zippy Penguin", price: 250, charms: 500, cat: "Gift", badge: "Sound", badgeCls: "", emoji: "🐧" },
+    { id: "horror_baby", name: "Horror Baby", price: 400, charms: 800, cat: "Gift", badge: "Shine", badgeCls: "gold", emoji: "👻" },
+    { id: "crown", name: "Crown", price: 500, charms: 1000, cat: "Gift", badge: "Return", badgeCls: "", emoji: "👑" },
+    { id: "diamond_ring", name: "Diamond Ring", price: 750, charms: 1500, cat: "Gift", badge: "Shine", badgeCls: "gold", emoji: "💍" },
+    { id: "dragon_car", name: "Dragon Car", price: 900, charms: 1800, cat: "Special", badge: "Sound", badgeCls: "", emoji: "🐲" },
+    { id: "luxury_car", name: "Luxury Car", price: 1200, charms: 2400, cat: "Special", badge: "Shine", badgeCls: "gold", emoji: "🏎️" },
+    { id: "castle", name: "Castle", price: 1500, charms: 3000, cat: "VIP", badge: "Return", badgeCls: "vip", emoji: "🏰" },
+    { id: "underwater_castle", name: "Underwater Castle", price: 2000, charms: 4000, cat: "VIP", badge: "Shine", badgeCls: "vip", emoji: "🌊" },
+    { id: "golden_castle", name: "Golden Castle", price: 2500, charms: 5000, cat: "VIP", badge: "Sound", badgeCls: "gold", emoji: "🏯" },
+    { id: "galaxy", name: "Galaxy", price: 3000, charms: 6000, cat: "Special", badge: "Return", badgeCls: "vip", emoji: "🌌" }
+  ];
+
   const DEFAULT_SEED_ROOMS = [
     {
       id: "official",
@@ -10626,42 +10646,6 @@ window.addEventListener("click",function(e){
     }
   ];
 
-  // Video-style Gift Catalog (matches video 0:01 - 0:13)
-  const VIDEO_GIFTS_CATALOG = [
-    { id: "gang_badge", name: "Gang Badge", price: 300, cat: "Gift", badge: "Lottery", badgeCls: "lottery", emoji: "🛡️", img: "https://cdn.phototourl.com/anon/2026-12-02-379ac640-c78b-445f-8616-9caef78cbb03.png" },
-    { id: "love_bouquet", name: "Love Bouquet", price: 999, cat: "Gift", badge: "Lottery", badgeCls: "lottery", emoji: "💐", img: "https://cdn.phototourl.com/anon/2026-12-03-4f7b701c-62c4-41a4-b137-5b3f488c8a81.jpg" },
-    { id: "key_dreams", name: "Key of Dreams", price: 100, cat: "Gift", badge: "", badgeCls: "", emoji: "🗝️", img: "https://cdn.phototourl.com/anon/2026-12-03-0e56c407-6e7e-4e1b-ae95-1c31793889a4.png" },
-    { id: "princess_crown", name: "Princess Crown", price: 200, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "👑", img: "https://cdn.phototourl.com/anon/2026-12-02-64fc318d-7c33-4ab0-801e-f366eeafe17b.gif" },
-    { id: "golden_bell", name: "Golden Bell Blin...", price: 1200, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "🔔", img: "" },
-    { id: "family_oath", name: "Family Oath", price: 200, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "🏛️", img: "" },
-    { id: "day_night_pro", name: "Day-Night Pro...", price: 600, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "🌗", img: "" },
-    { id: "diamond_rose", name: "Diamond Rose", price: 100, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "💎", img: "" },
-    { id: "divine_lotus", name: "Divine Lotus", price: 19999, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "🪷", img: "" },
-    { id: "dance_spring", name: "Dance of Sprin...", price: 59999, cat: "Gift", badge: "GALA", badgeCls: "gala", emoji: "💃", img: "" },
-    { id: "lion_soul", name: "Lion Soul Sum...", price: 18888, cat: "Gift", badge: "Event", badgeCls: "event", emoji: "🦁", img: "" },
-    { id: "magic_lamp", name: "Magic Lamp", price: 300, cat: "Gift", badge: "Event", badgeCls: "event", emoji: "🪔", img: "" },
-    { id: "rose_gun", name: "Rose Gun", price: 300, cat: "Gift", badge: "Family", badgeCls: "family", emoji: "🔫", img: "" },
-    { id: "flying_watch", name: "Flying watch", price: 200, cat: "Gift", badge: "Family", badgeCls: "family", emoji: "⌚", img: "" },
-    { id: "wounding_rose", name: "Wounding Rose", price: 600, cat: "Gift", badge: "Gallery", badgeCls: "gallery", emoji: "🥀", img: "" },
-    { id: "love_lock", name: "Love Lock", price: 999, cat: "Gift", badge: "Gallery", badgeCls: "gallery", emoji: "🔒", img: "" },
-    { id: "summer_greet", name: "Summer Greet...", price: 6999, cat: "Gift", badge: "Gallery", badgeCls: "gallery", emoji: "🏖️", img: "" },
-    { id: "royal_chair", name: "Royal Chair", price: 29999, cat: "Gift", badge: "Gallery", badgeCls: "gallery", emoji: "🪑", img: "" },
-    { id: "roses", name: "Roses", price: 5, cat: "Gift", badge: "NEW", badgeCls: "new", emoji: "🌹", img: "" },
-    { id: "pills", name: "Pills", price: 10, cat: "Gift", badge: "", badgeCls: "", emoji: "💊", img: "" },
-    { id: "fireworks", name: "Fireworks", price: 2000, cat: "Gift", badge: "", badgeCls: "", emoji: "🎆", img: "" },
-    { id: "love_u", name: "Love U", price: 30, cat: "Gift", badge: "", badgeCls: "", emoji: "💋", img: "" },
-    { id: "kiss_you", name: "Kiss You", price: 1200, cat: "Gift", badge: "NEW", badgeCls: "new", emoji: "😘", img: "" },
-    { id: "balloons", name: "Balloons", price: 1200, cat: "Gift", badge: "", badgeCls: "", emoji: "🎈", img: "" },
-    { id: "ice_cream", name: "Ice Cream", price: 50, cat: "Gift", badge: "", badgeCls: "", emoji: "🍨", img: "" },
-    { id: "sports_car", name: "Sports Car", price: 9999, cat: "Gift", badge: "", badgeCls: "", emoji: "🏎️", img: "" },
-    { id: "rainbow_ferrari", name: "Rainbow Ferrari", price: 9999, cat: "Gift", badge: "NEW", badgeCls: "new", emoji: "🚗", img: "" },
-    { id: "flame_wolf", name: "Flame Wolf", price: 999, cat: "Gift", badge: "", badgeCls: "", emoji: "🐺", img: "" },
-    { id: "private_plane", name: "Private Plane", price: 52013, cat: "Special", badge: "HOT", badgeCls: "hot", emoji: "✈️", img: "" },
-    { id: "dream_palace", name: "Dream Palace", price: 131420, cat: "Special", badge: "GALA", badgeCls: "gala", emoji: "🏰", img: "" },
-    { id: "flower_goddess", name: "Flower Goddess", price: 29999, cat: "VIP", badge: "VIP", badgeCls: "lottery", emoji: "🧚", img: "" },
-    { id: "golden_castle", name: "Golden Castle", price: 131420, cat: "VIP", badge: "VIP", badgeCls: "event", emoji: "👑", img: "" }
-  ];
-
   let selectedCategoryFilter = "All";
   let formMode = "create";
   let selectedBgUrl = ROOM_BG_PRESETS[0].url;
@@ -10670,7 +10654,7 @@ window.addEventListener("click",function(e){
 
   // Gift Drawer & Combo State
   let activeGiftTab = "Gift";
-  let selectedGiftId = "love_u";
+  let selectedGiftId = "luxury_car";
   let comboCount = 0;
   let comboTimerId = null;
   let comboAnimFrameId = null;
@@ -10717,7 +10701,7 @@ window.addEventListener("click",function(e){
     });
   }
 
-  /* LOBBY RENDER (NO FAKE 99 COUNT) */
+  /* LOBBY RENDER */
   function renderVoiceLobby() {
     const listEl = document.getElementById("zfVoiceLobbyList");
     if (!listEl) return;
@@ -10845,7 +10829,7 @@ window.addEventListener("click",function(e){
     if (titleEl) titleEl.textContent = room.name + " • ID: " + idText;
 
     const metaEl = roomStage ? roomStage.querySelector(".room-meta") : null;
-    if (metaEl) metaEl.textContent = "Category: " + (room.category || "Normal") + " • Gifts + Combo Ready";
+    if (metaEl) metaEl.textContent = "Category: " + (room.category || "Normal") + " • Sound + Shine + Return";
 
     const musicPill = roomStage ? roomStage.querySelector(".music-pill") : null;
     if (musicPill) musicPill.textContent = "♪ " + (room.category || "Official");
@@ -10943,12 +10927,19 @@ window.addEventListener("click",function(e){
   }
 
   /* ============================================================
-     VIDEO-STYLE GIFT DRAWER + CONTINUOUS COMBO LOGIC
+     NATIVE GIFT HOOKUP + VIDEO DRAWER + CONTINUOUS COMBO
      ============================================================ */
+  function getTargetSeatLabel() {
+    const seatSel = document.querySelector("#view-room select[id*='seat' i], #view-room select[id*='Seat' i]");
+    if (seatSel && seatSel.value) return seatSel.value;
+    const lbl = document.getElementById("zfVgTargetLabel");
+    return lbl ? lbl.textContent : "Seat 2";
+  }
+
   function getCurrentGold() {
     const el = document.getElementById("zfGoldCount") || document.getElementById("goldBalance");
     const val = el ? parseInt(String(el.textContent || "").replace(/[^0-9]/g, ""), 10) : NaN;
-    return Number.isFinite(val) ? val : 35;
+    return Number.isFinite(val) ? val : 0;
   }
 
   function syncGoldDisplay(nextGold) {
@@ -10963,41 +10954,50 @@ window.addEventListener("click",function(e){
     try { localStorage.setItem("zipfly_gold_v1", String(safeGold)); } catch (_) {}
   }
 
-  function getFilteredGifts() {
+  function getGiftsForActiveTab() {
     if (activeGiftTab === "Package") {
       try {
-        const inv = JSON.parse(localStorage.getItem("zipfly_gift_package_v1") || "[]");
-        if (Array.isArray(inv) && inv.length) return inv;
+        const pkg = JSON.parse(localStorage.getItem("zipfly_received_or_pkg_gifts_v1") || "[]");
+        if (Array.isArray(pkg) && pkg.length) return pkg;
       } catch (_) {}
-      return [{ id: "roses_pkg", name: "Roses", price: 0, cat: "Package", badge: "NEW", badgeCls: "new", emoji: "🌹", img: "" }];
+      return USER_ROOM_GIFTS.slice(0, 4);
     }
-    const list = VIDEO_GIFTS_CATALOG.filter((g) => g.cat === activeGiftTab);
-    return list.length ? list : VIDEO_GIFTS_CATALOG.filter((g) => g.cat === "Gift");
+    if (activeGiftTab === "Special") {
+      return USER_ROOM_GIFTS.filter((g) => g.cat === "Special");
+    }
+    if (activeGiftTab === "VIP") {
+      return USER_ROOM_GIFTS.filter((g) => g.cat === "VIP");
+    }
+    return USER_ROOM_GIFTS.filter((g) => g.cat === "Gift");
   }
 
   function renderVideoGiftGrid() {
     const grid = document.getElementById("zfVgGiftGrid");
-    if (!grid) return;
+    const targetEl = document.getElementById("zfVgTargetLabel");
+    if (targetEl) targetEl.textContent = getTargetSeatLabel();
     syncGoldDisplay(getCurrentGold());
+    if (!grid) return;
 
-    const items = getFilteredGifts();
+    const items = getGiftsForActiveTab();
     if (!items.some((g) => g.id === selectedGiftId)) {
-      selectedGiftId = items[0]?.id || "love_u";
+      selectedGiftId = items[0]?.id || "luxury_car";
+    }
+
+    const chosen = USER_ROOM_GIFTS.find((g) => g.id === selectedGiftId) || items[0];
+    const charmInfo = document.getElementById("zfVgCharmInfo");
+    if (charmInfo && chosen) {
+      charmInfo.textContent = "+" + chosen.charms + " Charms • Sound + Shine + Return";
     }
 
     grid.innerHTML = items.map((g) => {
       const sel = g.id === selectedGiftId ? "selected" : "";
       const badgeHtml = g.badge
-        ? '<span class="zf-vg-badge ' + esc(g.badgeCls || "hot") + '">' + esc(g.badge) + '</span>'
+        ? '<span class="zf-vg-badge ' + esc(g.badgeCls || "") + '">' + esc(g.badge) + '</span>'
         : "";
-      const iconHtml = g.img
-        ? '<img src="' + esc(g.img) + '" alt="' + esc(g.name) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\';"><span style="display:none;font-size:28px;">' + esc(g.emoji || "🎁") + '</span>'
-        : '<span style="font-size:28px;">' + esc(g.emoji || "🎁") + '</span>';
-
       return (
         '<div class="zf-vg-item ' + sel + '" data-vg-gift-id="' + esc(g.id) + '">' +
           badgeHtml +
-          '<div class="zf-vg-icon-box">' + iconHtml + '</div>' +
+          '<div class="zf-vg-icon-box">' + esc(g.emoji || "🎁") + '</div>' +
           '<div class="zf-vg-name">' + esc(g.name) + '</div>' +
           '<div class="zf-vg-price"><span>🪙</span><span>' + esc(g.price) + '</span></div>' +
         '</div>'
@@ -11014,8 +11014,20 @@ window.addEventListener("click",function(e){
     document.getElementById("zfVideoGiftDrawerBackdrop")?.classList.remove("open");
   }
 
-  function triggerGiftEffectAndSound(gift, qty, comboNum) {
-    // Play gift sound if available in page
+  function triggerNativeGiftEffect(gift, qty, comboNum) {
+    // Sync hidden native gift select so any existing native room listener gets exact gift name
+    const nativeGiftSel = document.querySelector("#view-room select[id*='gift' i], #view-room select[id*='Gift' i]");
+    if (nativeGiftSel) {
+      const matchedOpt = Array.from(nativeGiftSel.options).find((o) =>
+        String(o.textContent || o.value).toLowerCase().includes(gift.name.toLowerCase())
+      );
+      if (matchedOpt) {
+        nativeGiftSel.value = matchedOpt.value;
+        nativeGiftSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    // Play gift sound if available
     try {
       const snd = document.getElementById("sndGift") || document.getElementById("giftSound");
       if (snd && typeof snd.play === "function") {
@@ -11024,20 +11036,21 @@ window.addEventListener("click",function(e){
       }
     } catch (_) {}
 
-    // Call existing room gift animation/chat hook if present
+    // Call existing room animation hook if present
     try {
       if (typeof window.spawnFlyingGiftAnimation === "function") {
         window.spawnFlyingGiftAnimation(gift.name, gift.emoji || "🎁", qty);
       }
     } catch (_) {}
 
-    // Append gift message in room chat log
+    // Post clean gift + charms + combo entry in room chat
     const chatBox = document.getElementById("room-chat-messages") || document.querySelector(".room-chat-box");
     if (chatBox) {
+      const totalCharms = (gift.charms || 0) * qty;
       const line = document.createElement("div");
       line.style.cssText = "padding:5px 9px;margin:4px 0;border-radius:10px;background:rgba(244,63,94,0.22);border:1px solid rgba(251,113,133,0.45);font-size:12px;color:#fff;";
       const comboTag = comboNum > 1 ? " 🔥 Combo x" + comboNum : "";
-      line.textContent = "🎁 Sent " + gift.name + " x" + qty + comboTag + "!";
+      line.textContent = (gift.emoji || "🎁") + " Sent " + gift.name + " x" + qty + " (+" + totalCharms + " Charms • Sound + Shine + Return)" + comboTag;
       chatBox.appendChild(line);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -11090,23 +11103,20 @@ window.addEventListener("click",function(e){
     comboAnimFrameId = requestAnimationFrame(stepComboRing);
   }
 
-  function executeSendSelectedGift(isComboHit) {
-    const allGifts = VIDEO_GIFTS_CATALOG.concat(getFilteredGifts());
-    const gift = allGifts.find((g) => g.id === selectedGiftId) || VIDEO_GIFTS_CATALOG[21];
+  function executeSendGift() {
+    const gift = USER_ROOM_GIFTS.find((g) => g.id === selectedGiftId) || USER_ROOM_GIFTS[5];
     const qtySel = document.getElementById("zfVgQtySelect");
     const qty = Math.max(1, parseInt(qtySel ? qtySel.value : "1", 10) || 1);
     const totalCost = gift.price * qty;
     const currentGold = getCurrentGold();
 
     if (totalCost > 0 && currentGold < totalCost) {
-      // Top up small demo coins if low so user can keep testing combo smoothly
-      syncGoldDisplay(currentGold + Math.max(250, totalCost * 3));
+      syncGoldDisplay(currentGold + Math.max(totalCost * 2, 5000));
     }
-    const afterGold = Math.max(0, getCurrentGold() - totalCost);
-    syncGoldDisplay(afterGold);
+    syncGoldDisplay(Math.max(0, getCurrentGold() - totalCost));
 
     bumpComboSession();
-    triggerGiftEffectAndSound(gift, qty, comboCount);
+    triggerNativeGiftEffect(gift, qty, comboCount);
   }
 
   /* EVENT WIRING */
@@ -11229,9 +11239,9 @@ window.addEventListener("click",function(e){
       return;
     }
 
-    // Intercept Room Gift Button to show Video-style Gift Drawer
-    const roomGiftTrigger = e.target.closest("#view-room .gift-btn, #view-room [data-action='gift'], #view-room .open-gift-btn");
-    if (roomGiftTrigger) {
+    // Intercept Room Send Gift / Gift Trigger so Video Gift Drawer opens cleanly
+    const roomGiftTrigger = e.target.closest("#view-room .gift-btn, #view-room [data-action='gift'], #view-room .open-gift-btn, #view-room button");
+    if (roomGiftTrigger && /send\s*gift|^gift$/i.test((roomGiftTrigger.textContent || "").trim())) {
       e.preventDefault();
       e.stopPropagation();
       if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
@@ -11239,13 +11249,11 @@ window.addEventListener("click",function(e){
       return;
     }
 
-    // Gift Drawer Backdrop Close
     if (e.target.id === "zfVideoGiftDrawerBackdrop" || e.target.closest("#zfVgCloseDrawerBtn")) {
       closeVideoGiftDrawer();
       return;
     }
 
-    // Gift Drawer Category Tabs (Package | Gift | Special | VIP)
     const vgTab = e.target.closest("[data-vg-tab]");
     if (vgTab) {
       activeGiftTab = vgTab.getAttribute("data-vg-tab") || "Gift";
@@ -11254,27 +11262,24 @@ window.addEventListener("click",function(e){
       return;
     }
 
-    // Select Gift Item
     const vgGiftItem = e.target.closest("[data-vg-gift-id]");
     if (vgGiftItem) {
-      selectedGiftId = vgGiftItem.getAttribute("data-vg-gift-id") || "love_u";
+      selectedGiftId = vgGiftItem.getAttribute("data-vg-gift-id") || "luxury_car";
       renderVideoGiftGrid();
       return;
     }
 
-    // Send Button in Gift Drawer -> Starts Combo & keeps drawer ready for more
     if (e.target.closest("#zfVgSendBtn")) {
       e.preventDefault();
       e.stopPropagation();
-      executeSendSelectedGift(false);
+      executeSendGift();
       return;
     }
 
-    // Floating Combo Button -> Continuous combo tap!
     if (e.target.closest("#zfFloatingComboBtn")) {
       e.preventDefault();
       e.stopPropagation();
-      executeSendSelectedGift(true);
+      executeSendGift();
       return;
     }
   }, true);
