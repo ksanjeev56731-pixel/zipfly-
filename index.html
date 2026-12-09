@@ -8388,6 +8388,334 @@ window.addEventListener("click",function(e){
 
 })();
 </script>
+
+<style id="zfMasterTitleOverrideStyle">
+  .zf-master-shine {
+    animation: zfMasterGlow 1.8s ease-in-out infinite alternate !important;
+  }
+  @keyframes zfMasterGlow {
+    from { filter: brightness(1); box-shadow: 0 0 7px var(--zf-glow, #facc15); }
+    to { filter: brightness(1.4); box-shadow: 0 0 19px var(--zf-glow, #facc15); }
+  }
+  .zf-master-gold { --zf-glow:#facc15; }
+  .zf-master-ice { --zf-glow:#38bdf8; }
+  .zf-master-pink { --zf-glow:#ec4899; }
+  .zf-master-purple { --zf-glow:#a78bfa; }
+  .zf-master-rainbow { --zf-glow:#f472b6; }
+</style>
+
+<script id="zfMasterTitleOverride">
+(() => {
+  if (window.__ZF_MASTER_TITLE_V2) return;
+  window.__ZF_MASTER_TITLE_V2 = true;
+
+  const LIST = "zipfly_custom_titles_v1";
+  const WORN = "zipfly_worn_title_ids_v1";
+  const DELETED = "zipfly_official_deleted_v1";
+  const STATE = "zipfly_title_state_v1";
+
+  const $ = id => document.getElementById(id);
+
+  function read(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value == null ? fallback : value;
+    } catch (_) { return fallback; }
+  }
+
+  function write(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function catalog() {
+    const raw = read(LIST, []);
+    const seen = new Set();
+
+    return (Array.isArray(raw) ? raw : [])
+      .filter(t => t && t.id && t.id !== "__official__" && !seen.has(t.id) && seen.add(t.id))
+      .map(t => ({
+        ...t,
+        custom: true,
+        titleName: String(t.titleName || "Specials"),
+        mode: t.mode === "mix" ? "mix" : "normal"
+      }));
+  }
+
+  function wornIds(list) {
+    const valid = new Set(list.map(t => t.id));
+    let ids = read(WORN, []);
+
+    if (!Array.isArray(ids)) ids = [];
+
+    ids = [...new Set(ids.filter(id => valid.has(id)))];
+    write(WORN, ids);
+    return ids;
+  }
+
+  function safeText(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    }[c]));
+  }
+
+  function styleBadge(el, t) {
+    const c1 = t.color1 || "#2563eb";
+    const c2 = t.color2 || "#facc15";
+
+    el.className = "zf-steady-badge";
+    el.textContent = t.titleName || "Title";
+
+    el.style.background = t.mode === "mix"
+      ? `linear-gradient(135deg,${c1},${c2})`
+      : c1;
+
+    if (t.imageUrl) {
+      el.style.backgroundImage =
+        `linear-gradient(#0005,#0005),url("${String(t.imageUrl).replace(/"/g,"%22")}")`;
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+    }
+
+    el.style.color = t.textColor || "#fff";
+    el.style.borderColor = c2;
+
+    const effect = t.effect || "gold";
+    el.classList.add("zf-master-" + effect);
+
+    if (t.shine !== false) el.classList.add("zf-master-shine");
+  }
+
+  function ensureBlock(wrapId, gridId, anchor, parent) {
+    let wrap = $(wrapId);
+
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = wrapId;
+      wrap.className = "zf-titles-block-wrap";
+
+      const heading = document.createElement("div");
+      heading.className = "zf-titles-heading-label";
+      heading.textContent = "Titles";
+
+      const grid = document.createElement("div");
+      grid.id = gridId;
+      grid.className = "zf-worn-titles-grid";
+
+      wrap.append(heading, grid);
+    }
+
+    if (anchor && anchor.parentElement && wrap.previousElementSibling !== anchor) {
+      anchor.insertAdjacentElement("afterend", wrap);
+    } else if (!anchor && parent && wrap.parentElement !== parent) {
+      parent.prepend(wrap);
+    }
+
+    return { wrap, grid: $(gridId) };
+  }
+
+  function render() {
+    const list = catalog();
+    const worn = wornIds(list);
+    const active = list.filter(t => worn.includes(t.id));
+
+    const profile = ensureBlock(
+      "zfSteadyProfWrap",
+      "zfSteadyProfGrid",
+      document.querySelector("#zfProfileView .zfp-user"),
+      $("zfProfileView")
+    );
+
+    const publicName = $("zfpPublicName");
+    const publicBox = ensureBlock(
+      "zfSteadyPubWrap",
+      "zfSteadyPubGrid",
+      publicName && publicName.nextElementSibling
+        ? publicName.nextElementSibling : publicName,
+      document.querySelector("#zfPublicProfile .zf-public-info") ||
+        $("zfPublicProfile")
+    );
+
+    [profile, publicBox].forEach(box => {
+      if (!box.wrap || !box.grid) return;
+
+      box.grid.replaceChildren();
+
+      active.forEach(t => {
+        const badge = document.createElement("div");
+        styleBadge(badge, t);
+        box.grid.appendChild(badge);
+      });
+
+      box.wrap.style.display = active.length ? "flex" : "none";
+    });
+
+    const vault = $("zfSavedTitlesVault");
+
+    if (vault) {
+      vault.innerHTML =
+        `<div style="font-size:12px;font-weight:800;color:#fde047;padding:5px">
+          Saved Titles (${list.length}) • Worn: ${active.length}
+        </div>` +
+        (list.length ? list.map(t => {
+          const wearing = worn.includes(t.id);
+
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px;margin:5px 0;border-radius:9px;background:#ffffff0b">
+              <span style="font-size:12px;color:#fff;font-weight:700">
+                ${safeText(t.titleName)} ${wearing ? "• Worn" : ""}
+              </span>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="zf-ext-mini-btn ${wearing ? "" : "pri"}"
+                  data-zfm-toggle="${safeText(t.id)}">
+                  ${wearing ? "Unwear" : "Wear"}
+                </button>
+                <button type="button" class="zf-ext-mini-btn danger"
+                  data-zfm-delete="${safeText(t.id)}">Delete</button>
+              </div>
+            </div>`;
+        }).join("") :
+        `<div style="font-size:12px;color:#cbd5e1;padding:7px">No saved titles yet.</div>`);
+    }
+
+    const status = $("zfTitleStatusText");
+    if (status) {
+      status.textContent = active.length
+        ? "Wearing: " + active.map(t => t.titleName).join(", ")
+        : "Status: No title currently worn";
+    }
+  }
+
+  function createTitle() {
+    const name = ($("zfCustomTitleText")?.value || "").trim();
+    if (!name) {
+      alert("Pehle title ka naam likho!");
+      return;
+    }
+
+    const list = catalog();
+
+    const title = {
+      id: "zf_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+      custom: true,
+      titleName: name,
+      mode: $("zfCustomTitleMode")?.value || "normal",
+      color1: $("zfCustomColor1")?.value || "#2563eb",
+      color2: $("zfCustomColor2")?.value || "#facc15",
+      textColor: $("zfCustomTextColor")?.value || "#ffffff",
+      imageUrl: ($("zfCustomImageUrl")?.value || "").trim(),
+      shine: Boolean($("zfCustomShineCheck")?.checked),
+      effect: $("zfCustomShineStyle")?.value || "gold"
+    };
+
+    list.unshift(title);
+    write(LIST, list.slice(0, 30));
+
+    const worn = wornIds(list);
+    worn.push(title.id);
+    write(WORN, [...new Set(worn)]);
+
+    write(STATE, { ...title, worn: true });
+
+    if ($("zfCustomTitleText")) $("zfCustomTitleText").value = "";
+
+    render();
+  }
+
+  function toggleTitle(id) {
+    const list = catalog();
+    const worn = wornIds(list);
+
+    const next = worn.includes(id)
+      ? worn.filter(x => x !== id)
+      : [...worn, id];
+
+    write(WORN, next);
+
+    const active = list.filter(t => next.includes(t.id));
+    write(STATE, active.length
+      ? { ...active[active.length - 1], worn: true }
+      : { custom: false, worn: false, titleName: "" });
+
+    render();
+  }
+
+  function deleteTitle(id) {
+    const next = catalog().filter(t => t.id !== id);
+    write(LIST, next);
+    write(WORN, wornIds(next).filter(x => x !== id));
+
+    render();
+  }
+
+  // Stop older title click handlers before they reach document/target.
+  window.addEventListener("click", e => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const create = target.closest("#zfSaveAndWearCustomTitle");
+    const toggle = target.closest("[data-zfm-toggle]");
+    const del = target.closest("[data-zfm-delete]");
+
+    if (!create && !toggle && !del) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    if (create) createTitle();
+    if (toggle) toggleTitle(toggle.getAttribute("data-zfm-toggle"));
+    if (del) deleteTitle(del.getAttribute("data-zfm-delete"));
+  }, true);
+
+  // Add shining-style choices without changing existing colour controls.
+  function addStyleChoices() {
+    const panel = $("zfCreateTitlePanel");
+    if (!panel || $("zfCustomShineStyle")) return;
+
+    const row = document.createElement("div");
+    row.className = "zf-ct-row";
+    row.innerHTML = `
+      <label>Shine Style</label>
+      <select id="zfCustomShineStyle" class="zf-ct-input" style="width:auto;padding:6px">
+        <option value="gold">Premium Gold ✨</option>
+        <option value="ice">Ice Blue ❄️</option>
+        <option value="pink">Neon Pink 💗</option>
+        <option value="purple">Royal Purple 💜</option>
+        <option value="rainbow">Rainbow 🌈</option>
+      </select>`;
+    const shine = $("zfCustomShineCheck");
+    if (shine && shine.closest("label")) {
+      shine.closest("label").insertAdjacentElement("afterend", row);
+    } else {
+      panel.appendChild(row);
+    }
+  }
+
+  // Handle image selection using the existing image field.
+  document.addEventListener("change", e => {
+    if (e.target?.id !== "zfCustomImageFile") return;
+
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if ($("zfCustomImageUrl")) $("zfCustomImageUrl").value = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }, true);
+
+  function boot() {
+    addStyleChoices();
+    render();
+  }
+
+  boot();
+  setInterval(boot, 900);
+  window.addEventListener("storage", render);
+})();
+</script>
   
 </body>
 </html>
