@@ -8717,5 +8717,1044 @@ window.addEventListener("click",function(e){
 })();
 </script>
   
+<!-- ============================================================
+     ZIPFLY VOICE ROOM SYSTEM (LOBBY + CREATE + 3-DOT EDIT + FLOATING BUBBLE)
+     ============================================================ -->
+<style id="zfVoiceRoomSystemStyle">
+  /* Bottom Nav 5-column fit so Voice Room sits cleanly before Chats */
+  .bottom-nav-inner {
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 4px !important;
+  }
+  .bottom-nav-inner .nav-tab {
+    font-size: 10.5px !important;
+    padding: 6px 2px !important;
+  }
+
+  /* Voice Room Lobby Overlay */
+  #zfVoiceLobbyView {
+    display: none;
+    position: fixed;
+    inset: 0 0 64px 0;
+    z-index: 2147482600;
+    overflow-y: auto;
+    padding: 14px 14px 28px;
+    box-sizing: border-box;
+    background:
+      linear-gradient(180deg, rgba(10, 7, 22, 0.72) 0%, rgba(12, 8, 26, 0.88) 55%, rgba(9, 6, 18, 0.96) 100%),
+      url("https://cdn.phototourl.com/anon/2026-12-09-0532e1a5-2956-405a-b92c-ff801eb6b0b8.jpg") center / cover no-repeat;
+    color: #f5f3ff;
+  }
+  #zfVoiceLobbyView.open {
+    display: block;
+  }
+  .zf-vl-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zf-vl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: rgba(20, 15, 38, 0.84);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(196, 181, 253, 0.28);
+  }
+  .zf-vl-create-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 15px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #ec4899, #7c3aed);
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.4);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .zf-vl-cats {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+  }
+  .zf-vl-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .zf-vl-cat-pill {
+    border: 1px solid rgba(196, 181, 253, 0.25);
+    background: rgba(20, 15, 38, 0.82);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .zf-vl-cat-pill.active {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #111827;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
+  }
+  .zf-vl-room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zf-vl-room-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 18px;
+    background: rgba(20, 15, 38, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(196, 181, 253, 0.24);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .zf-vl-room-card:hover {
+    transform: translateY(-2px);
+    border-color: #f472b6;
+  }
+  .zf-vl-room-dp {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    object-fit: cover;
+    border: 2px solid rgba(250, 204, 21, 0.65);
+    flex-shrink: 0;
+    background: #1e1b4b;
+  }
+  .zf-vl-room-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .zf-vl-room-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .zf-vl-room-tags {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  .zf-vl-tag-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .zf-vl-online {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde047;
+  }
+  .zf-vl-ann-snippet {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Create / Edit Room Modal */
+  .zf-vr-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483500;
+    background: rgba(5, 4, 12, 0.84);
+    backdrop-filter: blur(6px);
+    padding: 14px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+  }
+  .zf-vr-modal-backdrop.open {
+    display: flex;
+  }
+  .zf-vr-modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #17112b;
+    border: 1px solid rgba(196, 181, 253, 0.35);
+    border-radius: 20px;
+    padding: 16px;
+    color: #f5f3ff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
+  }
+  .zf-vr-field-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #c4b5fd;
+    margin-bottom: -5px;
+  }
+  .zf-vr-input,
+  .zf-vr-select,
+  .zf-vr-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(196, 181, 253, 0.32);
+    background: rgba(11, 8, 22, 0.94);
+    color: #fff;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .zf-vr-textarea {
+    min-height: 62px;
+    resize: vertical;
+  }
+  .zf-vr-bg-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .zf-vr-bg-card {
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0f0b1d;
+    cursor: pointer;
+    padding: 0;
+    color: #fff;
+    text-align: center;
+  }
+  .zf-vr-bg-card.active {
+    border-color: #fde047;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+  }
+  .zf-vr-bg-card img {
+    width: 100%;
+    height: 54px;
+    object-fit: cover;
+    display: block;
+  }
+  .zf-vr-bg-card span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 3px;
+  }
+
+  /* Inside Room: DP + Announcement Banner + 3-Dot Button */
+  .zf-room-top-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .zf-room-stage-dp {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fde047;
+    flex-shrink: 0;
+    background: #1e1b4b;
+  }
+  .zf-room-ann-bar {
+    margin-top: 9px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: rgba(11, 8, 22, 0.72);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    font-size: 12px;
+    color: #fef08a;
+    line-height: 1.4;
+  }
+  .zf-room-dots-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(196, 181, 253, 0.38);
+    background: rgba(15, 11, 29, 0.85);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* Floating Minimized Voice Room Bubble (Like Video) */
+  #zfMinimizedRoomPill {
+    display: none;
+    position: fixed;
+    right: 12px;
+    bottom: 84px;
+    z-index: 2147483400;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 7px;
+    border-radius: 999px;
+    background: rgba(20, 15, 38, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid #fde047;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+    max-width: 215px;
+  }
+  #zfMinimizedRoomPill.visible {
+    display: flex;
+  }
+  .zf-mini-spin-dp {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #f472b6;
+    flex-shrink: 0;
+    animation: zfMiniDiscSpin 7s linear infinite;
+  }
+  @keyframes zfMiniDiscSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .zf-mini-room-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 112px;
+  }
+  .zf-mini-exit-x {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(239, 68, 68, 0.26);
+    color: #fecaca;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Exit Room Confirm Popup (Like Video 0:05) */
+  #zfExitRoomConfirmModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483600;
+    background: rgba(4, 3, 10, 0.78);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #zfExitRoomConfirmModal.open {
+    display: flex;
+  }
+  .zf-exit-dialog {
+    width: 100%;
+    max-width: 310px;
+    background: #1b1532;
+    border: 1px solid rgba(196, 181, 253, 0.35);
+    border-radius: 18px;
+    padding: 18px 16px;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  }
+  .zf-exit-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+</style>
+
+<!-- 1. VOICE ROOM LOBBY VIEW -->
+<section id="zfVoiceLobbyView" aria-label="Voice Room Section">
+  <div class="zf-vl-wrap">
+    <div class="zf-vl-header">
+      <div>
+        <div style="font-size:17px;font-weight:900;color:#fff;">🎙️ Voice Rooms</div>
+        <div style="font-size:11.5px;color:#c4b5fd;">Live party rooms • Gifts & Music</div>
+      </div>
+      <button type="button" id="zfOpenCreateRoomBtn" class="zf-vl-create-btn">
+        <span>+</span>
+        <span>Create Voice Room</span>
+      </button>
+    </div>
+
+    <div class="zf-vl-cats" id="zfVoiceCategoryTabs">
+      <button type="button" class="zf-vl-cat-pill active" data-vr-cat="All">All</button>
+      <button type="button" class="zf-vl-cat-pill" data-vr-cat="Normal">Normal</button>
+      <button type="button" class="zf-vl-cat-pill" data-vr-cat="Music">Music</button>
+      <button type="button" class="zf-vl-cat-pill" data-vr-cat="Chats">Chats</button>
+      <button type="button" class="zf-vl-cat-pill" data-vr-cat="Friends">Friends</button>
+      <button type="button" class="zf-vl-cat-pill" data-vr-cat="Party">Party</button>
+      <button type="button" class="zf-vl-cat-pill" data-vr-cat="Games">Games</button>
+    </div>
+
+    <div class="zf-vl-room-list" id="zfVoiceLobbyList"></div>
+  </div>
+</section>
+
+<!-- 2. CREATE / EDIT VOICE ROOM MODAL -->
+<div id="zfVoiceRoomFormModal" class="zf-vr-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="zf-vr-modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <strong id="zfVrModalHeading" style="font-size:15.5px;">🎙️ Create Voice Room</strong>
+      <button type="button" id="zfCloseVrFormModalBtn" class="zf-ext-mini-btn danger">✕</button>
+    </div>
+
+    <div class="zf-vr-field-label">Room Name</div>
+    <input type="text" id="zfVrNameField" class="zf-vr-input" placeholder="e.g. Official Room / Chill Lounge" maxlength="36">
+
+    <div class="zf-vr-field-label">Announcement (Owner Notice)</div>
+    <textarea id="zfVrAnnField" class="zf-vr-textarea" placeholder="Welcome message ya room rules likho..."></textarea>
+
+    <div class="zf-vr-field-label">Room Category</div>
+    <select id="zfVrCategoryField" class="zf-vr-select">
+      <option value="Normal">Normal</option>
+      <option value="Music">Music</option>
+      <option value="Chats">Chats</option>
+      <option value="Friends">Friends</option>
+      <option value="Party">Party</option>
+      <option value="Games">Games</option>
+    </select>
+
+    <div class="zf-vr-field-label">Room DP (URL ya Gallery)</div>
+    <input type="text" id="zfVrDpUrlField" class="zf-vr-input" placeholder="Room DP image URL (optional)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#cbd5e1;">
+      <span>Ya gallery se DP chuno:</span>
+      <input type="file" id="zfVrDpFileField" accept="image/*" style="max-width:185px;font-size:11px;">
+    </div>
+
+    <div class="zf-vr-field-label">Room Background (5 Presets)</div>
+    <div class="zf-vr-bg-strip" id="zfVrBgPresetStrip"></div>
+
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button type="button" id="zfCancelVrFormBtn" class="zf-ext-mini-btn" style="flex:1;padding:10px;">Cancel</button>
+      <button type="button" id="zfSaveVrFormBtn" class="zf-vl-create-btn" style="flex:1;justify-content:center;padding:10px;">Create & Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. FLOATING MINIMIZED VOICE ROOM BUBBLE -->
+<div id="zfMinimizedRoomPill" title="Tap to return to Voice Room">
+  <img id="zfMiniRoomDpImg" class="zf-mini-spin-dp" src="https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg" alt="Room">
+  <div style="min-width:0;">
+    <div class="zf-mini-room-title" id="zfMiniRoomNameText">Official Room</div>
+    <div style="font-size:10px;color:#6ee7b7;font-weight:700;">● In Voice Room</div>
+  </div>
+  <button type="button" class="zf-mini-exit-x" id="zfMiniRoomCloseX" title="Leave Room">✕</button>
+</div>
+
+<!-- 4. EXIT ROOM CONFIRMATION POPUP -->
+<div id="zfExitRoomConfirmModal" role="dialog" aria-modal="true">
+  <div class="zf-exit-dialog">
+    <div style="font-size:15px;font-weight:800;">Exit from the room?</div>
+    <div style="font-size:12px;color:#c4b5fd;margin-top:5px;">Leave karne par aap voice room se bahar aa jaoge.</div>
+    <div class="zf-exit-actions">
+      <button type="button" id="zfExitCancelBtn" class="zf-ext-mini-btn" style="padding:9px;border-radius:999px;">Cancel</button>
+      <button type="button" id="zfExitConfirmBtn" class="zf-ext-mini-btn pri" style="padding:9px;border-radius:999px;">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script id="zfVoiceRoomSystemScript">
+(() => {
+  if (window.__zfVoiceRoomSystemV1) return;
+  window.__zfVoiceRoomSystemV1 = true;
+
+  const ROOMS_STORAGE_KEY = "zipfly_voice_rooms_catalog_v1";
+  const DEFAULT_DP = "https://cdn.phototourl.com/anon/2026-12-08-ce52c6f2-80cb-46cd-a7cb-eb81ea66e9d8.jpg";
+
+  const ROOM_BG_PRESETS = [
+    {
+      id: "official",
+      label: "Official",
+      url: "https://cdn.phototourl.com/anon/2026-12-09-0532e1a5-2956-405a-b92c-ff801eb6b0b8.jpg"
+    },
+    {
+      id: "chill",
+      label: "Chill",
+      url: "https://cdn.phototourl.com/anon/2026-12-09-8bb57476-8e80-4203-a44d-e7aa734e7ba3.jpg"
+    },
+    {
+      id: "friends_party",
+      label: "Friends Party",
+      url: "https://cdn.phototourl.com/anon/2026-12-09-4ae7150f-1f06-415c-ae83-2cffc57b2709.jpg"
+    },
+    {
+      id: "sad_life",
+      label: "Sad Life",
+      url: "https://cdn.phototourl.com/anon/2026-12-09-64b2162f-f40b-49dc-ad1c-b5b2ad9bd704.jpg"
+    },
+    {
+      id: "gangster",
+      label: "Gangster",
+      url: "https://cdn.phototourl.com/anon/2026-12-09-ea3d1ba1-93fb-4fba-8634-8a75014b9518.jpg"
+    }
+  ];
+
+  const DEFAULT_SEED_ROOMS = [
+    {
+      id: "official",
+      code: "official",
+      name: "Official Room",
+      category: "Party",
+      announcement: "Welcome to ZIPFLY Official Room! Seats join karo, music enjoy karo aur 3D gifts bhejo.",
+      dp: DEFAULT_DP,
+      bgUrl: ROOM_BG_PRESETS[0].url,
+      online: 99,
+      isOfficial: true
+    },
+    {
+      id: "rnd_music_1",
+      code: "music101",
+      name: "Midnight Lo-Fi & Songs 🎵",
+      category: "Music",
+      announcement: "Non-stop Hindi & Punjabi hits! Mic par aao aur gaana sunao.",
+      dp: "https://cdn.phototourl.com/anon/2026-12-02-379ac640-c78b-445f-8616-9caef78cbb03.png",
+      bgUrl: ROOM_BG_PRESETS[1].url,
+      online: 24,
+      isOfficial: false
+    },
+    {
+      id: "rnd_friends_1",
+      code: "friends22",
+      name: "Pookie Paltan 💖",
+      category: "Friends",
+      announcement: "No toxicity, sirf dosti aur masti! Sabka welcome hai.",
+      dp: "https://cdn.phototourl.com/anon/2026-12-03-4f7b701c-62c4-41a4-b137-5b3f488c8a81.jpg",
+      bgUrl: ROOM_BG_PRESETS[2].url,
+      online: 18,
+      isOfficial: false
+    },
+    {
+      id: "rnd_chats_1",
+      code: "chats77",
+      name: "Dil Ki Baatein ☕",
+      category: "Chats",
+      announcement: "Late night talks, shayari aur chill conversations.",
+      dp: "https://cdn.phototourl.com/anon/2026-12-03-0e56c407-6e7e-4e1b-ae95-1c31793889a4.png",
+      bgUrl: ROOM_BG_PRESETS[3].url,
+      online: 14,
+      isOfficial: false
+    },
+    {
+      id: "rnd_games_1",
+      code: "games88",
+      name: "Royal Ludo & UNO Squad 🎲",
+      category: "Games",
+      announcement: "Ludo aur UNO challenges ke liye seat pakdo!",
+      dp: "https://cdn.phototourl.com/anon/2026-12-02-64fc318d-7c33-4ab0-801e-f366eeafe17b.gif",
+      bgUrl: ROOM_BG_PRESETS[4].url,
+      online: 31,
+      isOfficial: false
+    }
+  ];
+
+  let selectedCategoryFilter = "All";
+  let formMode = "create"; // "create" | "edit"
+  let selectedBgUrl = ROOM_BG_PRESETS[0].url;
+  let currentActiveRoom = null;
+  let isRoomMinimized = false;
+
+  function loadAllRooms() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || "null");
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch (_) {}
+    localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(DEFAULT_SEED_ROOMS));
+    return DEFAULT_SEED_ROOMS.slice();
+  }
+
+  function saveAllRooms(list) {
+    try {
+      localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  /* 1. ADD "VOICE ROOM" TAB RIGHT BEFORE "CHATS" IN BOTTOM NAV */
+  function installVoiceRoomNavTab() {
+    const navInner = document.querySelector(".bottom-nav-inner");
+    const chatsTab = document.getElementById("nav-chats");
+    if (!navInner || !chatsTab || document.getElementById("nav-voiceroom")) return;
+
+    const vrTab = document.createElement("button");
+    vrTab.type = "button";
+    vrTab.className = "nav-tab";
+    vrTab.id = "nav-voiceroom";
+    vrTab.innerHTML = '<span class="nav-icon">🎙️</span><span>Voice Room</span>';
+    navInner.insertBefore(vrTab, chatsTab);
+  }
+
+  function setBottomNavActive(tabId) {
+    document.querySelectorAll(".bottom-nav .nav-tab").forEach((b) => {
+      b.classList.toggle("active", b.id === tabId);
+    });
+  }
+
+  /* 2. LOBBY RENDER & FILTERING */
+  function renderVoiceLobby() {
+    const listEl = document.getElementById("zfVoiceLobbyList");
+    if (!listEl) return;
+
+    const rooms = loadAllRooms();
+    const filtered = selectedCategoryFilter === "All"
+      ? rooms
+      : rooms.filter((r) => String(r.category || "Normal").toLowerCase() === selectedCategoryFilter.toLowerCase());
+
+    if (!filtered.length) {
+      listEl.innerHTML =
+        '<div style="text-align:center;padding:28px 16px;border-radius:18px;background:rgba(20,15,38,0.82);border:1px solid rgba(196,181,253,0.2);">' +
+          '<div style="font-size:28px;margin-bottom:6px;">🎙️</div>' +
+          '<div style="font-size:14px;font-weight:800;">Is category mein abhi koi room nahi hai</div>' +
+          '<div style="font-size:12px;color:#c4b5fd;margin-top:4px;">Upar "+ Create Voice Room" se apna room banao!</div>' +
+        '</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((rm) => {
+      const dpSrc = rm.dp || DEFAULT_DP;
+      const idLabel = rm.isOfficial ? "official" : (rm.code || rm.id);
+      return (
+        '<div class="zf-vl-room-card" data-open-room-id="' + esc(rm.id) + '">' +
+          '<img class="zf-vl-room-dp" src="' + esc(dpSrc) + '" alt="Room DP">' +
+          '<div class="zf-vl-room-body">' +
+            '<div class="zf-vl-room-name">' + esc(rm.name) + '</div>' +
+            '<div class="zf-vl-room-tags">' +
+              '<span class="zf-vl-tag-badge">' + esc(rm.category || "Normal") + '</span>' +
+              '<span class="zf-vl-online">👤 ' + esc(rm.online || 12) + ' • ID: ' + esc(idLabel) + '</span>' +
+            '</div>' +
+            '<div class="zf-vl-ann-snippet">📢 ' + esc(rm.announcement || "Welcome to our voice room!") + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function openVoiceLobby() {
+    if (typeof window.closePostsSection === "function") window.closePostsSection();
+    if (typeof window.zfCloseAllSubPages === "function") window.zfCloseAllSubPages();
+    const prof = document.getElementById("zfProfileView");
+    if (prof) prof.style.display = "none";
+
+    renderVoiceLobby();
+    const lobby = document.getElementById("zfVoiceLobbyView");
+    if (lobby) lobby.classList.add("open");
+    setBottomNavActive("nav-voiceroom");
+    updateMinimizedPillVisibility();
+  }
+
+  function closeVoiceLobby() {
+    const lobby = document.getElementById("zfVoiceLobbyView");
+    if (lobby) lobby.classList.remove("open");
+  }
+
+  /* 3. ENHANCE INSIDE ROOM STAGE (DP, OFFICIAL ID, ANNOUNCEMENT, 3-DOT EDIT, BACK-MINIMIZE) */
+  function enhanceRoomStageDOM() {
+    const roomStage = document.querySelector("#view-room .room-stage");
+    const roomHeader = roomStage ? roomStage.querySelector(".room-header") : null;
+    if (!roomStage || !roomHeader) return;
+
+    const titleEl = document.getElementById("room-display-name");
+    if (titleEl && !document.getElementById("zfStageRoomDp")) {
+      const leftWrap = document.createElement("div");
+      leftWrap.className = "zf-room-top-identity";
+
+      const dpImg = document.createElement("img");
+      dpImg.id = "zfStageRoomDp";
+      dpImg.className = "zf-room-stage-dp";
+      dpImg.src = DEFAULT_DP;
+
+      const textCol = titleEl.parentElement;
+      textCol.parentElement.insertBefore(leftWrap, textCol);
+      leftWrap.appendChild(dpImg);
+      leftWrap.appendChild(textCol);
+    }
+
+    const rightControls = roomHeader.lastElementChild;
+    if (rightControls && !document.getElementById("zfRoomThreeDotsBtn")) {
+      const dotsBtn = document.createElement("button");
+      dotsBtn.type = "button";
+      dotsBtn.id = "zfRoomThreeDotsBtn";
+      dotsBtn.className = "zf-room-dots-btn";
+      dotsBtn.title = "Room Settings";
+      dotsBtn.textContent = "⋮";
+      rightControls.insertBefore(dotsBtn, rightControls.firstChild);
+
+      dotsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openRoomFormModal("edit");
+      });
+    }
+
+    if (!document.getElementById("zfStageAnnouncementBar")) {
+      const annBar = document.createElement("div");
+      annBar.id = "zfStageAnnouncementBar";
+      annBar.className = "zf-room-ann-bar";
+      annBar.textContent = "📢 Welcome to Official Room!";
+      roomHeader.insertAdjacentElement("afterend", annBar);
+    }
+  }
+
+  function applyRoomToStage(room) {
+    if (!room) return;
+    currentActiveRoom = room;
+    isRoomMinimized = false;
+    enhanceRoomStageDOM();
+
+    const viewRoom = document.getElementById("view-room");
+    const roomStage = document.querySelector("#view-room .room-stage");
+    const bgUrl = room.bgUrl || ROOM_BG_PRESETS[0].url;
+
+    if (viewRoom) {
+      viewRoom.style.backgroundImage =
+        'linear-gradient(180deg, rgba(10, 7, 22, 0.45) 0%, rgba(12, 8, 26, 0.72) 60%, rgba(9, 6, 18, 0.9) 100%), url("' + bgUrl.replace(/"/g, "%22") + '")';
+      viewRoom.style.backgroundSize = "cover";
+      viewRoom.style.backgroundPosition = "center";
+    }
+    if (roomStage) {
+      roomStage.style.backgroundImage =
+        'linear-gradient(180deg, rgba(15, 10, 32, 0.56) 0%, rgba(12, 8, 26, 0.78) 100%), url("' + bgUrl.replace(/"/g, "%22") + '")';
+      roomStage.style.backgroundSize = "cover";
+      roomStage.style.backgroundPosition = "center";
+    }
+
+    const idText = room.isOfficial ? "official" : (room.code || room.id);
+    const titleEl = document.getElementById("room-display-name");
+    if (titleEl) {
+      titleEl.textContent = room.name + " • ID: " + idText;
+    }
+
+    const metaEl = roomStage ? roomStage.querySelector(".room-meta") : null;
+    if (metaEl) {
+      metaEl.textContent = "Category: " + (room.category || "Normal") + " • 5 Gold = 10 Charms • 3D Gifts + Sound";
+    }
+
+    const musicPill = roomStage ? roomStage.querySelector(".music-pill") : null;
+    if (musicPill) {
+      musicPill.textContent = "♪ " + (room.category || "Official");
+    }
+
+    const dpEl = document.getElementById("zfStageRoomDp");
+    if (dpEl) dpEl.src = room.dp || DEFAULT_DP;
+
+    const annEl = document.getElementById("zfStageAnnouncementBar");
+    if (annEl) {
+      annEl.textContent = "📢 " + (room.announcement || "Welcome to our voice room!");
+    }
+
+    // Update minimized pill data
+    const miniDp = document.getElementById("zfMiniRoomDpImg");
+    const miniName = document.getElementById("zfMiniRoomNameText");
+    if (miniDp) miniDp.src = room.dp || DEFAULT_DP;
+    if (miniName) miniName.textContent = room.name;
+
+    // Enter room view cleanly
+    closeVoiceLobby();
+    if (typeof window.showOnlyView === "function") {
+      window.showOnlyView("view-room");
+    }
+    if (typeof window.connectRealtimeRoom === "function") {
+      window.connectRealtimeRoom(idText);
+    }
+    setBottomNavActive("nav-voiceroom");
+    updateMinimizedPillVisibility();
+  }
+
+  /* 4. MINIMIZED FLOATING BUBBLE & EXIT CONFIRMATION */
+  function updateMinimizedPillVisibility() {
+    const pill = document.getElementById("zfMinimizedRoomPill");
+    const viewRoom = document.getElementById("view-room");
+    if (!pill) return;
+    const inRoomScreen = viewRoom && window.getComputedStyle(viewRoom).display !== "none";
+    if (currentActiveRoom && isRoomMinimized && !inRoomScreen) {
+      pill.classList.add("visible");
+    } else {
+      pill.classList.remove("visible");
+    }
+  }
+
+  function minimizeCurrentRoomToLobby() {
+    if (currentActiveRoom) {
+      isRoomMinimized = true;
+    }
+    openVoiceLobby();
+    updateMinimizedPillVisibility();
+  }
+
+  function leaveCurrentRoomCompletely() {
+    currentActiveRoom = null;
+    isRoomMinimized = false;
+    updateMinimizedPillVisibility();
+    const exitModal = document.getElementById("zfExitRoomConfirmModal");
+    if (exitModal) exitModal.classList.remove("open");
+  }
+
+  /* 5. CREATE / EDIT ROOM FORM MODAL */
+  function renderBgPresetCards() {
+    const strip = document.getElementById("zfVrBgPresetStrip");
+    if (!strip) return;
+    strip.innerHTML = ROOM_BG_PRESETS.map((bg) =>
+      '<button type="button" class="zf-vr-bg-card ' + (selectedBgUrl === bg.url ? "active" : "") + '" data-vr-bg-url="' + esc(bg.url) + '">' +
+        '<img src="' + esc(bg.url) + '" alt="' + esc(bg.label) + '">' +
+        '<span>' + esc(bg.label) + '</span>' +
+      '</button>'
+    ).join("");
+  }
+
+  function openRoomFormModal(mode) {
+    formMode = mode === "edit" ? "edit" : "create";
+    const heading = document.getElementById("zfVrModalHeading");
+    const saveBtn = document.getElementById("zfSaveVrFormBtn");
+    const nameField = document.getElementById("zfVrNameField");
+    const annField = document.getElementById("zfVrAnnField");
+    const catField = document.getElementById("zfVrCategoryField");
+    const dpField = document.getElementById("zfVrDpUrlField");
+
+    if (formMode === "edit" && currentActiveRoom) {
+      if (heading) heading.textContent = "⚙️ Room Settings";
+      if (saveBtn) saveBtn.textContent = "Save Changes";
+      if (nameField) nameField.value = currentActiveRoom.name || "";
+      if (annField) annField.value = currentActiveRoom.announcement || "";
+      if (catField) catField.value = currentActiveRoom.category || "Normal";
+      if (dpField) dpField.value = currentActiveRoom.dp || "";
+      selectedBgUrl = currentActiveRoom.bgUrl || ROOM_BG_PRESETS[0].url;
+    } else {
+      if (heading) heading.textContent = "🎙️ Create Voice Room";
+      if (saveBtn) saveBtn.textContent = "Create & Enter";
+      if (nameField) nameField.value = "";
+      if (annField) annField.value = "";
+      if (catField) catField.value = "Normal";
+      if (dpField) dpField.value = DEFAULT_DP;
+      selectedBgUrl = ROOM_BG_PRESETS[0].url;
+    }
+
+    renderBgPresetCards();
+    document.getElementById("zfVoiceRoomFormModal")?.classList.add("open");
+  }
+
+  function closeRoomFormModal() {
+    document.getElementById("zfVoiceRoomFormModal")?.classList.remove("open");
+  }
+
+  /* 6. WIRE EVENTS CLEANLY */
+  document.addEventListener("click", (e) => {
+    // Bottom Nav: Voice Room tab
+    if (e.target.closest("#nav-voiceroom")) {
+      e.preventDefault();
+      e.stopPropagation();
+      openVoiceLobby();
+      return;
+    }
+
+    // Bottom Nav: Other tabs minimize room if active
+    const otherNav = e.target.closest(".bottom-nav .nav-tab");
+    if (otherNav && otherNav.id !== "nav-voiceroom") {
+      closeVoiceLobby();
+      if (currentActiveRoom) {
+        isRoomMinimized = true;
+        setTimeout(updateMinimizedPillVisibility, 40);
+      }
+    }
+
+    // Category filter click
+    const catBtn = e.target.closest("[data-vr-cat]");
+    if (catBtn) {
+      selectedCategoryFilter = catBtn.getAttribute("data-vr-cat") || "All";
+      document.querySelectorAll("[data-vr-cat]").forEach((b) => {
+        b.classList.toggle("active", b === catBtn);
+      });
+      renderVoiceLobby();
+      return;
+    }
+
+    // Open Create Voice Room Modal
+    if (e.target.closest("#zfOpenCreateRoomBtn")) {
+      openRoomFormModal("create");
+      return;
+    }
+
+    // Close Modal
+    if (e.target.closest("#zfCloseVrFormModalBtn") || e.target.closest("#zfCancelVrFormBtn")) {
+      closeRoomFormModal();
+      return;
+    }
+
+    // Select BG Preset
+    const bgCard = e.target.closest("[data-vr-bg-url]");
+    if (bgCard) {
+      selectedBgUrl = bgCard.getAttribute("data-vr-bg-url") || ROOM_BG_PRESETS[0].url;
+      renderBgPresetCards();
+      return;
+    }
+
+    // Save Create or Edit Room
+    if (e.target.closest("#zfSaveVrFormBtn")) {
+      const nameVal = (document.getElementById("zfVrNameField")?.value || "").trim() || "Official Room";
+      const annVal = (document.getElementById("zfVrAnnField")?.value || "").trim() || "Welcome to our voice room!";
+      const catVal = document.getElementById("zfVrCategoryField")?.value || "Normal";
+      const dpVal = (document.getElementById("zfVrDpUrlField")?.value || "").trim() || DEFAULT_DP;
+
+      const rooms = loadAllRooms();
+
+      if (formMode === "edit" && currentActiveRoom) {
+        const updated = Object.assign({}, currentActiveRoom, {
+          name: nameVal,
+          announcement: annVal,
+          category: catVal,
+          dp: dpVal,
+          bgUrl: selectedBgUrl
+        });
+        const nextList = rooms.map((r) => (r.id === updated.id ? updated : r));
+        saveAllRooms(nextList);
+        closeRoomFormModal();
+        renderVoiceLobby();
+        applyRoomToStage(updated);
+      } else {
+        const newRoom = {
+          id: "vr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+          code: "official",
+          name: nameVal,
+          category: catVal,
+          announcement: annVal,
+          dp: dpVal,
+          bgUrl: selectedBgUrl,
+          online: Math.floor(Math.random() * 25) + 5,
+          isOfficial: true
+        };
+        rooms.unshift(newRoom);
+        saveAllRooms(rooms.slice(0, 40));
+        closeRoomFormModal();
+        renderVoiceLobby();
+        applyRoomToStage(newRoom);
+      }
+      return;
+    }
+
+    // Click any Room Card in Lobby
+    const roomCard = e.target.closest("[data-open-room-id]");
+    if (roomCard) {
+      const rid = roomCard.getAttribute("data-open-room-id");
+      const found = loadAllRooms().find((r) => r.id === rid);
+      if (found) applyRoomToStage(found);
+      return;
+    }
+
+    // Inside Room Cross (✕) -> Minimize to Voice Room Lobby (like video!)
+    const roomCrossBtn = e.target.closest("#view-room .cross-close-btn");
+    if (roomCrossBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+      minimizeCurrentRoomToLobby();
+      return;
+    }
+
+    // Floating Minimized Bubble: Close X -> Show Exit Confirm Popup
+    if (e.target.closest("#zfMiniRoomCloseX")) {
+      e.stopPropagation();
+      document.getElementById("zfExitRoomConfirmModal")?.classList.add("open");
+      return;
+    }
+
+    // Floating Minimized Bubble: Tap -> Re-enter Active Room
+    if (e.target.closest("#zfMinimizedRoomPill")) {
+      if (currentActiveRoom) {
+        applyRoomToStage(currentActiveRoom);
+      }
+      return;
+    }
+
+    // Exit Confirmation Dialog Buttons
+    if (e.target.closest("#zfExitCancelBtn")) {
+      document.getElementById("zfExitRoomConfirmModal")?.classList.remove("open");
+      return;
+    }
+    if (e.target.closest("#zfExitConfirmBtn")) {
+      leaveCurrentRoomCompletely();
+      return;
+    }
+  }, true);
+
+  // Gallery File Reader for Room DP
+  document.addEventListener("change", (e) => {
+    if (e.target?.id !== "zfVrDpFileField") return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dpInp = document.getElementById("zfVrDpUrlField");
+      if (dpInp && reader.result) dpInp.value = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Override Home "Official Room" quick action / banner to open our Official Room with full setup
+  const origOpenOfficial = window.openOfficialVoiceRoom;
+  window.openOfficialVoiceRoom = function () {
+    const rooms = loadAllRooms();
+    const official = rooms.find((r) => r.id === "official") || DEFAULT_SEED_ROOMS[0];
+    if (typeof origOpenOfficial === "function") origOpenOfficial();
+    applyRoomToStage(official);
+  };
+
+  function bootVoiceRoomSystem() {
+    installVoiceRoomNavTab();
+    enhanceRoomStageDOM();
+    renderVoiceLobby();
+    updateMinimizedPillVisibility();
+  }
+
+  bootVoiceRoomSystem();
+  setInterval(() => {
+    installVoiceRoomNavTab();
+    updateMinimizedPillVisibility();
+  }, 600);
+})();
+</script>
+  
 </body>
 </html>
