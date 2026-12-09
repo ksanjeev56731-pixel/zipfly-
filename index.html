@@ -10460,6 +10460,208 @@ window.addEventListener("click",function(e){
   });
 })();
 </script>
+
+
+<!-- ZIPFLY VIDEO ROOM PROFILE + GIFT CONNECTION -->
+<style id="zf-video-profile-gift-fix">
+  #zfVideoRoom .zfvr-seat.selected .zfvr-avatar {
+    outline: 3px solid #f9a8d4;
+    outline-offset: 3px;
+  }
+
+  #zfVideoRoom .zfvr-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  /* Gift panel and gift effects appear above Video Room */
+  #zfGiftSheet,
+  .zf-gift-sheet {
+    z-index: 2147483605 !important;
+  }
+
+  #zfGiftBackdrop,
+  .zf-gift-backdrop {
+    z-index: 2147483604 !important;
+  }
+
+  #zfGiftCombo,
+  #gift-stage {
+    z-index: 2147483606 !important;
+  }
+</style>
+
+<script id="zfVideoProfileGiftFix">
+(() => {
+  if (window.__zfVideoProfileGiftFix) return;
+  window.__zfVideoProfileGiftFix = true;
+
+  const $ = id => document.getElementById(id);
+
+  // Read the existing ZIPFLY profile
+  function getMyProfile() {
+    let profile = {};
+
+    try {
+      profile = JSON.parse(
+        localStorage.getItem("zipfly_profile_v1") || "{}"
+      );
+    } catch (e) {}
+
+    const fallbackDP = $("zfpDP")?.src || "";
+
+    return {
+      name: String(profile.name || "ZIPFLY Member").slice(0, 30),
+      dp: profile.dp || fallbackDP
+    };
+  }
+
+  let selectedSeat = null;
+  const seatMembers = {};
+
+  window.zfVideoRoomMembers = seatMembers;
+
+  // Replace the old seat-grid listener without changing its design
+  const oldGrid = $("zfvrSeatGrid");
+  if (!oldGrid) return;
+
+  const grid = oldGrid.cloneNode(false);
+  oldGrid.replaceWith(grid);
+
+  function renderSeats() {
+    grid.innerHTML = "";
+
+    for (let n = 1; n <= 25; n++) {
+      const member = seatMembers[n];
+      const seat = document.createElement("button");
+
+      seat.type = "button";
+      seat.className =
+        "zfvr-seat" +
+        (member ? " occupied" : "") +
+        (selectedSeat === n ? " selected" : "");
+
+      seat.dataset.seat = n;
+
+      const avatar = document.createElement("span");
+      avatar.className = "zfvr-avatar";
+
+      if (member && member.dp) {
+        const img = document.createElement("img");
+        img.src = member.dp;
+        img.alt = member.name;
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = member
+          ? member.name.charAt(0).toUpperCase()
+          : "+";
+      }
+
+      const name = document.createElement("span");
+      name.className = "zfvr-seat-name";
+      name.textContent = member ? member.name : "Seat " + n;
+
+      seat.append(avatar, name);
+      grid.appendChild(seat);
+    }
+  }
+
+  // Sit using the existing profile; no name prompt
+  grid.addEventListener("click", e => {
+    const seat = e.target.closest("[data-seat]");
+    if (!seat) return;
+
+    const n = Number(seat.dataset.seat);
+
+    if (seatMembers[n]) {
+      selectedSeat = n;
+      renderSeats();
+      return;
+    }
+
+    const alreadySeated = Object.keys(seatMembers)
+      .find(key => seatMembers[key].isMe);
+
+    if (alreadySeated) {
+      selectedSeat = Number(alreadySeated);
+      renderSeats();
+      alert("Tum already ek seat par baithe ho.");
+      return;
+    }
+
+    const profile = getMyProfile();
+
+    seatMembers[n] = {
+      name: profile.name,
+      dp: profile.dp,
+      isMe: true
+    };
+
+    selectedSeat = n;
+    renderSeats();
+  });
+
+  // Replace old Gift button listener
+  const oldGiftButton = $("zfvrGift");
+
+  if (oldGiftButton) {
+    const giftButton = oldGiftButton.cloneNode(true);
+    oldGiftButton.replaceWith(giftButton);
+
+    giftButton.addEventListener("click", () => {
+      if (!selectedSeat || !seatMembers[selectedSeat]) {
+        alert("Pehle apni seat select karo.");
+        return;
+      }
+
+      const receiver = seatMembers[selectedSeat].name;
+
+      // Use the existing ZIPFLY gift panel
+      const receiverInput = $("zfGiftReceiver");
+      const existingGiftButton = $("zfGiftOpen");
+
+      if (!receiverInput || !existingGiftButton) {
+        alert("Existing ZIPFLY Gift Panel abhi available nahi hai. Pehle normal room open karke Gift Panel load hone do.");
+        return;
+      }
+
+      receiverInput.value = receiver;
+      receiverInput.dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
+
+      // Opens the original gift panel and preserves its sender logic
+      existingGiftButton.click();
+    });
+  }
+
+  // Update Members button
+  const oldMembersButton = $("zfvrMembers");
+
+  if (oldMembersButton) {
+    const membersButton = oldMembersButton.cloneNode(true);
+    oldMembersButton.replaceWith(membersButton);
+
+    membersButton.addEventListener("click", () => {
+      const names = Object.values(seatMembers)
+        .map(member => member.name);
+
+      alert(
+        names.length
+          ? "Video Room Members:\n\n" + names.join("\n")
+          : "Abhi room mein koi member nahi baitha hai."
+      );
+    });
+  }
+
+  renderSeats();
+
+})();
+</script>
+<!-- END ZIPFLY VIDEO ROOM PROFILE + GIFT CONNECTION -->
+  
   
 </body>
 </html>
