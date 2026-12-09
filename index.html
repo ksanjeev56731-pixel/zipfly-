@@ -10055,6 +10055,43 @@ window.addEventListener("click",function(e){
   setInterval(mount, 900);
 })();
 </script>
+
+<script>
+(() => {
+  const combo = document.getElementById("zfGiftCombo");
+  if (!combo || combo.dataset.timerEnabled) return;
+
+  combo.dataset.timerEnabled = "true";
+
+  let hideTimer = null;
+
+  function startComboTimer() {
+    clearTimeout(hideTimer);
+
+    hideTimer = setTimeout(() => {
+      combo.classList.remove("visible");
+    }, 3000);
+  }
+
+  const observer = new MutationObserver(() => {
+    if (combo.classList.contains("visible")) {
+      startComboTimer();
+    } else {
+      clearTimeout(hideTimer);
+    }
+  });
+
+  observer.observe(combo, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+
+  combo.addEventListener("click", () => {
+    startComboTimer();
+  });
+
+})();
+</script>
   
 </body>
 </html>
