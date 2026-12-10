@@ -10662,6 +10662,219 @@ window.addEventListener("click",function(e){
 </script>
 <!-- END ZIPFLY VIDEO ROOM PROFILE + GIFT CONNECTION -->
   
+<style>
+#zfCharmPanel{
+  margin:16px auto;padding:16px;max-width:480px;
+  border-radius:18px;background:linear-gradient(145deg,#fff,#f5f3ff);
+  color:#21143b;text-align:left;box-shadow:0 5px 22px #0002;
+}
+#zfCharmTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#zfCharmTotal{font-size:23px;font-weight:900;color:#6d28d9}
+#zfCharmBadge{display:flex;align-items:center;gap:7px;font-weight:900}
+#zfCharmBadge img,.zf-public-charm img{width:43px;height:43px;object-fit:contain}
+#zfCharmProgress{height:10px;background:#e9d5ff;border-radius:20px;overflow:hidden;margin:13px 0}
+#zfCharmProgressFill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#f0abfc);border-radius:20px;transition:width .5s}
+#zfCharmNext{font-size:12px;color:#665477}
+#zfCharmOpen{margin-top:12px;width:100%;padding:11px;border:0;border-radius:12px;background:#7c3aed;color:white;font-weight:800}
+#zfCharmModal{display:none;position:fixed;inset:0;z-index:1000005;background:#080510eF;padding:16px;overflow:auto}
+#zfCharmModalBox{max-width:480px;margin:20px auto;background:white;color:#24153b;border-radius:18px;padding:17px}
+#zfCharmModal h2{text-align:center;margin:5px}
+.zfCharmRow{display:flex;align-items:center;gap:12px;padding:10px;margin:8px 0;border-radius:12px;background:#f5f3ff}
+.zfCharmRow img{width:48px;height:48px;object-fit:contain}
+.zfCharmRow b{display:block}
+.zfCharmRow small{color:#78678c}
+.zfCharmLocked{opacity:.45}
+.zf-public-charm{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px auto;font-weight:900}
+.zfCharmShine{animation:zfCharmShine 2.5s ease-in-out infinite}
+@keyframes zfCharmShine{
+  0%,100%{filter:drop-shadow(0 0 2px #facc15)}
+  50%{filter:drop-shadow(0 0 10px #f0abfc) brightness(1.2)}
+}
+.zfCharmDiamond{animation:zfDiamondGlow 1.8s ease-in-out infinite}
+@keyframes zfDiamondGlow{
+  0%,100%{filter:drop-shadow(0 0 3px #38bdf8)}
+  50%{filter:drop-shadow(0 0 13px #67e8f9) brightness(1.25)}
+}
+.zfCharmCrown{animation:zfCrownGlow 1.5s ease-in-out infinite}
+@keyframes zfCrownGlow{
+  0%,100%{filter:drop-shadow(0 0 4px #f59e0b)}
+  50%{filter:drop-shadow(0 0 16px #facc15) brightness(1.3)}
+}
+</style>
+
+<div id="zfCharmModal">
+  <div id="zfCharmModalBox">
+    <button onclick="document.getElementById('zfCharmModal').style.display='none'"
+      style="float:right;border:0;background:#eee;border-radius:8px;padding:7px 12px">✕</button>
+    <h2>🏆 Achievements</h2>
+    <p style="text-align:center;color:#76658b">Your total gift Charms and achievements</p>
+    <div id="zfCharmAchievementList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const STORE="zipfly_profile_charms_v1";
+
+const LEVELS=[
+ [1,1000,"⭐","Star", "https://cdn.phototourl.com/member/2026-12-10-4c92a3de-9840-4cb6-bf3f-391cf214a63a.png"],
+ [2,4000,"⭐","Star","https://cdn.phototourl.com/member/2026-12-10-4c92a3de-9840-4cb6-bf3f-391cf214a63a.png"],
+ [3,15000,"⭐","Star","https://cdn.phototourl.com/member/2026-12-10-4c92a3de-9840-4cb6-bf3f-391cf214a63a.png"],
+
+ [4,30000,"💎","Diamond","https://cdn.phototourl.com/member/2026-12-10-f5cce3bb-d470-4061-8fc6-a6bf0b791d31.png"],
+ [5,60000,"💎","Diamond","https://cdn.phototourl.com/member/2026-12-10-87e3c4ec-0644-48b1-b852-a8234b9a20d2.png"],
+ [6,120000,"💎","Diamond","https://cdn.phototourl.com/member/2026-12-10-af8b3a2f-d8ce-4684-828a-6fc2b8aa6cb7.png"],
+
+ [7,250000,"👑","Crown","https://cdn.phototourl.com/anon/2026-12-10-7142b402-3bec-497c-afb1-a46bf4ba6f84.png"],
+ [8,550000,"👑","Crown","https://cdn.phototourl.com/anon/2026-12-10-a137bfc9-a62f-4889-bc4f-a42242800137.png"],
+ [9,900000,"👑","Crown","https://cdn.phototourl.com/anon/2026-12-10-cf78335e-8368-4544-ac38-f9506cd32c34.png"],
+ [10,1500000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-c9ae7964-4f84-471f-a85e-7e67988b5a5c.png"],
+ [11,2500000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-a87c8a6e-5cdc-4ae5-8163-a4139de498ce.png"],
+ [12,4000000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-c8d060f8-251c-4451-8231-06e45b8ab437.png"],
+ [13,6500000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-53dd9373-9dcf-496a-9a1a-24a43fa7f04f.png"],
+ [14,12000000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-a80e8139-f3b3-42f7-9dcb-359a45bce0ca.png"],
+ [15,16000000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-52c5f326-7e7c-4c84-a88e-665bf25d90c9.jpg"],
+ [16,26000000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-1424993c-478e-4d0c-9f90-4bdc7ccf5e36.webp"],
+ [17,48000000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-335b040d-d260-470c-898a-8c17fe14dc1b.png"],
+ [18,86000000,"👑","Crown","https://cdn.phototourl.com/member/2026-12-10-39fcb3c2-3ee4-481d-908d-d21bd2aa9fab.png"]
+];
+
+function read(){
+ try{return JSON.parse(localStorage.getItem(STORE))||{total:0,events:[]}}
+ catch(e){return {total:0,events:[]}}
+}
+function write(s){localStorage.setItem(STORE,JSON.stringify(s))}
+function current(){
+ const s=read();
+ let unlocked=null;
+ for(const l of LEVELS)if(s.total>=l[1])unlocked=l;
+ return unlocked;
+}
+function fmt(n){return Number(n).toLocaleString("en-IN")}
+function cssClass(l){
+ return l[0]<=3?"zfCharmShine":l[0]<=6?"zfCharmDiamond":"zfCharmCrown";
+}
+function badgeHTML(l){
+ if(!l)return "";
+ return `<span class="${cssClass(l)}" style="display:inline-flex;align-items:center;gap:5px">
+ <img src="${l[4]}" style="width:42px;height:42px;object-fit:contain">
+ <b>${l[0]}</b></span>`;
+}
+
+function panelHTML(){
+ const s=read(), l=current();
+ const next=LEVELS.find(x=>s.total<x[1]);
+ const previous=l?l[1]:0;
+ const progress=next?Math.max(0,Math.min(100,((s.total-previous)/(next[1]-previous))*100)):100;
+ return `<div id="zfCharmPanel">
+ <div id="zfCharmTop">
+  <div><small style="color:#78678c">TOTAL CHARMS</small>
+   <div id="zfCharmTotal">${fmt(s.total)} ✨</div></div>
+  <div id="zfCharmBadge">${badgeHTML(l)||'<span style="font-size:13px;color:#78678c">No badge yet</span>'}</div>
+ </div>
+ <div id="zfCharmProgress"><div id="zfCharmProgressFill" style="width:${progress}%"></div></div>
+ <div id="zfCharmNext">${next?`Next: ${next[3]} ${next[0]} • ${fmt(next[1])} Charms • ${fmt(next[1]-s.total)} remaining`:"🏆 All achievements unlocked!"}</div>
+ <button id="zfCharmOpen" type="button">View All Achievements</button>
+ </div>`;
+}
+
+function render(){
+ const main=document.querySelector("#zfProfileView .zfp-info");
+ if(main){
+  let box=document.getElementById("zfCharmPanel");
+  if(!box){
+   const bio=document.getElementById("zfpBio");
+   if(bio)bio.insertAdjacentHTML("afterend",panelHTML());
+  }else{
+   box.outerHTML=panelHTML();
+  }
+ }
+ const pub=document.querySelector("#zfPublicProfile .zf-public-info");
+ if(pub){
+  let old=document.getElementById("zfPublicCharmBadge");
+  if(old)old.remove();
+  const l=current(),s=read();
+  const el=document.createElement("div");
+  el.id="zfPublicCharmBadge";
+  el.className="zf-public-charm";
+  el.innerHTML=`<span>✨ ${fmt(s.total)} Charms</span>${badgeHTML(l)}`;
+  const name=document.getElementById("zfpPublicName");
+  if(name)name.insertAdjacentElement("afterend",el);
+ }
+}
+
+function showList(){
+ const s=read();
+ document.getElementById("zfCharmAchievementList").innerHTML=LEVELS.map(l=>{
+  const unlocked=s.total>=l[1];
+  return `<div class="zfCharmRow ${unlocked?"":"zfCharmLocked"}">
+   <img src="${l[4]}" class="${cssClass(l)}">
+   <div style="flex:1"><b>${l[2]} ${l[0]} ${unlocked?"✓":"🔒"}</b>
+   <small>${fmt(l[1])} Charms required</small></div>
+   <small>${unlocked?"Unlocked":"Locked"}</small>
+  </div>`;
+ }).join("");
+ document.getElementById("zfCharmModal").style.display="block";
+}
+
+document.addEventListener("click",function(e){
+ if(e.target.closest("#zfCharmOpen"))showList();
+});
+
+document.addEventListener("click",function(e){
+ if(e.target.closest("#zfCharmPanel #zfCharmBadge") ||
+    e.target.closest("#zfPublicCharmBadge"))showList();
+});
+
+/* Gift send success detection:
+   Only local sender's own "Zippy gave..." gift banner is counted.
+   The same banner element is counted only once. */
+const counted=new WeakSet();
+
+function processGiftBanner(el){
+ if(!el || counted.has(el))return;
+ if(!el.matches(".gift-banner"))return;
+
+ const sender=el.querySelector("strong");
+ if(!sender || sender.textContent.trim()!=="Zippy")return;
+
+ const tag=el.querySelector(".charm-tag");
+ if(!tag)return;
+
+ const match=tag.textContent.match(/Charm\s*\+?\s*([\d,]+)/i);
+ if(!match)return;
+
+ const amount=parseInt(match[1].replace(/,/g,""),10);
+ if(!Number.isFinite(amount)||amount<=0)return;
+
+ counted.add(el);
+
+ const s=read();
+ s.total+=amount;
+ s.events.push({amount,time:Date.now()});
+ if(s.events.length>500)s.events=s.events.slice(-500);
+ write(s);
+ render();
+}
+
+const observer=new MutationObserver(mutations=>{
+ for(const m of mutations){
+  for(const node of m.addedNodes){
+   if(node.nodeType!==1)continue;
+   if(node.matches(".gift-banner"))processGiftBanner(node);
+   node.querySelectorAll?.(".gift-banner").forEach(processGiftBanner);
+  }
+ }
+});
+observer.observe(document.body,{childList:true,subtree:true});
+
+document.addEventListener("DOMContentLoaded",render);
+render();
+
+})();
+</script>
   
 </body>
 </html>
