@@ -10876,5 +10876,542 @@ render();
 })();
 </script>
   
+<style>
+/* ZIPFLY GOLD PURCHASE */
+#zf-buy-plus{
+  width:25px;height:25px;border:0;border-radius:50%;
+  background:linear-gradient(135deg,#ffe58a,#e9a817);
+  color:#392400;font-size:22px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-left:7px;box-shadow:0 2px 9px #eab30866;
+  vertical-align:middle;
+}
+#zf-gold-modal{
+  display:none;position:fixed;inset:0;z-index:999999;
+  background:#080611ed;align-items:center;justify-content:center;
+  padding:12px;font-family:Arial,sans-serif;
+}
+#zf-gold-modal.open{display:flex}
+.zf-panel{
+  width:100%;max-width:440px;height:min(760px,94vh);
+  border-radius:22px;overflow:hidden;display:flex;flex-direction:column;
+  background:#171326;border:1px solid #d9b65a;
+  box-shadow:0 15px 55px #000b;
+}
+.zf-head{
+  padding:13px;background:#211a35;display:flex;align-items:center;
+  gap:10px;border-bottom:1px solid #ffffff20;color:white;
+}
+.zf-dp{width:43px;height:43px;border-radius:50%;object-fit:cover;
+  border:2px solid #f5d477}
+.zf-head-info{flex:1}
+.zf-head-info strong{display:block;font-size:15px}
+.zf-head-info small{color:#a8e9bd;font-size:11px}
+.zf-close{background:#ffffff18;color:white;border:0;border-radius:50%;
+  width:34px;height:34px;font-size:21px;cursor:pointer}
+.zf-body{
+  flex:1;overflow-y:auto;padding:14px;
+  background:linear-gradient(#100c20b8,#100c20d9),
+  url('https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/yjipgdfrmrxufkbcwr5w') center/cover;
+}
+.zf-pack-title{color:#ffe49a;text-align:center;font-size:18px;margin:5px 0 13px}
+.zf-packs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.zf-pack{
+  border:1px solid #e6c66d77;background:#211a36eF;color:white;
+  border-radius:13px;padding:12px 8px;text-align:center;cursor:pointer;
+}
+.zf-pack:active,.zf-pack.selected{border:2px solid #ffdc75;background:#49351c}
+.zf-pack b{display:block;color:#ffe08a;font-size:17px}
+.zf-pack span{font-size:12px;display:block;margin-top:4px}
+.zf-bonus{color:#8ff0b2!important;font-weight:bold}
+.zf-chat{display:none;flex-direction:column;gap:12px}
+.zf-chat.show{display:flex}
+.zf-bubble{
+  background:#241d39ed;color:white;padding:13px;border-radius:15px;
+  border:1px solid #ffffff20;font-size:13px;line-height:1.55;
+}
+.zf-bubble .en{color:#fff;font-weight:600}
+.zf-bubble .hi{color:#f4dca7;margin-top:8px}
+.zf-payment{
+  background:#fff;color:#252033;padding:12px;border-radius:15px;text-align:center;
+}
+.zf-qr{width:190px;height:190px;max-width:100%;object-fit:contain;
+  display:block;margin:8px auto;border-radius:8px}
+.zf-upi{font-weight:bold;color:#392b65;word-break:break-all}
+.zf-action{
+  width:100%;border:0;border-radius:12px;padding:12px;
+  background:linear-gradient(135deg,#ffe58a,#e6a928);
+  color:#382500;font-weight:800;font-size:14px;cursor:pointer;margin-top:8px;
+}
+.zf-secondary{
+  width:100%;border:1px solid #e8ca7a;background:#ffffff12;
+  color:#ffe6a2;border-radius:11px;padding:11px;margin-top:8px;cursor:pointer;
+}
+.zf-input{
+  width:100%;box-sizing:border-box;background:#171326;color:white;
+  border:1px solid #ffffff35;border-radius:10px;padding:11px;margin-top:8px;
+}
+.zf-status{
+  background:#201a32;color:#ffe9ae;border:1px solid #e6c66d66;
+  border-radius:12px;padding:11px;font-size:12px;line-height:1.5;
+}
+.zf-note{font-size:10px;color:#d5cde6;text-align:center;margin-top:10px}
+</style>
+
+<div id="zf-gold-modal">
+  <div class="zf-panel">
+    <div class="zf-head">
+      <img class="zf-dp"
+       src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/q88aw0faadwrv7pj0u7d"
+       alt="ZIPFLY Official">
+      <div class="zf-head-info">
+        <strong>ZIPFLY Official <span style="color:#ffe18a">✓</span></strong>
+        <small>Official Gold Support</small>
+      </div>
+      <button class="zf-close" onclick="zfCloseGold()">×</button>
+    </div>
+
+    <div class="zf-body">
+      <section id="zf-pack-screen">
+        <h3 class="zf-pack-title">🪙 Choose Your Gold Pack</h3>
+        <div class="zf-packs" id="zf-pack-list"></div>
+        <div class="zf-note">Select a pack to continue to ZIPFLY Official DM.</div>
+      </section>
+
+      <section class="zf-chat" id="zf-official-chat">
+        <div class="zf-bubble">
+          <div class="en">
+            Welcome to ZIPFLY! 🐧✨<br>
+            Thank you for choosing our Gold Pack.<br><br>
+            Your selected pack: <b id="zf-selected-pack"></b><br><br>
+            Please scan the official payment QR below and pay the exact amount.
+            After payment, share your payment screenshot and UTR number in this chat.<br><br>
+            Verification will be completed within 12 hours after payment details are submitted.
+            Once verified, your Gold will be credited to your ZIPFLY account.
+          </div>
+          <div class="hi">
+            ZIPFLY में आपका स्वागत है! 🐧✨<br>
+            Gold Pack चुनने के लिए धन्यवाद।<br><br>
+            कृपया नीचे दिए गए official QR को scan करके सही amount का payment करें।
+            Payment के बाद screenshot और UTR number यहाँ भेजें।<br><br>
+            आपकी details मिलने के बाद 12 घंटे के अंदर payment verify की जाएगी।
+            Payment सफलतापूर्वक verify होने पर Gold आपके ZIPFLY account में add कर दिया जाएगा।
+          </div>
+        </div>
+
+        <div class="zf-payment">
+          <b>ZIPFLY Official Payment QR</b>
+          <img class="zf-qr"
+           src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/pb28eippm7lpcafzj8px"
+           alt="Official payment QR">
+          <div style="font-size:12px">UPI ID</div>
+          <div class="zf-upi" id="zf-upi">8595111981@ptsbi</div>
+          <button class="zf-action" onclick="zfCopyUPI()">Copy UPI ID</button>
+        </div>
+
+        <div class="zf-bubble">
+          <b>Payment details / भुगतान की जानकारी</b>
+          <input class="zf-input" id="zf-utr" placeholder="Enter UTR / Transaction ID">
+          <label style="display:block;color:#fff;font-size:12px;margin-top:12px">
+            Upload payment screenshot / Payment screenshot चुनें
+          </label>
+          <input class="zf-input" id="zf-proof" type="file" accept="image/*">
+          <div id="zf-proof-name" style="font-size:11px;color:#c9f5d6;margin-top:6px"></div>
+          <button class="zf-action" onclick="zfSubmitProof()">Submit Payment Details</button>
+          <div class="zf-note">
+            Screenshot and UTR are submitted for review. Gold is not credited automatically.
+          </div>
+        </div>
+
+        <div id="zf-payment-status" class="zf-status" style="display:none"></div>
+        <button class="zf-secondary" onclick="zfBackToPacks()">← Change Gold Pack</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const packs=[
+    {price:49,gold:200,bonus:0},
+    {price:99,gold:420,bonus:20},
+    {price:199,gold:860,bonus:60},
+    {price:499,gold:2250,bonus:250},
+    {price:999,gold:4700,bonus:700},
+    {price:1999,gold:9600,bonus:1600},
+    {price:4999,gold:24500,bonus:4500},
+    {price:9999,gold:50000,bonus:10000}
+  ];
+  let selected=null;
+
+  function addPlus(){
+    const pill=document.querySelector('.gold-pill');
+    if(!pill || document.getElementById('zf-buy-plus')) return;
+    const btn=document.createElement('button');
+    btn.id='zf-buy-plus';
+    btn.type='button';
+    btn.textContent='+';
+    btn.title='Buy Gold';
+    btn.setAttribute('aria-label','Buy Gold');
+    btn.addEventListener('click',zfOpenGold);
+    pill.appendChild(btn);
+  }
+
+  function renderPacks(){
+    const list=document.getElementById('zf-pack-list');
+    list.innerHTML='';
+    packs.forEach(p=>{
+      const b=document.createElement('button');
+      b.className='zf-pack';
+      b.type='button';
+      b.innerHTML='<b>₹'+p.price.toLocaleString('en-IN')+
+        '</b><span>🪙 '+p.gold.toLocaleString('en-IN')+' Gold</span>'+
+        (p.bonus?'<span class="zf-bonus">+'+
+        p.bonus.toLocaleString('en-IN')+' Bonus included</span>':'');
+      b.addEventListener('click',()=>zfChoosePack(p));
+      list.appendChild(b);
+    });
+  }
+
+  window.zfOpenGold=function(){
+    document.getElementById('zf-gold-modal').classList.add('open');
+    document.getElementById('zf-pack-screen').style.display='block';
+    document.getElementById('zf-official-chat').classList.remove('show');
+  };
+  window.zfCloseGold=function(){
+    document.getElementById('zf-gold-modal').classList.remove('open');
+  };
+  window.zfChoosePack=function(p){
+    selected=p;
+    document.getElementById('zf-selected-pack').textContent=
+      '₹'+p.price.toLocaleString('en-IN')+' – '+
+      p.gold.toLocaleString('en-IN')+' Gold';
+    document.getElementById('zf-pack-screen').style.display='none';
+    document.getElementById('zf-official-chat').classList.add('show');
+    document.getElementById('zf-utr').value='';
+    document.getElementById('zf-proof').value='';
+    document.getElementById('zf-proof-name').textContent='';
+    document.getElementById('zf-payment-status').style.display='none';
+  };
+  window.zfBackToPacks=function(){
+    document.getElementById('zf-official-chat').classList.remove('show');
+    document.getElementById('zf-pack-screen').style.display='block';
+  };
+  window.zfCopyUPI=function(){
+    const upi='8595111981@ptsbi';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(upi).then(()=>alert('UPI ID copied!'));
+    }else{
+      prompt('Copy UPI ID:',upi);
+    }
+  };
+  document.getElementById('zf-proof').addEventListener('change',function(){
+    const f=this.files && this.files[0];
+    document.getElementById('zf-proof-name').textContent=
+      f ? 'Selected: '+f.name : '';
+  });
+  window.zfSubmitProof=function(){
+    const utr=document.getElementById('zf-utr').value.trim();
+    const file=document.getElementById('zf-proof').files[0];
+    if(!selected){alert('Please select a Gold Pack first.');return;}
+    if(!utr || !file){
+      alert('Please enter your UTR number and select your payment screenshot.');
+      return;
+    }
+    const status=document.getElementById('zf-payment-status');
+    status.style.display='block';
+    status.innerHTML=
+      '<b>Details ready for verification / जानकारी तैयार है</b><br>'+
+      'Selected pack: ₹'+selected.price+' – '+selected.gold+' Gold<br>'+
+      'UTR: '+utr+'<br><br>'+
+      'Your details are shown as submitted on this demo screen. '+
+      'Actual delivery to Admin and Gold credit require a secure backend and Admin verification.';
+  };
+
+  renderPacks();
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',addPlus);
+  }else{addPlus();}
+  setTimeout(addPlus,700);
+})();
+</script>
+
+
+<style>
+#zf-admin-dm{
+ position:fixed;inset:0;z-index:1000001;background:#080612ed;
+ display:none;align-items:center;justify-content:center;padding:12px;
+}
+#zf-admin-dm .zf-admin-box{
+ width:min(100%,480px);max-height:94vh;overflow:auto;
+ background:linear-gradient(145deg,#211632,#171126);
+ border:1px solid #c49a50;border-radius:19px;padding:15px;color:#fff;
+}
+.zf-admin-order{
+ background:linear-gradient(135deg,#352449,#21182f);
+ border:1px solid #87649d;border-radius:14px;padding:12px;margin:12px 0;
+}
+.zf-admin-order img{
+ width:100%;max-height:230px;object-fit:contain;
+ background:#100b1c;border-radius:10px;margin:8px 0;
+}
+.zf-admin-order input{
+ width:100%;padding:11px;margin:7px 0;
+ border-radius:9px;background:#171126;color:#fff;border:1px solid #765b8c;
+}
+.zf-admin-actions{display:flex;gap:8px}
+.zf-admin-actions button{
+ flex:1;padding:11px;border:0;border-radius:9px;font-weight:900;
+}
+.zf-admin-credit{background:#16875c;color:white}
+.zf-admin-reject{background:#a83249;color:white}
+.zf-admin-badge{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:20px;height:20px;padding:0 6px;border-radius:20px;
+ background:#ff365e;color:white;font-size:11px;font-weight:900;
+}
+.zf-admin-thread{
+ cursor:pointer;border:1px solid #c49a50!important;
+ background:linear-gradient(110deg,#382448,#21162f)!important;
+}
+.zf-admin-muted{font-size:12px;color:#d4c8e4;line-height:1.55}
+</style>
+
+<div id="zf-admin-dm">
+ <div class="zf-admin-box">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+   <div style="display:flex;align-items:center;gap:9px">
+    <img style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #e9c36c"
+     src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/q88aw0faadwrv7pj0u7d">
+    <div>
+     <b>ZIPFLY Official ✓</b>
+     <div class="zf-admin-muted">Gold Payment Messages</div>
+    </div>
+   </div>
+   <button onclick="zfAdminClose()" style="background:#44334f;color:white;border:0;border-radius:9px;padding:9px">✕</button>
+  </div>
+  <div id="zf-admin-messages"></div>
+ </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const KEY="zipfly_gold_official_dm_v3";
+let chosenPack=null;
+
+function getOrders(){
+ try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+ catch(e){return []}
+}
+function saveOrders(a){
+ localStorage.setItem(KEY,JSON.stringify(a));
+}
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function getPending(){
+ return getOrders().filter(o=>o.status==="Pending").length;
+}
+
+function addOfficialThread(){
+ const chats=document.getElementById("view-chats");
+ if(!chats)return;
+ const card=chats.querySelector(".glass-card");
+ if(!card)return;
+
+ let thread=document.getElementById("zf-admin-thread");
+ if(!thread){
+  thread=document.createElement("div");
+  thread.id="zf-admin-thread";
+  thread.className="chat-thread-item zf-admin-thread";
+  thread.onclick=window.zfAdminOpen;
+  const top=card.querySelector(".top-bar");
+  if(top)top.insertAdjacentElement("afterend",thread);
+  else card.prepend(thread);
+ }
+ const count=getPending();
+ thread.innerHTML=`
+  <div style="display:flex;align-items:center;gap:10px">
+   <img src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/q88aw0faadwrv7pj0u7d"
+    style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #e9c36c">
+   <div>
+    <b>ZIPFLY Official ✓</b>
+    <div class="sub">${count?count+" new Gold payment order(s)":"Gold payment messages"}</div>
+   </div>
+  </div>
+  ${count?`<span class="zf-admin-badge">${count}</span>`:"<span class='sub'>DM →</span>"}`;
+}
+
+function renderOrders(){
+ const box=document.getElementById("zf-admin-messages");
+ const all=getOrders();
+ if(!all.length){
+  box.innerHTML="<p class='zf-admin-muted'>No Gold orders received yet.</p>";
+  return;
+ }
+ box.innerHTML=all.map(o=>`
+  <div class="zf-admin-order">
+   <div class="zf-admin-muted">${safe(o.date)}</div>
+   <b style="color:#ffdc76">🪙 Gold Purchase Order</b>
+   <p class="zf-admin-muted">
+    Order ID: ${safe(o.id)}<br>
+    User UID: ${safe(o.uid)}<br>
+    Selected Pack: ₹${o.price}<br>
+    Pack Gold: ${Number(o.gold).toLocaleString("en-IN")}<br>
+    UTR: <b>${safe(o.utr)}</b><br>
+    Status: <b>${safe(o.status)}</b>
+   </p>
+   <img src="${o.proof}" alt="Uploaded payment screenshot">
+   ${o.status==="Pending"?`
+    <div class="zf-admin-muted">Gold amount to credit — editable</div>
+    <input id="zf-admin-amount-${safe(o.id)}" type="number" min="1" step="1" value="${o.gold}">
+    <div class="zf-admin-actions">
+     <button class="zf-admin-credit" onclick="zfAdminCredit('${safe(o.id)}')">✓ Credit Gold</button>
+     <button class="zf-admin-reject" onclick="zfAdminReject('${safe(o.id)}')">✕ Reject</button>
+    </div>`:
+    `<p class="zf-admin-muted">${o.status==="Credited"?"Credited: "+Number(o.creditedGold).toLocaleString("en-IN")+" Gold":"Order rejected"}</p>`}
+  </div>
+ `).join("");
+}
+
+window.zfAdminOpen=function(){
+ renderOrders();
+ document.getElementById("zf-admin-dm").style.display="flex";
+};
+window.zfAdminClose=function(){
+ document.getElementById("zf-admin-dm").style.display="none";
+};
+
+window.zfAdminCredit=function(id){
+ const all=getOrders();
+ const o=all.find(x=>x.id===id);
+ if(!o||o.status!=="Pending")return;
+
+ const amount=Number(document.getElementById("zf-admin-amount-"+id)?.value);
+ if(!Number.isSafeInteger(amount)||amount<1)return alert("Valid Gold amount enter karo.");
+
+ if(!confirm("Actual bank/UPI payment verify kar liya? "+amount+" Gold credit karna hai?"))return;
+
+ if(typeof getState!=="function"||typeof saveState!=="function"){
+  alert("Wallet function nahi mila. Gold credit nahi hua.");
+  return;
+ }
+
+ const state=getState();
+ state.gold=(Number(state.gold)||0)+amount;
+ saveState(state);
+
+ o.status="Credited";
+ o.creditedGold=amount;
+ o.processedAt=new Date().toLocaleString();
+ saveOrders(all);
+
+ if(typeof renderWalletAndTasks==="function")renderWalletAndTasks();
+ renderOrders();
+ addOfficialThread();
+};
+
+window.zfAdminReject=function(id){
+ const all=getOrders();
+ const o=all.find(x=>x.id===id);
+ if(!o||o.status!=="Pending")return;
+ if(!confirm("Is payment order ko reject karna hai?"))return;
+ o.status="Rejected";
+ o.processedAt=new Date().toLocaleString();
+ saveOrders(all);
+ renderOrders();
+ addOfficialThread();
+};
+
+// Original pack selection is preserved; only its selected pack is remembered.
+function hookPayment(){
+ if(typeof window.zfChoosePack==="function"&&!window.zfChoosePack.__zfHooked){
+  const original=window.zfChoosePack;
+  const wrapped=function(p){
+   chosenPack=p;
+   return original.apply(this,arguments);
+  };
+  wrapped.__zfHooked=true;
+  window.zfChoosePack=wrapped;
+ }
+
+ // Capture the original form submit and send the order into the Chats DM.
+ window.zfSubmitProof=function(){
+  const utr=document.getElementById("zf-utr")?.value.trim();
+  const file=document.getElementById("zf-proof")?.files?.[0];
+
+  if(!chosenPack)return alert("Please select a Gold Pack first.");
+  if(!utr||!file)return alert("UTR aur payment screenshot dono submit karo.");
+  if(!file.type.startsWith("image/"))return alert("Image screenshot select karo.");
+  if(file.size>900*1024)return alert("Demo screenshot 900 KB se chhota rakho.");
+
+  const uidInput=document.getElementById("zf-user-uid");
+  const uid=uidInput?.value.trim()||"UID not entered";
+
+  const reader=new FileReader();
+  reader.onload=function(){
+   const all=getOrders();
+   if(all.some(o=>o.utr.toLowerCase()===utr.toLowerCase())){
+    alert("Ye UTR pehle submit ho chuka hai.");
+    return;
+   }
+
+   const order={
+    id:"ZF"+Date.now(),
+    uid:uid,
+    price:chosenPack.price,
+    gold:chosenPack.gold,
+    bonus:chosenPack.bonus||0,
+    utr:utr,
+    proof:reader.result,
+    status:"Pending",
+    date:new Date().toLocaleString()
+   };
+
+   all.unshift(order);
+   try{saveOrders(all);}
+   catch(e){alert("Storage full. Smaller screenshot upload karo.");return;}
+
+   const status=document.getElementById("zf-payment-status");
+   if(status){
+    status.style.display="block";
+    status.textContent="✓ Payment details submitted for Official verification.";
+   }
+   addOfficialThread();
+  };
+  reader.readAsDataURL(file);
+ };
+}
+
+// Add UID field to existing payment DM without changing its design.
+function addUIDField(){
+ const utr=document.getElementById("zf-utr");
+ if(!utr||document.getElementById("zf-user-uid"))return;
+ const input=document.createElement("input");
+ input.className="zf-input";
+ input.id="zf-user-uid";
+ input.placeholder="Enter your ZIPFLY UID";
+ input.style.marginBottom="9px";
+ utr.parentNode.insertBefore(input,utr);
+}
+
+function init(){
+ hookPayment();
+ addUIDField();
+ addOfficialThread();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+setTimeout(init,1000);
+setTimeout(init,2200);
+
+})();
+</script>
+
+  
 </body>
 </html>
