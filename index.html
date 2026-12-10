@@ -11461,6 +11461,41 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+
+<script>
+(function () {
+  const officialDP =
+    "https://cdn.phototourl.com/member/2026-12-10-3a0c0352-726e-4ace-82ea-7d68bfb5f740.jpg";
+
+  function updateOfficialDP() {
+    document.querySelectorAll("img").forEach(function (img) {
+      const alt = (img.alt || "").toLowerCase();
+      const context = (
+        img.parentElement?.parentElement?.innerText || ""
+      ).toLowerCase();
+
+      if (
+        alt.includes("zipfly official") ||
+        context.includes("gold payment messages")
+      ) {
+        img.src = officialDP;
+        img.alt = "ZIPFLY Official";
+      }
+    });
+  }
+
+  updateOfficialDP();
+
+  const observer = new MutationObserver(updateOfficialDP);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+  document.addEventListener("DOMContentLoaded", updateOfficialDP);
+})();
+</script>
+
   
 </body>
 </html>
