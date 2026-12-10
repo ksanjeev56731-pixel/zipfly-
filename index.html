@@ -11412,6 +11412,55 @@ setTimeout(init,2200);
 })();
 </script>
 
+
+<style>
+/* ZIPFLY GOLD PAYMENT BACKGROUND */
+#zf-gold-modal .zf-body {
+  background-image:
+    linear-gradient(
+      rgba(16, 12, 32, 0.55),
+      rgba(16, 12, 32, 0.70)
+    ),
+    url("https://cdn.phototourl.com/member/2026-12-10-21b96a0b-0f6e-4e21-8b10-1f02752b2c87.jpg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* QR IMAGE */
+#zf-gold-modal .zf-qr {
+  object-fit: contain !important;
+  width: 190px;
+  height: 190px;
+}
+
+/* OFFICIAL DP */
+#zf-gold-modal .zf-dp {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f5d477;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const qr = document.querySelector("#zf-gold-modal .zf-qr");
+  const dp = document.querySelector("#zf-gold-modal .zf-dp");
+
+  if (qr) {
+    qr.src = "https://cdn.phototourl.com/member/2026-12-10-d770f0e5-e36a-498b-a3fd-46ab6c35fa8a.jpg";
+  }
+
+  if (dp) {
+    dp.src = "https://cdn.phototourl.com/member/2026-12-10-adb713f0-a76a-491b-8da2-952a423bbec9.jpg";
+  }
+
+});
+</script>
+
   
 </body>
 </html>
