@@ -11494,7 +11494,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("DOMContentLoaded", updateOfficialDP);
 })();
-</script>
+</script
+
+<div id="zfSplashOverlay" style="position:fixed;inset:0;z-index:100000;background:#090a0f url('https://cdn.phototourl.com/member/2026-12-14-23fe0726-d637-4be8-83ca-9f0f816943b6.jpg') center/cover no-repeat;display:none;"></div>
+
+<div id="zfAuthGate" style="position:fixed;inset:0;z-index:99999;background:#0d0e14 url('https://cdn.phototourl.com/member/2026-12-14-143c7c1d-30bb-47ed-8303-e3b83836202a.jpg') center/cover no-repeat;color:#fff;display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;">
+  <div style="position:fixed;inset:0;background:rgba(8,10,18,0.62);pointer-events:none;"></div>
+
+  <div style="position:relative;z-index:1;width:100%;max-width:380px;background:rgba(20,23,34,0.88);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.55);">
+    <h2 style="margin:0 0 4px;font-size:21px;letter-spacing:0.4px;">ZIPFLY</h2>
+    <p id="zfAuthSubtitle" style="margin:0 0 14px;font-size:13px;color:#d2d7eb;">Apne account mein login karein ya naya account banayein</p>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" id="zfTabLogin" style="flex:1;padding:9px;border-radius:10px;border:0;background:#7c5cff;color:#fff;font-weight:600;cursor:pointer;">Login</button>
+      <button type="button" id="zfTabSignup" style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,17,24,0.65);color:#e2e6f5;font-weight:600;cursor:pointer;">Create Account</button>
+    </div>
+
+    <form id="zfLoginForm" style="display:flex;flex-direction:column;gap:10px;">
+      <input type="text" id="zfLoginId" placeholder="Email ya Username" required style="padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(12,14,22,0.82);color:#fff;" />
+      <input type="password" id="zfLoginPass" placeholder="Password" required style="padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(12,14,22,0.82);color:#fff;" />
+      <button type="submit" style="padding:11px;border-radius:10px;border:0;background:#7c5cff;color:#fff;font-weight:700;cursor:pointer;">Login</button>
+    </form>
+
+    <form id="zfSignupForm" style="display:none;flex-direction:column;gap:10px;">
+      <input type="email" id="zfSignupEmail" placeholder="Email" required style="padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(12,14,22,0.82);color:#fff;" />
+      <input type="text" id="zfSignupUsername" placeholder="Unique Username (ek baar set hoga)" required style="padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(12,14,22,0.82);color:#fff;" />
+      <input type="password" id="zfSignupPass" placeholder="Password (min 6 chars)" required style="padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(12,14,22,0.82);color:#fff;" />
+      <label style="font-size:12px;color:#d2d7eb;">Profile Picture (DP):</label>
+      <input type="file" id="zfSignupDp" accept="image/*" style="font-size:12px;color:#e2e6f5;" />
+      <button type="submit" style="padding:11px;border-radius:10px;border:0;background:#22c55e;color:#07130b;font-weight:700;cursor:pointer;">Create Account</button>
+    </form>
+
+    <div id="zfAuthMsg" style="margin-top:12px;font-size:12px;color:#f87171;min-height:16px;"></div>
+  </div>
+</div>
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -11503,7 +11536,54 @@ document.addEventListener("DOMContentLoaded", function () {
   const SUPABASE_ANON_KEY = "sb_publishable_ljEjECM7eeCtrpo0VNuB4w_E_Q0dXp4";
   export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // 1. Signup: Email + Unique Username + Password + Optional DP (0 Charms, 0 Gold, VIP 0)
+  const splashEl = document.getElementById("zfSplashOverlay");
+  const gateEl = document.getElementById("zfAuthGate");
+  const tabLogin = document.getElementById("zfTabLogin");
+  const tabSignup = document.getElementById("zfTabSignup");
+  const loginForm = document.getElementById("zfLoginForm");
+  const signupForm = document.getElementById("zfSignupForm");
+  const msgEl = document.getElementById("zfAuthMsg");
+
+  let splashDone = false;
+  let splashTimerStarted = false;
+
+  function startSplashOnce() {
+    if (splashTimerStarted) return;
+    splashTimerStarted = true;
+    if (splashEl) splashEl.style.display = "block";
+    setTimeout(() => {
+      splashDone = true;
+      if (splashEl) splashEl.style.display = "none";
+      refreshZipflyAuthUI();
+    }, 3000);
+  }
+
+  function setAuthMsg(text, isErr = true) {
+    if (!msgEl) return;
+    msgEl.style.color = isErr ? "#f87171" : "#4ade80";
+    msgEl.textContent = text || "";
+  }
+
+  tabLogin?.addEventListener("click", () => {
+    loginForm.style.display = "flex";
+    signupForm.style.display = "none";
+    tabLogin.style.background = "#7c5cff";
+    tabLogin.style.color = "#fff";
+    tabSignup.style.background = "rgba(15,17,24,0.65)";
+    tabSignup.style.color = "#e2e6f5";
+    setAuthMsg("");
+  });
+
+  tabSignup?.addEventListener("click", () => {
+    signupForm.style.display = "flex";
+    loginForm.style.display = "none";
+    tabSignup.style.background = "#7c5cff";
+    tabSignup.style.color = "#fff";
+    tabLogin.style.background = "rgba(15,17,24,0.65)";
+    tabLogin.style.color = "#e2e6f5";
+    setAuthMsg("");
+  });
+
   export async function zipflySignUp({ email, password, username, displayName, avatarFile }) {
     const cleanUsername = (username || "").trim().toLowerCase();
     if (!cleanUsername || !/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
@@ -11542,7 +11622,6 @@ document.addEventListener("DOMContentLoaded", function () {
     return data;
   }
 
-  // 2. Login: Email ya Username dono se password ke saath
   export async function zipflyLogin({ identifier, password }) {
     let loginEmail = (identifier || "").trim();
 
@@ -11564,13 +11643,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return data;
   }
 
-  // 3. Logout + clean local UI state taaki agle user ka data mix na ho
   export async function zipflyLogout(onAfterLogout) {
     await sb.auth.signOut();
+    window.ZIPFLY_CURRENT_STATE = null;
     if (typeof onAfterLogout === "function") onAfterLogout();
+    await refreshZipflyAuthUI();
   }
 
-  // 4. Current User ka isolated Profile + Wallet load karna
   export async function loadMyAccountState() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return null;
@@ -11590,7 +11669,6 @@ document.addEventListener("DOMContentLoaded", function () {
     return { user, profile, wallet };
   }
 
-  // 5. Gold Buy Request submit (UTR + Screenshot -> Official Admin DM + Pending Request)
   export async function submitGoldPurchaseRequest({ packageInr, goldAmount, utrNumber, screenshotFile }) {
     const state = await loadMyAccountState();
     if (!state?.profile?.uid) throw new Error("Pehle login karein.");
@@ -11628,7 +11706,6 @@ document.addEventListener("DOMContentLoaded", function () {
       throw reqErr;
     }
 
-    // Official Admin DM mein notification bhejna
     const { data: adminProfile } = await sb
       .from("profiles")
       .select("uid")
@@ -11649,7 +11726,6 @@ document.addEventListener("DOMContentLoaded", function () {
     return reqRow;
   }
 
-  // 6. Admin Approve / Reject (Server-side RPC — sirf requester ke wallet mein Gold add hota hai)
   export async function adminReviewGoldRequest(requestId, action = "approve", note = "") {
     const rpcName = action === "reject" ? "reject_gold_purchase" : "approve_gold_purchase";
     const { data, error } = await sb.rpc(rpcName, {
@@ -11659,8 +11735,68 @@ document.addEventListener("DOMContentLoaded", function () {
     if (error) throw error;
     return data;
   }
+
+  window.ZIPFLY_AUTH = {
+    sb,
+    zipflySignUp,
+    zipflyLogin,
+    zipflyLogout,
+    loadMyAccountState,
+    submitGoldPurchaseRequest,
+    adminReviewGoldRequest
+  };
+
+  async function refreshZipflyAuthUI() {
+    if (!splashDone) return;
+    const state = await loadMyAccountState();
+    window.ZIPFLY_CURRENT_STATE = state;
+    if (state?.user) {
+      if (gateEl) gateEl.style.display = "none";
+    } else {
+      if (gateEl) gateEl.style.display = "flex";
+    }
+  }
+
+  loginForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAuthMsg("Login ho raha hai...", false);
+    try {
+      await zipflyLogin({
+        identifier: document.getElementById("zfLoginId").value,
+        password: document.getElementById("zfLoginPass").value
+      });
+      setAuthMsg("Login successful!", false);
+      await refreshZipflyAuthUI();
+    } catch (err) {
+      setAuthMsg(err.message || "Login fail ho gaya.");
+    }
+  });
+
+  signupForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAuthMsg("Account ban raha hai...", false);
+    try {
+      const dpFile = document.getElementById("zfSignupDp")?.files?.[0] || null;
+      const usernameVal = document.getElementById("zfSignupUsername").value;
+      await zipflySignUp({
+        email: document.getElementById("zfSignupEmail").value,
+        password: document.getElementById("zfSignupPass").value,
+        username: usernameVal,
+        displayName: usernameVal,
+        avatarFile: dpFile
+      });
+      setAuthMsg("Account ban gaya! Ab login karke check karein.", false);
+    } catch (err) {
+      setAuthMsg(err.message || "Signup fail ho gaya.");
+    }
+  });
+
+  sb.auth.onAuthStateChange(async () => {
+    await refreshZipflyAuthUI();
+  });
+
+  startSplashOnce();
 </script>
-  
   
 </body>
 </html>
