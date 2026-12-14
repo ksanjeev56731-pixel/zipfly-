@@ -11923,6 +11923,82 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }, 3200);
 </script>
+
+<script type="module">
+  // Purana code delete kiye bina Create Account tab tap fix
+  const tabLogin = document.getElementById("zfTabLogin");
+  const tabSignup = document.getElementById("zfTabSignup");
+  const loginForm = document.getElementById("zfLoginForm");
+  const signupForm = document.getElementById("zfSignupForm");
+  const msgEl = document.getElementById("zfAuthMsg");
+
+  function setRequired(formEl, enabled) {
+    if (!formEl) return;
+    formEl.querySelectorAll("input, select, textarea").forEach((inp) => {
+      if (enabled) {
+        if (inp.dataset.zfWasRequired === "1") inp.required = true;
+      } else {
+        if (inp.required) inp.dataset.zfWasRequired = "1";
+        inp.required = false;
+      }
+    });
+  }
+
+  function showLoginTab() {
+    if (loginForm) {
+      loginForm.style.display = "flex";
+      setRequired(loginForm, true);
+    }
+    if (signupForm) {
+      signupForm.style.display = "none";
+      setRequired(signupForm, false);
+    }
+    if (tabLogin) {
+      tabLogin.style.background = "#7c5cff";
+      tabLogin.style.color = "#fff";
+    }
+    if (tabSignup) {
+      tabSignup.style.background = "rgba(15,17,24,0.65)";
+      tabSignup.style.color = "#e2e6f5";
+    }
+    if (msgEl) msgEl.textContent = "";
+  }
+
+  function showSignupTab() {
+    if (signupForm) {
+      signupForm.style.display = "flex";
+      setRequired(signupForm, true);
+    }
+    if (loginForm) {
+      loginForm.style.display = "none";
+      setRequired(loginForm, false);
+    }
+    if (tabSignup) {
+      tabSignup.style.background = "#7c5cff";
+      tabSignup.style.color = "#fff";
+    }
+    if (tabLogin) {
+      tabLogin.style.background = "rgba(15,17,24,0.65)";
+      tabLogin.style.color = "#e2e6f5";
+    }
+    if (msgEl) msgEl.textContent = "";
+  }
+
+  // Shuru mein login form active aur signup ke hidden required off
+  if (loginForm && signupForm && getComputedStyle(signupForm).display === "none") {
+    setRequired(signupForm, false);
+  }
+
+  tabLogin?.addEventListener("click", (e) => {
+    e.preventDefault();
+    showLoginTab();
+  });
+
+  tabSignup?.addEventListener("click", (e) => {
+    e.preventDefault();
+    showSignupTab();
+  });
+</script>
   
   
 </body>
