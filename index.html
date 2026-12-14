@@ -12225,6 +12225,186 @@ document.addEventListener("DOMContentLoaded", function () {
     applyNormalOrAdminUI(e.detail);
   });
 </script>
+
+<script type="module">
+  const ADMIN_ID_INPUT = "zipflyadmin.com";
+  const ADMIN_PASS_INPUT = "zipflyadmim@app";
+
+  const gateEl = document.getElementById("zfAuthGate");
+  const splashEl = document.getElementById("zfSplashOverlay");
+  const msgEl = document.getElementById("zfAuthMsg");
+  const logoutBtn = document.getElementById("zfFloatingLogoutBtn");
+
+  function setMsg(text, err = true) {
+    if (!msgEl) return;
+    msgEl.style.color = err ? "#f87171" : "#4ade80";
+    msgEl.textContent = text || "";
+  }
+
+  function applyAccountDisplay(state) {
+    if (!state?.profile) return;
+    const isAdmin = Boolean(state.profile.is_admin);
+    const uname = state.profile.username || "user";
+    const gold = state.wallet?.gold_balance ?? (isAdmin ? undefined : 200);
+
+    if (logoutBtn) {
+      logoutBtn.textContent = isAdmin ? "Logout (Admin)" : `Logout (@${uname})`;
+      logoutBtn.style.display = "inline-block";
+    }
+
+    // Sirf non-admin naye account ke liye purana hardcoded @zipflyofficial text replace karein
+    if (!isAdmin) {
+      document.querySelectorAll("*").forEach((el) => {
+        if (el.children.length === 0 && typeof el.textContent === "string") {
+          if (el.textContent.includes("@zipflyofficial")) {
+            el.textContent = el.textContent.replaceAll("@zipflyofficial", `@${uname}`);
+          }
+        }
+      });
+    }
+
+    if (typeof gold === "number" && !isAdmin) {
+      document.querySelectorAll("[data-zf-gold], .zf-gold-balance").forEach((el) => {
+        el.textContent = String(gold);
+      });
+    }
+  }
+
+  // Login form: zipflyadmin.com / zipflyadmim@app se aapka existing admin account khulega
+  const oldLogin = document.getElementById("zfLoginForm");
+  if (oldLogin && window.ZIPFLY_AUTH) {
+    const freshLogin = oldLogin.cloneNode(true);
+    oldLogin.parentNode.replaceChild(freshLogin, oldLogin);
+
+    freshLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const idVal = (document.getElementById("zfLoginId")?.value || "").trim();
+      const passVal = document.getElementById("zfLoginPass")?.value || "";
+      setMsg("Login ho raha hai...", false);
+
+      try {
+        if (idVal.toLowerCase() === ADMIN_ID_INPUT && passVal === ADMIN_PASS_INPUT) {
+          let ok = false;
+          for (const em of [ADMIN_ID_INPUT, "admin@zipfly.app", "zipflyadmin@zipfly.app"]) {
+            try {
+              await window.ZIPFLY_AUTH.sb.auth.signInWithPassword({ email: em, password: passVal });
+              ok = true;
+              break;
+            } catch (_) {}
+          }
+          if (!ok) {
+            await window.ZIPFLY_AUTH.sb.auth.signUp({
+              email: ADMIN_ID_INPUT,
+              password: passVal,
+              options: { data: { username: "zipflyadmin", display_name: "ZIPFLYADMIN" } }
+            });
+          }
+        } else {
+          await window.ZIPFLY_AUTH.zipflyLogin({ identifier: idVal, password: passVal });
+        }
+
+        const state = await window.ZIPFLY_AUTH.loadMyAccountState();
+        window.ZIPFLY_CURRENT_STATE = state;
+        applyAccountDisplay(state);
+
+        if (gateEl) gateEl.style.display = "none";
+        if (splashEl) splashEl.style.display = "none";
+        setMsg("Login successful!", false);
+        window.dispatchEvent(new CustomEvent("zipfly:authenticated", { detail: state }));
+      } catch (err) {
+        setMsg(err.message || "Login fail ho gaya.");
+      }
+    });
+  }
+
+  // Signup form: naya normal user + 200 gold bonus
+  const oldSignup = document.getElementById("zfSignupForm");
+  if (oldSignup && window.ZIPFLY_AUTH) {
+    const freshSignup = oldSignup.cloneNode(true);
+    oldSignup.parentNode.replaceChild(freshSignup, oldSignup);
+
+    freshSignup.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailVal = (document.getElementById("zfSignupEmail")?.value || "").trim();
+      const passVal = document.getElementById("zfSignupPass")?.value || "";
+      const usernameVal = (document.getElementById("zfSignupUsername")?.value || "").trim().toLowerCase();
+      const dpFile = document.getElementById("zfSignupDp")?.files?.[0] || null;
+
+      if (usernameVal === "zipflyadmin" || usernameVal === "zipflyadmin.com") {
+        setMsg("Yeh username reserved hai.");
+        return;
+      }
+
+      setMsg("Naya account aur 200 Gold bonus set ho raha hai...", false);
+      try {
+        const res = await window.ZIPFLY_AUTH.zipflySignUp({
+          email: emailVal,
+          password: passVal,
+          username: usernameVal,
+          displayName: usernameVal,
+          avatarFile: dpFile
+        });
+
+        if (!res?.session) {
+          await window.ZIPFLY_AUTH.sb.auth.signInWithPassword({ email: emailVal, password: passVal });
+        }
+
+        let state = await window.ZIPFLY_AUTH.loadMyAccountState();
+        if (state?.profile?.uid) {
+          await window.ZIPFLY_AUTH.sb
+            .from("wallets")
+            .upsert(
+              { owner_uid: state.profile.uid, gold_balance: 200, charms_balance: 0, updated_at: new Date().toISOString() },
+              { onConflict: "owner_uid" }
+            );
+          state = await window.ZIPFLY_AUTH.loadMyAccountState();
+        }
+
+        window.ZIPFLY_CURRENT_STATE = state;
+        applyAccountDisplay(state);
+
+        if (gateEl) gateEl.style.display = "none";
+        if (splashEl) splashEl.style.display = "none";
+        setMsg("Account ban gaya! 200 Gold mil gaye.", false);
+        window.dispatchEvent(new CustomEvent("zipfly:authenticated", { detail: state }));
+      } catch (err) {
+        setMsg(err.message || "Signup fail ho gaya.");
+      }
+    });
+  }
+
+  // Tab switch buttons re-bind
+  const tLogin = document.getElementById("zfTabLogin");
+  const tSignup = document.getElementById("zfTabSignup");
+  const lForm = document.getElementById("zfLoginForm");
+  const sForm = document.getElementById("zfSignupForm");
+
+  tLogin?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (lForm) lForm.style.display = "flex";
+    if (sForm) sForm.style.display = "none";
+    tLogin.style.background = "#7c5cff";
+    tLogin.style.color = "#fff";
+    if (tSignup) {
+      tSignup.style.background = "rgba(15,17,24,0.65)";
+      tSignup.style.color = "#e2e6f5";
+    }
+    setMsg("");
+  });
+
+  tSignup?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (sForm) sForm.style.display = "flex";
+    if (lForm) lForm.style.display = "none";
+    tSignup.style.background = "#7c5cff";
+    tSignup.style.color = "#fff";
+    if (tLogin) {
+      tLogin.style.background = "rgba(15,17,24,0.65)";
+      tLogin.style.color = "#e2e6f5";
+    }
+    setMsg("");
+  });
+</script>
   
   
 </body>
