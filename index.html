@@ -11859,6 +11859,70 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 </script>
+
+<button id="zfFloatingLogoutBtn" type="button" style="display:none;position:fixed;top:12px;right:12px;z-index:99990;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(18,20,30,0.88);color:#fff;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+  Logout
+</button>
+
+<script type="module">
+  const logoutBtn = document.getElementById("zfFloatingLogoutBtn");
+  const gateEl = document.getElementById("zfAuthGate");
+  const splashEl = document.getElementById("zfSplashOverlay");
+
+  function applyLoggedInUserToExistingUI(state) {
+    if (!state?.profile) {
+      if (logoutBtn) logoutBtn.style.display = "none";
+      return;
+    }
+
+    const uname = state.profile.username || "user";
+    const uid = state.profile.uid || "";
+
+    if (logoutBtn) {
+      logoutBtn.textContent = `Logout (@${uname})`;
+      logoutBtn.style.display = "inline-block";
+    }
+
+    // Agar naya user admin nahi hai, to purane hardcoded @zipflyofficial text ko naye username se replace karein
+    if (!state.profile.is_admin) {
+      document.querySelectorAll("*").forEach((el) => {
+        if (el.children.length === 0 && typeof el.textContent === "string") {
+          if (el.textContent.includes("@zipflyofficial")) {
+            el.textContent = el.textContent.replaceAll("@zipflyofficial", `@${uname}`);
+          }
+          if (el.textContent.trim() === "ZIPFLYADMIN" || el.textContent.trim() === "ZIPFLY OFFICIAL") {
+            el.textContent = state.profile.display_name || uname;
+          }
+        }
+      });
+    }
+  }
+
+  logoutBtn?.addEventListener("click", async () => {
+    try {
+      if (window.ZIPFLY_AUTH?.sb) {
+        await window.ZIPFLY_AUTH.sb.auth.signOut();
+      }
+    } catch (_) {}
+
+    window.ZIPFLY_CURRENT_STATE = null;
+    if (logoutBtn) logoutBtn.style.display = "none";
+    if (splashEl) splashEl.style.display = "none";
+    if (gateEl) gateEl.style.display = "flex";
+  });
+
+  window.addEventListener("zipfly:authenticated", (e) => {
+    applyLoggedInUserToExistingUI(e.detail);
+  });
+
+  // Page load par agar pehle se login hai to UI sync karein
+  setTimeout(async () => {
+    if (window.ZIPFLY_AUTH?.loadMyAccountState) {
+      const st = await window.ZIPFLY_AUTH.loadMyAccountState();
+      if (st?.user) applyLoggedInUserToExistingUI(st);
+    }
+  }, 3200);
+</script>
   
   
 </body>
