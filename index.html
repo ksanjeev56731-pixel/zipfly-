@@ -11999,6 +11999,232 @@ document.addEventListener("DOMContentLoaded", function () {
     showSignupTab();
   });
 </script>
+
+<script type="module">
+  const SPLASH_IMG_URL = "https://cdn.phototourl.com/member/2026-12-14-8446e33a-b65b-4110-b1e0-3213c7f116d5.jpg";
+  const ADMIN_ID_INPUT = "zipflyadmin.com";
+  const ADMIN_PASS_INPUT = "zipflyadmim@app";
+
+  const gateEl = document.getElementById("zfAuthGate");
+  const msgEl = document.getElementById("zfAuthMsg");
+  const logoutBtn = document.getElementById("zfFloatingLogoutBtn");
+
+  // 1) 3-second splash overlay ko aapke diye gaye image se lock karna
+  let splashEl = document.getElementById("zfSplashOverlay");
+  if (!splashEl) {
+    splashEl = document.createElement("div");
+    splashEl.id = "zfSplashOverlay";
+    document.body.appendChild(splashEl);
+  }
+  Object.assign(splashEl.style, {
+    position: "fixed",
+    inset: "0",
+    zIndex: "999999",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    background: "#090b10"
+  });
+  splashEl.innerHTML = `<img src="${SPLASH_IMG_URL}" alt="ZIPFLY Splash" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+
+  // Shuru mein gate hidden rakhein jab tak 3 second splash na ho jaye
+  if (gateEl) gateEl.style.display = "none";
+
+  let splashFinished = false;
+  setTimeout(() => {
+    splashFinished = true;
+    splashEl.style.display = "none";
+    const hasSession = Boolean(window.ZIPFLY_CURRENT_STATE?.user);
+    if (!hasSession && gateEl) {
+      gateEl.style.display = "flex";
+    }
+  }, 3000);
+
+  function setMsg(text, err = true) {
+    if (!msgEl) return;
+    msgEl.style.color = err ? "#f87171" : "#4ade80";
+    msgEl.textContent = text || "";
+  }
+
+  function applyNormalOrAdminUI(state) {
+    if (!state?.profile) return;
+    const isAdmin = Boolean(state.profile.is_admin);
+    const uname = state.profile.username || "user";
+    const dname = state.profile.display_name || uname;
+
+    if (logoutBtn) {
+      logoutBtn.textContent = isAdmin ? "Logout (Admin)" : `Logout (@${uname})`;
+      logoutBtn.style.display = "inline-block";
+    }
+
+    // Agar naya normal user hai to admin ka hardcoded text hata kar naya user show karein
+    if (!isAdmin) {
+      document.querySelectorAll("*").forEach((el) => {
+        if (el.children.length === 0 && typeof el.textContent === "string") {
+          if (el.textContent.includes("@zipflyofficial")) {
+            el.textContent = el.textContent.replaceAll("@zipflyofficial", `@${uname}`);
+          }
+          if (el.textContent.trim() === "ZIPFLYADMIN" || el.textContent.trim() === "ZIPFLY OFFICIAL") {
+            el.textContent = dname;
+          }
+        }
+      });
+    }
+  }
+
+  // 2) Login form ko override karke zipflyadmin.com / zipflyadmim@app + normal login support
+  const oldLoginForm = document.getElementById("zfLoginForm");
+  if (oldLoginForm && window.ZIPFLY_AUTH) {
+    const freshLogin = oldLoginForm.cloneNode(true);
+    oldLoginForm.parentNode.replaceChild(freshLogin, oldLoginForm);
+
+    freshLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const idVal = (document.getElementById("zfLoginId")?.value || "").trim();
+      const passVal = document.getElementById("zfLoginPass")?.value || "";
+
+      setMsg("Login ho raha hai...", false);
+      try {
+        if (idVal.toLowerCase() === ADMIN_ID_INPUT && passVal === ADMIN_PASS_INPUT) {
+          // Admin credentials se login try karein; agar auth user nahi bana to signup karke admin profile link karein
+          let loggedIn = false;
+          for (const tryEmail of [ADMIN_ID_INPUT, "admin@zipfly.app", "zipflyadmin@zipfly.app"]) {
+            try {
+              await window.ZIPFLY_AUTH.sb.auth.signInWithPassword({ email: tryEmail, password: passVal });
+              loggedIn = true;
+              break;
+            } catch (_) {}
+          }
+
+          if (!loggedIn) {
+            await window.ZIPFLY_AUTH.sb.auth.signUp({
+              email: ADMIN_ID_INPUT,
+              password: passVal,
+              options: {
+                data: {
+                  username: "zipflyadmin",
+                  display_name: "ZIPFLYADMIN"
+                }
+              }
+            });
+          }
+
+          const cur = await window.ZIPFLY_AUTH.loadMyAccountState();
+          if (cur?.user) {
+            await window.ZIPFLY_AUTH.sb
+              .from("profiles")
+              .update({ is_admin: true, username: "zipflyadmin", display_name: "ZIPFLYADMIN" })
+              .eq("id", cur.user.id);
+          }
+        } else {
+          await window.ZIPFLY_AUTH.zipflyLogin({ identifier: idVal, password: passVal });
+        }
+
+        const state = await window.ZIPFLY_AUTH.loadMyAccountState();
+        window.ZIPFLY_CURRENT_STATE = state;
+        applyNormalOrAdminUI(state);
+
+        if (gateEl) gateEl.style.display = "none";
+        if (splashEl) splashEl.style.display = "none";
+        setMsg("Login successful!", false);
+        window.dispatchEvent(new CustomEvent("zipfly:authenticated", { detail: state }));
+      } catch (err) {
+        setMsg(err.message || "Login fail ho gaya.");
+      }
+    });
+  }
+
+  // 3) Signup form ko clean rakhna taaki naya normal account bane aur database mein save ho
+  const oldSignupForm = document.getElementById("zfSignupForm");
+  if (oldSignupForm && window.ZIPFLY_AUTH) {
+    const freshSignup = oldSignupForm.cloneNode(true);
+    oldSignupForm.parentNode.replaceChild(freshSignup, oldSignupForm);
+
+    freshSignup.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailVal = (document.getElementById("zfSignupEmail")?.value || "").trim();
+      const passVal = document.getElementById("zfSignupPass")?.value || "";
+      const usernameVal = (document.getElementById("zfSignupUsername")?.value || "").trim().toLowerCase();
+      const dpFile = document.getElementById("zfSignupDp")?.files?.[0] || null;
+
+      if (usernameVal === "zipflyadmin" || usernameVal === "zipflyadmin.com") {
+        setMsg("Yeh username reserved hai. Koi aur username chunein.");
+        return;
+      }
+
+      setMsg("Naya account ban raha hai...", false);
+      try {
+        const res = await window.ZIPFLY_AUTH.zipflySignUp({
+          email: emailVal,
+          password: passVal,
+          username: usernameVal,
+          displayName: usernameVal,
+          avatarFile: dpFile
+        });
+
+        if (!res?.session) {
+          await window.ZIPFLY_AUTH.sb.auth.signInWithPassword({ email: emailVal, password: passVal });
+        }
+
+        const state = await window.ZIPFLY_AUTH.loadMyAccountState();
+        if (state?.user) {
+          await window.ZIPFLY_AUTH.sb
+            .from("profiles")
+            .update({ is_admin: false })
+            .eq("id", state.user.id);
+        }
+
+        const freshState = await window.ZIPFLY_AUTH.loadMyAccountState();
+        window.ZIPFLY_CURRENT_STATE = freshState;
+        applyNormalOrAdminUI(freshState);
+
+        if (gateEl) gateEl.style.display = "none";
+        if (splashEl) splashEl.style.display = "none";
+        setMsg("Naya account ban gaya!", false);
+        window.dispatchEvent(new CustomEvent("zipfly:authenticated", { detail: freshState }));
+      } catch (err) {
+        setMsg(err.message || "Signup fail ho gaya.");
+      }
+    });
+  }
+
+  // Tab switch buttons dobara bind karna (clone ke baad bhi smooth chalein)
+  const tabLogin = document.getElementById("zfTabLogin");
+  const tabSignup = document.getElementById("zfTabSignup");
+  const lForm = document.getElementById("zfLoginForm");
+  const sForm = document.getElementById("zfSignupForm");
+
+  tabLogin?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (lForm) lForm.style.display = "flex";
+    if (sForm) sForm.style.display = "none";
+    tabLogin.style.background = "#7c5cff";
+    tabLogin.style.color = "#fff";
+    if (tabSignup) {
+      tabSignup.style.background = "rgba(15,17,24,0.65)";
+      tabSignup.style.color = "#e2e6f5";
+    }
+    setMsg("");
+  });
+
+  tabSignup?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (sForm) sForm.style.display = "flex";
+    if (lForm) lForm.style.display = "none";
+    tabSignup.style.background = "#7c5cff";
+    tabSignup.style.color = "#fff";
+    if (tabLogin) {
+      tabLogin.style.background = "rgba(15,17,24,0.65)";
+      tabLogin.style.color = "#e2e6f5";
+    }
+    setMsg("");
+  });
+
+  window.addEventListener("zipfly:authenticated", (e) => {
+    if (splashFinished && splashEl) splashEl.style.display = "none";
+    applyNormalOrAdminUI(e.detail);
+  });
+</script>
   
   
 </body>
