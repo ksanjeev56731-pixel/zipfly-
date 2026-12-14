@@ -11657,7 +11657,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const { data: profile } = await sb
       .from("profiles")
       .select("id, uid, username, display_name, avatar_url, bio, vip_tier, vip_expires_at, charms, is_admin")
-      .eq("id", user.id)
+      .eq("auth_user_id", user.id)
       .single();
 
     const { data: wallet } = await sb
