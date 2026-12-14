@@ -12402,7 +12402,321 @@ document.addEventListener("DOMContentLoaded", function () {
     true
   );
 </script>
-  
+
+
+<script>
+(function () {
+  if (window.ZIPFLY_FINAL_AUTH_FIX) return;
+  window.ZIPFLY_FINAL_AUTH_FIX = true;
+
+  const $ = id => document.getElementById(id);
+  const msg = (text, error = true) => {
+    const el = $("zfAuthMsg");
+    if (el) {
+      el.textContent = text;
+      el.style.color = error ? "#f87171" : "#4ade80";
+    }
+  };
+
+  function showTab(mode) {
+    const login = $("zfLoginForm");
+    const signup = $("zfSignupForm");
+    const a = $("zfTabLogin");
+    const b = $("zfTabSignup");
+    if (!login || !signup) return;
+
+    login.style.display = mode === "login" ? "flex" : "none";
+    signup.style.display = mode === "signup" ? "flex" : "none";
+
+    if (a) {
+      a.style.background = mode === "login" ? "#7c5cff" : "rgba(15,17,24,.65)";
+      a.style.color = "#fff";
+    }
+    if (b) {
+      b.style.background = mode === "signup" ? "#7c5cff" : "rgba(15,17,24,.65)";
+      b.style.color = "#fff";
+    }
+    msg("");
+  }
+
+  // Window capture: purane document submit handlers se pehle chalega.
+  window.addEventListener("click", function (e) {
+    const tab = e.target.closest("#zfTabLogin,#zfTabSignup");
+    if (!tab) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    showTab(tab.id === "zfTabSignup" ? "signup" : "login");
+  }, true);
+
+  window.addEventListener("submit", async function (e) {
+    const form = e.target;
+    if (!form || !["zfLoginForm", "zfSignupForm"].includes(form.id)) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const auth = window.ZIPFLY_AUTH;
+    if (!auth?.sb) {
+      msg("Supabase connect nahi hua. Page refresh karke try karo.");
+      return;
+    }
+
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+
+    try {
+      if (form.id === "zfLoginForm") {
+        const identifier = $("zfLoginId")?.value.trim();
+        const password = $("zfLoginPass")?.value || "";
+
+        if (!identifier || !password) throw new Error("Email/username aur password bharo.");
+
+        msg("Login ho raha hai...", false);
+        await auth.zipflyLogin({ identifier, password });
+
+      } else {
+        const email = $("zfSignupEmail")?.value.trim();
+        const username = $("zfSignupUsername")?.value.trim().toLowerCase();
+        const password = $("zfSignupPass")?.value || "";
+        const avatarFile = $("zfSignupDp")?.files?.[0] || null;
+
+        if (!email || !username || !password)
+          throw new Error("Email, username aur password bharo.");
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+          throw new Error("Valid email address daalo.");
+
+        if (!/^[a-z0-9_]{3,20}$/.test(username))
+          throw new Error("Username 3-20 characters ka hona chahiye.");
+
+        if (password.length < 6)
+          throw new Error("Password kam se kam 6 characters ka hona chahiye.");
+
+        if (username === "zipflyadmin" || username === "adminlogin")
+          throw new Error("Ye username reserved hai.");
+
+        msg("Account ban raha hai...", false);
+
+        const result = await auth.zipflySignUp({
+          email, password, username,
+          displayName: username,
+          avatarFile
+        });
+
+        if (result?.user?.id) {
+          const { error } = await auth.sb.auth.signInWithPassword({
+            email, password
+          });
+          if (error) throw error;
+        } else {
+          throw new Error("Account bana. Email confirmation ke baad Login karo.");
+        }
+      }
+
+      const state = await auth.loadMyAccountState();
+      if (!state?.user) throw new Error("Login session nahi mila. Dobara login karo.");
+
+      window.ZIPFLY_CURRENT_STATE = state;
+
+      const gate = $("zfAuthGate");
+      const splash = $("zfSplashOverlay");
+      if (gate) gate.style.display = "none";
+      if (splash) splash.style.display = "none";
+
+      window.dispatchEvent(new CustomEvent("zipfly:authenticated", {
+        detail: state
+      }));
+
+      msg("Success! ZIPFLY open ho raha hai.", false);
+
+    } catch (err) {
+      msg(err?.message || "Kuch dikkat aayi. Dobara try karo.");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }, true);
+
+  showTab("login");
+})();
+</script>
+
+<!-- ZIPFLY AUTH FINAL OVERRIDE -->
+<script>
+(() => {
+  "use strict";
+
+  const gate = document.getElementById("zfAuthGate");
+  const splash = document.getElementById("zfSplashOverlay");
+  const msg = document.getElementById("zfAuthMsg");
+
+  function showMsg(text, error = true) {
+    if (!msg) return;
+    msg.style.color = error ? "#f87171" : "#4ade80";
+    msg.textContent = text;
+  }
+
+  function showLogin() {
+    document.getElementById("zfLoginForm").style.display = "flex";
+    document.getElementById("zfSignupForm").style.display = "none";
+    showMsg("");
+  }
+
+  function showSignup() {
+    document.getElementById("zfSignupForm").style.display = "flex";
+    document.getElementById("zfLoginForm").style.display = "none";
+    showMsg("");
+  }
+
+  document.getElementById("zfTabLogin")?.addEventListener("click", showLogin);
+  document.getElementById("zfTabSignup")?.addEventListener("click", showSignup);
+
+  async function refreshAccount() {
+    const auth = window.ZIPFLY_AUTH;
+    if (!auth) throw new Error("Supabase connection load nahi hua.");
+
+    const state = await auth.loadMyAccountState();
+
+    window.ZIPFLY_CURRENT_STATE = state;
+
+    if (state?.user && state?.profile) {
+      if (gate) gate.style.display = "none";
+      if (splash) splash.style.display = "none";
+
+      window.dispatchEvent(
+        new CustomEvent("zipfly:authenticated", { detail: state })
+      );
+      return state;
+    }
+
+    if (gate) gate.style.display = "flex";
+    return null;
+  }
+
+  // LOGIN: email ya username dono
+  document.addEventListener("submit", async (event) => {
+    const form = event.target;
+
+    if (form.id !== "zfLoginForm" && form.id !== "zfSignupForm") return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const auth = window.ZIPFLY_AUTH;
+
+    if (!auth) {
+      showMsg("Supabase load nahi hua. Page refresh karo.");
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+
+    try {
+      if (form.id === "zfLoginForm") {
+        const identifier =
+          document.getElementById("zfLoginId").value.trim();
+
+        const password =
+          document.getElementById("zfLoginPass").value;
+
+        if (!identifier || !password) {
+          throw new Error("Email/Username aur password bharo.");
+        }
+
+        showMsg("Login ho raha hai...", false);
+
+        await auth.zipflyLogin({ identifier, password });
+
+        const state = await refreshAccount();
+
+        if (!state) {
+          throw new Error("Profile nahi mila. Database profile trigger check karo.");
+        }
+
+        showMsg("Login successful!", false);
+      }
+
+      // SIGNUP: new account
+      if (form.id === "zfSignupForm") {
+        const email =
+          document.getElementById("zfSignupEmail").value.trim();
+
+        const username =
+          document.getElementById("zfSignupUsername").value.trim().toLowerCase();
+
+        const password =
+          document.getElementById("zfSignupPass").value;
+
+        const avatarFile =
+          document.getElementById("zfSignupDp")?.files?.[0] || null;
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          throw new Error("Valid email address dalo.");
+        }
+
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+          throw new Error("Username 3-20 characters ka hona chahiye. a-z, 0-9 aur _ use karo.");
+        }
+
+        if (password.length < 6) {
+          throw new Error("Password minimum 6 characters ka hona chahiye.");
+        }
+
+        if (username === "zipflyadmin" || username === "adminlogin") {
+          throw new Error("Ye username reserved hai.");
+        }
+
+        showMsg("Account create ho raha hai...", false);
+
+        const result = await auth.zipflySignUp({
+          email,
+          password,
+          username,
+          displayName: username,
+          avatarFile
+        });
+
+        const sessionResult = await auth.sb.auth.getSession();
+        const session = sessionResult.data?.session;
+
+        if (!session) {
+          showMsg(
+            "Account create ho gaya! Email confirmation link verify karke Login karo.",
+            false
+          );
+          return;
+        }
+
+        const state = await refreshAccount();
+
+        if (!state) {
+          throw new Error(
+            "Account bana, lekin profile nahi mili. Supabase profiles trigger check karo."
+          );
+        }
+
+        showMsg("Account successfully create ho gaya!", false);
+      }
+    } catch (error) {
+      showMsg(error.message || "Kuch problem hui. Dobara try karo.");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }, true);
+
+  // Existing session ko preserve karo; storage clear mat karo.
+  window.addEventListener("load", async () => {
+    try {
+      await refreshAccount();
+    } catch (error) {
+      console.error("ZIPFLY auth:", error);
+    }
+  });
+
+})();
+</script>
+<!-- ZIPFLY AUTH FINAL OVERRIDE END -->
   
 </body>
 </html>
