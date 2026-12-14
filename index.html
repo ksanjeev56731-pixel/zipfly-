@@ -12529,6 +12529,222 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 </script>
+
+<script type="module">
+  // 1) Tab buttons (Login / Create Account) ko capture phase se 100% responsive banana
+  function forceShowAuthTab(mode) {
+    const gate = document.getElementById("zfAuthGate");
+    const splash = document.getElementById("zfSplashOverlay");
+    const tabLogin = document.getElementById("zfTabLogin");
+    const tabSignup = document.getElementById("zfTabSignup");
+    const loginForm = document.getElementById("zfLoginForm");
+    const signupForm = document.getElementById("zfSignupForm");
+    const msg = document.getElementById("zfAuthMsg");
+
+    if (splash) splash.style.display = "none";
+    if (gate) gate.style.display = "flex";
+
+    const isSignup = mode === "signup";
+
+    if (loginForm) {
+      loginForm.style.display = isSignup ? "none" : "flex";
+      loginForm.querySelectorAll("input, select, textarea").forEach((el) => {
+        if (!isSignup && el.dataset.zfReq === "1") el.required = true;
+        if (isSignup) {
+          if (el.required) el.dataset.zfReq = "1";
+          el.required = false;
+        }
+      });
+    }
+
+    if (signupForm) {
+      signupForm.style.display = isSignup ? "flex" : "none";
+      signupForm.querySelectorAll("input, select, textarea").forEach((el) => {
+        if (isSignup && el.dataset.zfReq === "1") el.required = true;
+        if (!isSignup) {
+          if (el.required) el.dataset.zfReq = "1";
+          el.required = false;
+        }
+      });
+    }
+
+    if (tabLogin) {
+      tabLogin.style.background = !isSignup ? "#7c5cff" : "rgba(15,17,24,0.65)";
+      tabLogin.style.color = "#fff";
+    }
+    if (tabSignup) {
+      tabSignup.style.background = isSignup ? "#7c5cff" : "rgba(15,17,24,0.65)";
+      tabSignup.style.color = "#fff";
+    }
+    if (msg) msg.textContent = "";
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target.closest("#zfTabSignup, #zfTabLogin");
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (target.id === "zfTabSignup") {
+        forceShowAuthTab("signup");
+      } else if (target.id === "zfTabLogin") {
+        forceShowAuthTab("login");
+      }
+    },
+    true
+  );
+
+  // 2) Signup submit ko capture phase se handle karke bilkul naya normal user open karna
+  document.addEventListener(
+    "submit",
+    async (e) => {
+      const form = e.target.closest("#zfSignupForm");
+      if (!form || !window.ZIPFLY_AUTH) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      const gate = document.getElementById("zfAuthGate");
+      const splash = document.getElementById("zfSplashOverlay");
+      const msg = document.getElementById("zfAuthMsg");
+      const logoutBtn = document.getElementById("zfFloatingLogoutBtn");
+
+      const setM = (t, err = true) => {
+        if (!msg) return;
+        msg.style.color = err ? "#f87171" : "#4ade80";
+        msg.textContent = t || "";
+      };
+
+      const emailVal = (document.getElementById("zfSignupEmail")?.value || "").trim();
+      const passVal = document.getElementById("zfSignupPass")?.value || "";
+      const usernameVal = (document.getElementById("zfSignupUsername")?.value || "")
+        .trim()
+        .toLowerCase();
+      const dpFile = document.getElementById("zfSignupDp")?.files?.[0] || null;
+
+      if (!emailVal || !passVal || !usernameVal) {
+        setM("Email, username aur password sab bharo.");
+        return;
+      }
+      if (usernameVal === "zipflyadmin" || usernameVal === "zipflyadmin.com") {
+        setM("Yeh username reserved hai.");
+        return;
+      }
+
+      setM("Purana session saaf karke naya account ban raha hai...", false);
+
+      try {
+        const sb = window.ZIPFLY_AUTH.sb;
+
+        // Pehle kisi bhi purane session ko signOut karein
+        try {
+          await sb.auth.signOut({ scope: "local" });
+        } catch (_) {
+          try { await sb.auth.signOut(); } catch (_) {}
+        }
+        window.ZIPFLY_CURRENT_STATE = null;
+
+        // Naya user auth mein create karein
+        const signUpRes = await window.ZIPFLY_AUTH.zipflySignUp({
+          email: emailVal,
+          password: passVal,
+          username: usernameVal,
+          displayName: usernameVal,
+          avatarFile: dpFile
+        });
+
+        // Fresh login isi naye user ke email & password se
+        const { data: loginData, error: loginErr } = await sb.auth.signInWithPassword({
+          email: emailVal,
+          password: passVal
+        });
+        if (loginErr) throw loginErr;
+
+        const activeUser = loginData?.user || signUpRes?.user;
+        if (!activeUser?.id) {
+          throw new Error("Naya account ban gaya, par session nahi mil paya. Ek baar Login try karein.");
+        }
+
+        // Profile ko strictly normal user (is_admin = false) set karein
+        await sb
+          .from("profiles")
+          .update({
+            is_admin: false,
+            username: usernameVal,
+            display_name: usernameVal
+          })
+          .eq("id", activeUser.id);
+
+        // Profile row fetch karke uid lein aur 200 Gold wallet set karein
+        let { data: prof } = await sb
+          .from("profiles")
+          .select("id, uid, username, display_name, avatar_url, bio, vip_tier, vip_expires_at, charms, is_admin")
+          .eq("id", activeUser.id)
+          .maybeSingle();
+
+        if (prof?.uid) {
+          await sb
+            .from("wallets")
+            .upsert(
+              {
+                owner_uid: prof.uid,
+                gold_balance: 200,
+                charms_balance: 0,
+                updated_at: new Date().toISOString()
+              },
+              { onConflict: "owner_uid" }
+            );
+        }
+
+        const { data: wal } = await sb
+          .from("wallets")
+          .select("owner_uid, gold_balance, charms_balance, updated_at")
+          .eq("owner_uid", prof?.uid || "")
+          .maybeSingle();
+
+        const newState = {
+          user: activeUser,
+          profile: prof || { username: usernameVal, display_name: usernameVal, is_admin: false },
+          wallet: wal || { owner_uid: prof?.uid || "", gold_balance: 200, charms_balance: 0 }
+        };
+
+        window.ZIPFLY_CURRENT_STATE = newState;
+
+        if (logoutBtn) {
+          logoutBtn.textContent = `Logout (@${usernameVal})`;
+          logoutBtn.style.display = "inline-block";
+        }
+
+        // Purane hardcoded admin text ko naye username se replace karein
+        document.querySelectorAll("*").forEach((el) => {
+          if (el.children.length === 0 && typeof el.textContent === "string") {
+            if (el.textContent.includes("@zipflyofficial")) {
+              el.textContent = el.textContent.replaceAll("@zipflyofficial", `@${usernameVal}`);
+            }
+            if (el.textContent.trim() === "ZIPFLYADMIN" || el.textContent.trim() === "ZIPFLY OFFICIAL") {
+              el.textContent = usernameVal;
+            }
+          }
+        });
+
+        document.querySelectorAll("[data-zf-gold], .zf-gold-balance").forEach((el) => {
+          el.textContent = String(newState.wallet?.gold_balance ?? 200);
+        });
+
+        if (splash) splash.style.display = "none";
+        if (gate) gate.style.display = "none";
+        setM("Naya account khul gaya! (200 Gold)", false);
+
+        window.dispatchEvent(new CustomEvent("zipfly:authenticated", { detail: newState }));
+      } catch (err) {
+        setM(err.message || "Naya account banane mein dikkat aayi.");
+      }
+    },
+    true
+  );
+</script>
   
   
 </body>
