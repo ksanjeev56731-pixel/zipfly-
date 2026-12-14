@@ -11496,6 +11496,171 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const SUPABASE_URL = "https://hcxihwiuybevcyxcbbya.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_ljEjECM7eeCtrpo0VNuB4w_E_Q0dXp4";
+  export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // 1. Signup: Email + Unique Username + Password + Optional DP (0 Charms, 0 Gold, VIP 0)
+  export async function zipflySignUp({ email, password, username, displayName, avatarFile }) {
+    const cleanUsername = (username || "").trim().toLowerCase();
+    if (!cleanUsername || !/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
+      throw new Error("Username 3-20 characters ka hona chahiye (sirf a-z, 0-9, _).");
+    }
+
+    const { data, error } = await sb.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: {
+          username: cleanUsername,
+          display_name: (displayName || cleanUsername).trim()
+        }
+      }
+    });
+    if (error) throw error;
+
+    const userId = data.user?.id;
+    if (userId && avatarFile) {
+      const ext = (avatarFile.name.split(".").pop() || "jpg").toLowerCase();
+      const filePath = `${userId}/avatar.${ext}`;
+      const { error: upErr } = await sb.storage
+        .from("avatars")
+        .upload(filePath, avatarFile, { upsert: true });
+
+      if (!upErr) {
+        const { data: pub } = sb.storage.from("avatars").getPublicUrl(filePath);
+        await sb
+          .from("profiles")
+          .update({ avatar_url: `${pub.publicUrl}?t=${Date.now()}` })
+          .eq("id", userId);
+      }
+    }
+
+    return data;
+  }
+
+  // 2. Login: Email ya Username dono se password ke saath
+  export async function zipflyLogin({ identifier, password }) {
+    let loginEmail = (identifier || "").trim();
+
+    if (!loginEmail.includes("@")) {
+      const { data: resolvedEmail, error: rpcErr } = await sb.rpc("get_email_by_username", {
+        p_username: loginEmail
+      });
+      if (rpcErr || !resolvedEmail) {
+        throw new Error("Username ya password galat hai.");
+      }
+      loginEmail = resolvedEmail;
+    }
+
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: loginEmail,
+      password
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  // 3. Logout + clean local UI state taaki agle user ka data mix na ho
+  export async function zipflyLogout(onAfterLogout) {
+    await sb.auth.signOut();
+    if (typeof onAfterLogout === "function") onAfterLogout();
+  }
+
+  // 4. Current User ka isolated Profile + Wallet load karna
+  export async function loadMyAccountState() {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return null;
+
+    const { data: profile } = await sb
+      .from("profiles")
+      .select("id, uid, username, display_name, avatar_url, bio, vip_tier, vip_expires_at, charms, is_admin")
+      .eq("id", user.id)
+      .single();
+
+    const { data: wallet } = await sb
+      .from("wallets")
+      .select("owner_uid, gold_balance, charms_balance, updated_at")
+      .eq("owner_uid", profile?.uid || "")
+      .maybeSingle();
+
+    return { user, profile, wallet };
+  }
+
+  // 5. Gold Buy Request submit (UTR + Screenshot -> Official Admin DM + Pending Request)
+  export async function submitGoldPurchaseRequest({ packageInr, goldAmount, utrNumber, screenshotFile }) {
+    const state = await loadMyAccountState();
+    if (!state?.profile?.uid) throw new Error("Pehle login karein.");
+
+    const cleanUtr = (utrNumber || "").trim();
+    if (!cleanUtr) throw new Error("UTR number zaroori hai.");
+    if (!screenshotFile) throw new Error("Payment screenshot zaroori hai.");
+
+    const ext = (screenshotFile.name.split(".").pop() || "jpg").toLowerCase();
+    const path = `${state.profile.uid}/${Date.now()}_${cleanUtr}.${ext}`;
+
+    const { error: upErr } = await sb.storage
+      .from("payment-screenshots")
+      .upload(path, screenshotFile, { upsert: false });
+    if (upErr) throw upErr;
+
+    const { data: reqRow, error: reqErr } = await sb
+      .from("gold_purchase_requests")
+      .insert({
+        requester_auth_id: state.user.id,
+        requester_uid: state.profile.uid,
+        package_inr: Number(packageInr),
+        gold_amount: Number(goldAmount),
+        utr_number: cleanUtr,
+        screenshot_url: path,
+        status: "pending"
+      })
+      .select()
+      .single();
+
+    if (reqErr) {
+      if (reqErr.code === "23505") {
+        throw new Error("Yeh UTR number pehle se submit ho chuka hai.");
+      }
+      throw reqErr;
+    }
+
+    // Official Admin DM mein notification bhejna
+    const { data: adminProfile } = await sb
+      .from("profiles")
+      .select("uid")
+      .eq("is_admin", true)
+      .limit(1)
+      .maybeSingle();
+
+    if (adminProfile?.uid) {
+      await sb.from("direct_messages").insert({
+        sender_uid: state.profile.uid,
+        recipient_uid: adminProfile.uid,
+        message_type: "gold_purchase_request",
+        content: `Gold Request: ₹${packageInr} (${goldAmount} Gold) | User: ${state.profile.username || state.profile.uid} | UTR: ${cleanUtr} | ReqID: ${reqRow.id}`,
+        is_read: false
+      });
+    }
+
+    return reqRow;
+  }
+
+  // 6. Admin Approve / Reject (Server-side RPC — sirf requester ke wallet mein Gold add hota hai)
+  export async function adminReviewGoldRequest(requestId, action = "approve", note = "") {
+    const rpcName = action === "reject" ? "reject_gold_purchase" : "approve_gold_purchase";
+    const { data, error } = await sb.rpc(rpcName, {
+      p_request_id: requestId,
+      p_admin_note: note || undefined
+    });
+    if (error) throw error;
+    return data;
+  }
+</script>
+  
   
 </body>
 </html>
