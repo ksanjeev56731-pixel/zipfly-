@@ -11797,6 +11797,69 @@ document.addEventListener("DOMContentLoaded", function () {
 
   startSplashOnce();
 </script>
+
+<script type="module">
+  // Purana code delete kiye bina Create Account -> Direct Game Open fix
+  const oldSignupForm = document.getElementById("zfSignupForm");
+  const splashEl = document.getElementById("zfSplashOverlay");
+  const gateEl = document.getElementById("zfAuthGate");
+  const msgEl = document.getElementById("zfAuthMsg");
+
+  if (oldSignupForm && window.ZIPFLY_AUTH) {
+    // Purane submit listener ko override karne ke liye clone karke replace karte hain
+    const freshSignupForm = oldSignupForm.cloneNode(true);
+    oldSignupForm.parentNode.replaceChild(freshSignupForm, oldSignupForm);
+
+    freshSignupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (msgEl) {
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "Account ban raha hai...";
+      }
+      try {
+        const emailVal = document.getElementById("zfSignupEmail").value.trim();
+        const passVal = document.getElementById("zfSignupPass").value;
+        const usernameVal = document.getElementById("zfSignupUsername").value.trim();
+        const dpFile = document.getElementById("zfSignupDp")?.files?.[0] || null;
+
+        const res = await window.ZIPFLY_AUTH.zipflySignUp({
+          email: emailVal,
+          password: passVal,
+          username: usernameVal,
+          displayName: usernameVal,
+          avatarFile: dpFile
+        });
+
+        // Agar session turant nahi mila to direct login karke andar le jayein
+        if (!res?.session) {
+          await window.ZIPFLY_AUTH.sb.auth.signInWithPassword({
+            email: emailVal,
+            password: passVal
+          });
+        }
+
+        const state = await window.ZIPFLY_AUTH.loadMyAccountState();
+        window.ZIPFLY_CURRENT_STATE = state;
+
+        if (msgEl) {
+          msgEl.style.color = "#4ade80";
+          msgEl.textContent = "Account ban gaya! Game open ho raha hai...";
+        }
+
+        // Seedha game/app screen khol dein
+        if (splashEl) splashEl.style.display = "none";
+        if (gateEl) gateEl.style.display = "none";
+        window.dispatchEvent(new CustomEvent("zipfly:authenticated", { detail: state }));
+      } catch (err) {
+        if (msgEl) {
+          msgEl.style.color = "#f87171";
+          msgEl.textContent = err.message || "Signup fail ho gaya.";
+        }
+      }
+    });
+  }
+</script>
+  
   
 </body>
 </html>
