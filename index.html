@@ -11713,18 +11713,27 @@ document.addEventListener("DOMContentLoaded", function () {
       .limit(1)
       .maybeSingle();
 
-    if (adminProfile?.uid) {
-      await sb.from("direct_messages").insert({
-        sender_uid: state.profile.uid,
-        recipient_uid: adminProfile.uid,
-        message_type: "gold_purchase_request",
-        content: `Gold Request: ₹${packageInr} (${goldAmount} Gold) | User: ${state.profile.username || state.profile.uid} | UTR: ${cleanUtr} | ReqID: ${reqRow.id}`,
-        is_read: false
-      });
-    }
+    if (!adminProfile?.uid) {
+  throw new Error("Admin profile nahi mila.");
+}
 
-    return reqRow;
-  }
+const { data: sentDM, error: dmError } = await sb
+  .from("direct_messages")
+  .insert({
+    sender_uid: state.profile.uid,
+    recipient_uid: adminProfile.uid,
+    message_type: "gold_purchase_request",
+    content: `Gold Request: ₹${packageInr} (${goldAmount} Gold) | User: ${state.profile.username || state.profile.uid} | UTR: ${cleanUtr} | ReqID: ${reqRow.id}`,
+    is_read: false
+  })
+  .select()
+  .single();
+
+if (dmError) {
+  throw new Error("Admin DM failed: " + dmError.message);
+}
+
+console.log("ADMIN DM SENT:", sentDM);
 
   export async function adminReviewGoldRequest(requestId, action = "approve", note = "") {
     const rpcName = action === "reject" ? "reject_gold_purchase" : "approve_gold_purchase";
