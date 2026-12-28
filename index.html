@@ -12146,13 +12146,13 @@ document.addEventListener("DOMContentLoaded", function () {
             username: usernameVal,
             display_name: usernameVal
           })
-          .eq("id", activeUser.id);
+          .eq("auth_user_id", activeUser.id);
 
         // Profile row fetch karke uid lein aur 200 Gold wallet set karein
         let { data: prof } = await sb
           .from("profiles")
           .select("id, uid, username, display_name, avatar_url, bio, vip_tier, vip_expires_at, charms, is_admin")
-          .eq("id", activeUser.id)
+          .eq("auth_user_id", activeUser.id)
           .maybeSingle();
 
         if (prof?.uid) {
@@ -12353,12 +12353,12 @@ document.addEventListener("DOMContentLoaded", function () {
             username: usernameVal,
             display_name: usernameVal
           })
-          .eq("id", activeUser.id);
+          .eq("auth_user_id", activeUser.id);
 
         const { data: prof } = await sb
           .from("profiles")
           .select("id, uid, username, display_name, avatar_url, bio, vip_tier, vip_expires_at, charms, is_admin")
-          .eq("id", activeUser.id)
+          .eq("auth_user_id", activeUser.id)
           .maybeSingle();
 
         if (prof?.uid) {
