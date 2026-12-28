@@ -11735,6 +11735,9 @@ if (dmError) {
 
 console.log("ADMIN DM SENT:", sentDM);
 
+return reqRow;
+  }
+
   export async function adminReviewGoldRequest(requestId, action = "approve", note = "") {
     const rpcName = action === "reject" ? "reject_gold_purchase" : "approve_gold_purchase";
     const { data, error } = await sb.rpc(rpcName, {
